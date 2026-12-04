@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep the JavaScript bridge methods callable from the local WebView page.
+-keepclassmembers class com.example.AndroidAppBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
