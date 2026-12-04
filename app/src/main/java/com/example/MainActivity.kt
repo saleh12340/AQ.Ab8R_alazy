@@ -28,8 +28,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -69,18 +72,33 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   val context = LocalContext.current
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var isPageReady by remember { mutableStateOf(false) }
+  var showExitConfirmation by remember { mutableStateOf(false) }
 
   BackHandler(enabled = true) {
     val wv = webViewRef
     if (wv == null) {
-      onExitRequested()
+      showExitConfirmation = true
       return@BackHandler
     }
     wv.evaluateJavascript("(function(){return window.handleAndroidBack ? window.handleAndroidBack() : false;})()") { result ->
       if (result != "true") {
-        onExitRequested()
+        showExitConfirmation = true
       }
     }
+  }
+
+  if (showExitConfirmation) {
+    AlertDialog(
+      onDismissRequest = { showExitConfirmation = false },
+      title = { Text("تأكيد الخروج") },
+      text = { Text("هل تريد الخروج من التطبيق؟") },
+      confirmButton = {
+        TextButton(onClick = onExitRequested) { Text("خروج") }
+      },
+      dismissButton = {
+        TextButton(onClick = { showExitConfirmation = false }) { Text("إلغاء") }
+      },
+    )
   }
 
   DisposableEffect(Unit) {
