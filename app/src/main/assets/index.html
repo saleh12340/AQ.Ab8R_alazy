@@ -1,0 +1,3675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d7a5f" />
+  <meta name="description" content="تطبيق ملاحظات وإيصالات حرارية 80mm ذكي يعمل دون اتصال مع ترقيم تلقائي وسجل منظم ومشاركة سريعة." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="نواقص العزي" />
+  <title>ملاحظات النواقص — بقالة العزي</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    @font-face {
+      font-family: 'Amiri';
+      src: url('./fonts/amiri.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --brand: #0d7a5f;
+      --brand-dark: #095c47;
+      --brand-soft: #ecfdf5;
+      --brand-border: #a7f3d0;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border: #cbd5e1;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --amber-text: #78350f;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
+      --danger-text: #be123c;
+      --danger-solid: #e11d48;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after {
+      font-family: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', serif;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* الشريط العلوي (مضغوط لاستغلال الشاشة) */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .app-header-inner {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: var(--brand);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      background: var(--brand-dark);
+      transform: scale(0.97);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border: 1px solid var(--brand-border);
+      white-space: nowrap;
+    }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 28px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-chip:active {
+      transform: scale(0.98);
+    }
+
+    .btn-chip-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-chip-primary:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-chip-amber {
+      background: var(--amber-bg);
+      border-color: #fcd34d;
+      color: var(--amber-text);
+    }
+
+    .btn-chip-emerald {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand-dark);
+    }
+
+    .btn-chip-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* شريط تنبيه التحديث والتخزين */
+    .status-banner {
+      max-width: 100%;
+      margin: 3px 4px 0;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .status-banner-update {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .status-banner-error {
+      background: #fff1f2;
+      border: 1px solid #fda4af;
+      color: #9f1239;
+    }
+
+    /* المحتوى الرئيسي (استغلال أقصى عرض وارتفاع للشاشة) */
+    .app-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 3px 3px 6px;
+    }
+
+    @media (min-width: 640px) {
+      .app-main {
+        padding: 5px 8px 8px;
+      }
+    }
+
+    /* بطاقة هوية الملاحظة وأزرار التحكم (مضغوطة في سطرين فقط) */
+    .note-meta-card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 4px 6px;
+      margin-bottom: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .note-title-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .serial-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .note-title-input {
+      flex: 1;
+      min-width: 90px;
+      height: 28px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .note-title-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.12);
+    }
+
+    @media (max-width: 460px) {
+      #activeNoteUpdatedLabel {
+        display: none;
+      }
+    }
+
+    .save-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .save-status-saved {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .save-status-saving {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .save-status-error {
+      background: #fff1f2;
+      color: #9f1239;
+      border-color: #fecdd3;
+    }
+
+    .note-meta-sub {
+      display: none;
+    }
+
+    .note-actions-grid {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .action-btn {
+      min-height: 30px;
+      padding: 2px 3px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn-new {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .action-btn-save {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand-dark);
+    }
+
+    .action-btn-share {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .action-btn-rename {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .action-btn-delete {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* ورقة الإيصال الحراري 80mm (عرض أكبر وبيانات أكثر على الشاشة) */
+    .thermal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 2px 3px;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.07);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .thermal-sheet {
+        max-width: 100%;
+        padding: 4px 5px;
+      }
+    }
+
+    .print-note-banner {
+      display: none;
+    }
+
+    .split-receipt-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      align-items: start;
+      direction: rtl;
+      width: 100%;
+    }
+
+    .receipt-half {
+      border: 1.1px solid #0f172a;
+      background: #ffffff;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12.5px;
+      line-height: 1.1;
+      direction: rtl;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      border: 1px solid #1e293b;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .receipt-table th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 10.5px;
+      padding: 1px;
+      border-bottom: 1.1px solid #0f172a;
+    }
+
+    .col-qty {
+      width: 28px;
+      font-weight: 700;
+      padding: 0 !important;
+      background-color: #fafafa;
+    }
+
+    @media (min-width: 480px) {
+      .col-qty {
+        width: 36px;
+      }
+    }
+
+    .qty-cell-input {
+      width: 100%;
+      min-height: 23px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #0f172a;
+      outline: none;
+      padding: 1px;
+      cursor: pointer;
+    }
+
+    .qty-cell-input:focus {
+      background-color: #ecfdf5;
+      box-shadow: inset 0 0 0 1.5px #0d7a5f;
+      cursor: text;
+    }
+
+    .col-name {
+      font-weight: 700;
+      text-align: right;
+      padding: 0 !important;
+      font-size: 12.5px;
+    }
+
+    .name-cell-area {
+      display: block;
+      width: 100%;
+      min-height: 23px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-weight: 700;
+      font-size: 12.5px;
+      line-height: 1.12;
+      color: #0f172a;
+      outline: none;
+      padding: 1px 3px;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      field-sizing: content;
+    }
+
+    @media (min-width: 640px) {
+      .name-cell-area,
+      .qty-cell-input {
+        font-size: 13.5px;
+        min-height: 25px;
+      }
+    }
+
+    .name-cell-area:focus {
+      background-color: #fefce8;
+      box-shadow: inset 0 0 0 1.5px #0d7a5f;
+    }
+
+    .name-cell-area::placeholder,
+    .qty-cell-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      font-size: 10.5px;
+    }
+
+    tr.empty-auto-row {
+      background-color: #f8fafc;
+    }
+
+    tr.filled-row:hover {
+      background-color: rgba(255, 251, 235, 0.7);
+    }
+
+    /* حقل الملاحظة النصية الحرة متعددة الأسطر */
+    .note-freeform-box {
+      margin-top: 3px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 5px;
+      background: #f8fafc;
+      padding: 2px 5px;
+    }
+
+    .note-freeform-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+
+    .note-freeform-area {
+      width: 100%;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-size: 12.5px;
+      line-height: 1.3;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .note-freeform-area::placeholder {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .sheet-footer {
+      margin-top: 3px;
+      padding-top: 2px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1e293b;
+      padding-inline: 2px;
+    }
+
+    /* حالة عدم وجود ملاحظة في المحرر */
+    .empty-editor-state {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* صفحة سجل الملاحظات المستقلة (عناوين أصغر وعرض بيانات أكثر) */
+    .history-header-card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      margin-bottom: 5px;
+    }
+
+    .history-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .history-search-input {
+      width: 100%;
+      height: 34px;
+      padding: 4px 32px 4px 32px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .history-search-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.12);
+    }
+
+    .search-icon-right {
+      position: absolute;
+      right: 9px;
+      color: var(--text-subtle);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-clear-left {
+      position: absolute;
+      left: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: #e2e8f0;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    @media (min-width: 640px) {
+      .history-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .history-card:hover {
+      border-color: var(--brand);
+    }
+
+    .history-card.is-active {
+      border-color: var(--brand);
+      border-width: 1.5px;
+      background: #f0fdf9;
+    }
+
+    .history-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .history-card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-serial {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .history-card-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+
+    .history-card-date {
+      font-size: 10px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .history-card-snippet {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .history-card-snippet.is-empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .history-card-footer {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .history-card-stats {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-card-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn {
+      min-height: 26px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .mini-action-btn.share {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .mini-action-btn.delete {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* اقتراحات كلمات خفيفة أثناء الكتابة */
+    .inline-word-bar {
+      position: fixed;
+      z-index: 45;
+      background: #ffffff;
+      border: 1.5px solid #0d7a5f;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: min(94vw, 440px);
+      overflow-x: auto;
+      white-space: nowrap;
+      direction: rtl;
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .word-chip:hover,
+    .word-chip:active {
+      background: #ecfdf5;
+      border-color: #0d7a5f;
+      color: #0d7a5f;
+    }
+
+    .word-chip.has-variants {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .variant-pill-count {
+      font-size: 10.5px;
+      background: rgba(120, 53, 15, 0.12);
+      padding: 0 5px;
+      border-radius: 999px;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .mini-center-box {
+      width: min(94vw, 560px);
+      max-height: 290px;
+      background: #ffffff;
+      border: 2px solid #0d7a5f;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .box-header {
+      background: #f8fafc;
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .suggestions-grid {
+      padding: 8px;
+      overflow-y: auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: #ffffff;
+      align-content: start;
+    }
+
+    @media (min-width: 560px) {
+      .suggestions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .suggestion-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 38px;
+    }
+
+    .suggestion-card.has-variants {
+      background: rgba(255, 251, 235, 0.8);
+      border-color: #fbbf24;
+    }
+
+    .suggestion-card:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid var(--brand);
+      overflow: hidden;
+    }
+
+    .modal-dialog.is-danger {
+      border-color: var(--danger-solid);
+    }
+
+    .modal-head {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-dialog.is-danger .modal-head {
+      background: var(--danger-solid);
+    }
+
+    .modal-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px;
+    }
+
+    .variant-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .variant-option-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .variant-option-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .confirm-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+
+    /* إشعار خفيف */
+    .toast-bar {
+      position: fixed;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+    }
+
+    .toast-bar.visible {
+      opacity: 1;
+    }
+
+    /* شريط التنقل السفلي (مضغوط لإتاحة مساحة أكبر للمحتوى) */
+    .bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid #e2e8f0;
+      padding: 2px 4px calc(2px + env(safe-area-inset-bottom));
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+    }
+
+    .bottom-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .nav-tab-btn {
+      min-height: 36px;
+      padding: 2px 3px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      white-space: nowrap;
+    }
+
+    .nav-tab-btn.is-active {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .nav-tab-btn:active {
+      background: #f1f5f9;
+    }
+
+    /* الطباعة الحرارية 80mm */
+    @media print {
+      @page {
+        size: 80mm auto;
+        margin: 1.5mm 1.5mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .app-main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 77mm !important;
+      }
+      .thermal-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-width: 77mm !important;
+        width: 77mm !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+      }
+      .print-note-banner {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #0f172a;
+        padding-bottom: 2px;
+        margin-bottom: 2px;
+        border-bottom: 0.6px solid #cbd5e1;
+      }
+      .split-receipt-wrapper {
+        gap: 1.5mm !important;
+      }
+      .receipt-half {
+        border: 0.5px solid #cbd5e1 !important;
+      }
+      .receipt-table {
+        font-size: 11px !important;
+        line-height: 1.08 !important;
+      }
+      .receipt-table th,
+      .receipt-table td {
+        border: 0.5px solid #e2e8f0 !important;
+        padding: 0 !important;
+      }
+      .receipt-table th {
+        background-color: #ffffff !important;
+        color: #64748b !important;
+        font-weight: 400 !important;
+        font-size: 9.5px !important;
+        padding: 1px !important;
+        border-bottom: 0.6px solid #cbd5e1 !important;
+      }
+      .col-qty {
+        width: 22px !important;
+        background-color: #ffffff !important;
+      }
+      .qty-cell-input {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.08 !important;
+        min-height: 14px !important;
+        padding: 0.5px 1px !important;
+        color: #000000 !important;
+      }
+      .name-cell-area {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.08 !important;
+        min-height: 14px !important;
+        padding: 0.5px 2px !important;
+        color: #000000 !important;
+      }
+      .name-cell-area::placeholder,
+      .qty-cell-input::placeholder {
+        color: transparent !important;
+      }
+      tr.empty-auto-row {
+        display: none !important;
+      }
+      .note-freeform-box.is-empty-print {
+        display: none !important;
+      }
+      .note-freeform-box {
+        background: #ffffff !important;
+        border: 0.5px solid #cbd5e1 !important;
+        padding: 2px 3px !important;
+        margin-top: 2px !important;
+      }
+      .note-freeform-label {
+        font-size: 8.5px !important;
+      }
+      .note-freeform-area {
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+        min-height: auto !important;
+        color: #000000 !important;
+      }
+      .sheet-footer {
+        margin-top: 2px !important;
+        padding-top: 1px !important;
+        border-top: 0.5px solid #cbd5e1 !important;
+        font-size: 9.5px !important;
+        color: #334155 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط علوي مضغوط -->
+  <header class="no-print app-header">
+    <div class="app-header-inner">
+      <div class="brand-group">
+        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 80mm" class="icon-btn" aria-label="طباعة">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z"/>
+          </svg>
+        </button>
+        <span class="brand-title">نواقص العزي</span>
+        <span id="totalItemsBadge" class="pill-badge" title="عدد الأصناف في الملاحظة الحالية">0</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" class="btn-chip btn-chip-primary hidden">
+          تثبيت
+        </button>
+
+        <button type="button" id="headerHistoryBtn" onclick="switchView('history')" class="btn-chip btn-chip-emerald">
+          السجل (<span id="notesCountHeaderBadge">0</span>)
+        </button>
+
+        <button type="button" onclick="toggleSuggestionsBox()" class="btn-chip btn-chip-amber">
+          الاقتراحات (<span id="savedCountBadge">0</span>)
+        </button>
+
+        <button type="button" id="headerClearBtn" onclick="confirmClearReceipt()" title="تفريغ جدول الإيصال الحالي" class="btn-chip btn-chip-danger">
+          تفريغ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- تنبيه توفر تحديث جديد للتطبيق (PWA) -->
+  <div id="pwaUpdateBanner" class="no-print status-banner status-banner-update hidden" role="status">
+    <span>يتوفر تحديث جديد للتطبيق جاهز للتثبيت.</span>
+    <button type="button" onclick="applyServiceWorkerUpdate()" class="btn-chip btn-chip-primary" style="min-height:30px;padding:2px 10px;">
+      تحديث الآن
+    </button>
+  </div>
+
+  <!-- تنبيه أخطاء التخزين عند الامتلاء أو التعذر -->
+  <div id="storageErrorBanner" class="no-print status-banner status-banner-error hidden" role="alert">
+    <span id="storageErrorText">تعذر حفظ البيانات في مساحة التخزين المحلية.</span>
+    <button type="button" onclick="hideStorageErrorBanner()" class="btn-chip" style="min-height:28px;padding:2px 8px;">إغلاق</button>
+  </div>
+
+  <!-- شريط اقتراحات الكلمات أثناء الكتابة (بعد حرفين فأكثر) -->
+  <div id="inlineWordBar" class="no-print hidden inline-word-bar" role="listbox"></div>
+
+  <!-- صندوق الاقتراحات العرضي المصغر -->
+  <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)" class="no-print hidden modal-backdrop" style="background:rgba(15,23,42,0.22);z-index:40;">
+    <div onclick="event.stopPropagation()" class="mini-center-box">
+      <div class="box-header">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <span style="font-weight:700;font-size:13.5px;color:#0f172a;">الاقتراحات المحفوظة</span>
+          <span id="boxTargetSideLabel" class="pill-badge">الشق الأيمن</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" onclick="toggleManageMode()" id="manageModeBtn" class="mini-action-btn">إدارة</button>
+          <button type="button" onclick="hideSuggestionsBox()" class="mini-action-btn" aria-label="إغلاق">✕</button>
+        </div>
+      </div>
+      <div id="suggestionsBoxGrid" class="suggestions-grid custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار النوع / الحجم -->
+  <div id="variantModalBackdrop" onclick="closeVariantModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="variantModalTitle" style="margin:0;font-size:16px;font-weight:700;">اختر النوع</h3>
+        <button type="button" onclick="closeVariantModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="variantModalQuestion" style="margin:0 0 12px;font-size:14px;font-weight:700;text-align:center;color:#334155;"></p>
+        <div id="variantOptionsContainer" class="variant-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد موحدة (لحذف ملاحظة أو تفريغ الإيصال) -->
+  <div id="confirmModalBackdrop" onclick="closeConfirmModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" id="confirmModalDialog" class="modal-dialog is-danger" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-head">
+        <h3 id="confirmModalTitle" style="margin:0;font-size:16px;font-weight:700;">تأكيد</h3>
+        <button type="button" onclick="closeConfirmModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin:0;font-size:14px;font-weight:700;line-height:1.5;color:#1e293b;"></p>
+        <div class="confirm-actions">
+          <button type="button" onclick="closeConfirmModal()" class="btn-chip">إلغاء</button>
+          <button type="button" id="confirmModalApproveBtn" class="btn-chip btn-chip-danger" style="background:#e11d48;color:#fff;border-color:#e11d48;">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار خفيف -->
+  <div id="toastBar" class="no-print toast-bar" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="app-main">
+
+    <!-- 1) صفحة المحرر / الملاحظة الحالية -->
+    <section id="editorView" aria-label="محرر الملاحظة">
+
+      <!-- شريط تعريف الملاحظة وأزرارها (مضغوط في صفّين فقط) -->
+      <div id="noteMetaCard" class="no-print note-meta-card">
+        <div class="note-title-row">
+          <span id="activeSerialBadge" class="serial-pill" title="الرقم التسلسلي الثابت للملاحظة">#1</span>
+          <input type="text" id="noteTitleInput" class="note-title-input" maxlength="200"
+                 placeholder="اسم الملاحظة..." aria-label="اسم الملاحظة" />
+          <span id="activeNoteUpdatedLabel" style="font-size:10px;color:#64748b;white-space:nowrap;flex-shrink:0;" title="وقت آخر تعديل"></span>
+          <span id="saveStatusPill" class="save-status-pill save-status-saved">تم الحفظ</span>
+        </div>
+
+        <div class="note-actions-grid">
+          <button type="button" onclick="createNewNoteAndOpen()" class="action-btn action-btn-new">
+            + جديدة
+          </button>
+          <button type="button" onclick="manualSaveActiveNote()" class="action-btn action-btn-save">
+            حفظ
+          </button>
+          <button type="button" onclick="focusTitleRename()" class="action-btn action-btn-rename">
+            تعديل الاسم
+          </button>
+          <button type="button" onclick="shareActiveNote()" class="action-btn action-btn-share">
+            مشاركة
+          </button>
+          <button type="button" onclick="requestDeleteActiveNote()" class="action-btn action-btn-delete">
+            حذف
+          </button>
+        </div>
+      </div>
+
+      <!-- حالة فارغة إذا تم حذف كل الملاحظات -->
+      <div id="emptyEditorState" class="no-print empty-editor-state hidden">
+        <p style="margin:0 0 8px;font-size:17px;font-weight:700;color:#0f172a;">لا توجد ملاحظة مفتوحة حالياً</p>
+        <p style="margin:0 0 16px;font-size:13.5px;color:#64748b;">أنشئ ملاحظة جديدة للبدء في الإدخال الذكي أو تصفّح سجل الملاحظات.</p>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="createNewNoteAndOpen()" class="btn-chip btn-chip-primary" style="min-height:44px;padding:6px 16px;">
+            + إنشاء ملاحظة جديدة
+          </button>
+          <button type="button" onclick="switchView('history')" class="btn-chip" style="min-height:44px;padding:6px 16px;">
+            فتح سجل الملاحظات
+          </button>
+        </div>
+      </div>
+
+      <!-- منطقة الإيصال الحراري (شقّان مستقلان، 4 أعمدة فقط) -->
+      <div class="thermal-sheet" id="printableReceipt">
+        <div class="print-note-banner">
+          <span id="printNoteTitle">ملاحظة 1</span>
+          <span id="printNoteSerial">#1</span>
+        </div>
+
+        <div class="split-receipt-wrapper">
+          <!-- الشق الأول (الأيمن) -->
+          <div class="receipt-half">
+            <table class="receipt-table">
+              <thead>
+                <tr>
+                  <th class="col-qty">الكمية</th>
+                  <th class="col-name" style="padding-right:4px !important;">الصنف</th>
+                </tr>
+              </thead>
+              <tbody id="rightTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- الشق الثاني (الأيسر) -->
+          <div class="receipt-half">
+            <table class="receipt-table">
+              <thead>
+                <tr>
+                  <th class="col-qty">الكمية</th>
+                  <th class="col-name" style="padding-right:4px !important;">الصنف</th>
+                </tr>
+              </thead>
+              <tbody id="leftTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- مساحة الملاحظة النصية متعددة الأسطر -->
+        <div id="noteFreeformBox" class="note-freeform-box is-empty-print">
+          <label for="noteBodyTextarea" class="note-freeform-label">
+            <span>ملاحظات نصية إضافية</span>
+            <span id="noteBodyCharCount" class="no-print" style="font-weight:400;color:#64748b;"></span>
+          </label>
+          <textarea id="noteBodyTextarea" class="note-freeform-area" rows="2"
+            placeholder="اكتب أي تفاصيل أو ملاحظات نصية متعددة الأسطر هنا..."></textarea>
+        </div>
+
+        <div class="sheet-footer">
+          <span>الأصناف: <span id="footerTotalItems">0</span></span>
+          <span id="receiptDate"></span>
+          <span>الكمية: <span id="footerTotalQty">0</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2) صفحة سجل الملاحظات المستقلة -->
+    <section id="historyView" class="no-print hidden" aria-label="سجل الملاحظات">
+      <div class="history-header-card">
+        <div class="history-title-bar">
+          <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
+            <h1 style="margin:0;font-size:14px;font-weight:700;color:#0f172a;">سجل الملاحظات</h1>
+            <p id="historySummaryLabel" style="margin:0;font-size:11px;color:#64748b;">الأحدث تعديلًا أولًا</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+            <button type="button" onclick="createNewNoteAndOpen()" class="btn-chip btn-chip-primary" style="min-height:30px;padding:2px 9px;">
+              + ملاحظة جديدة
+            </button>
+            <button type="button" onclick="switchView('editor')" class="btn-chip" style="min-height:30px;padding:2px 9px;">
+              المحرر
+            </button>
+          </div>
+        </div>
+
+        <div class="history-search-wrap">
+          <span class="search-icon-right" aria-hidden="true">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </span>
+          <input type="search" id="historySearchInput" class="history-search-input"
+                 placeholder="ابحث باسم الملاحظة أو محتواها أو رقمها..." aria-label="بحث في سجل الملاحظات" />
+          <button type="button" id="clearSearchBtn" onclick="clearHistorySearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
+        </div>
+      </div>
+
+      <div id="historyListContainer" class="history-list"></div>
+
+      <!-- حالة فارغة في سجل الملاحظات -->
+      <div id="historyEmptyState" class="empty-editor-state hidden">
+        <svg width="46" height="46" fill="none" stroke="#0d7a5f" stroke-width="1.6" viewBox="0 0 24 24" style="margin:0 auto 10px;display:block;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/>
+        </svg>
+        <p id="historyEmptyTitle" style="margin:0 0 6px;font-size:17px;font-weight:700;color:#0f172a;">لا توجد ملاحظات محفوظة بعد</p>
+        <p id="historyEmptySubtitle" style="margin:0 0 16px;font-size:13.5px;color:#64748b;">ابدأ بإنشاء أول ملاحظة لحفظ أصنافك وملاحظاتك تلقائياً.</p>
+        <button type="button" id="historyEmptyActionBtn" onclick="createNewNoteAndOpen()" class="btn-chip btn-chip-primary" style="min-height:44px;padding:6px 18px;">
+          إنشاء أول ملاحظة
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="no-print bottom-nav" aria-label="التنقل الرئيسي">
+    <div class="bottom-nav-inner">
+      <button type="button" id="navEditorBtn" onclick="switchView('editor')" class="nav-tab-btn is-active">
+        <span>الملاحظة الحالية</span>
+      </button>
+      <button type="button" id="navHistoryBtn" onclick="switchView('history')" class="nav-tab-btn">
+        <span>سجل الملاحظات (<span id="notesCountNavBadge">0</span>)</span>
+      </button>
+      <button type="button" onclick="toggleSuggestionsBox()" class="nav-tab-btn" style="color:#0d7a5f;">
+        <span>الصندوق</span>
+      </button>
+      <button type="button" onclick="printCurrentNote()" class="nav-tab-btn">
+        <span>طباعة 80mm</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    "use strict";
+
+    const LEGACY_KEY_SAVED_ITEMS = "thermal_80mm_smart_items_v3";
+    const LEGACY_KEY_RECEIPT_SPLIT = "thermal_80mm_split_receipt_v3";
+    const FALLBACK_STORAGE_KEY = "smart_notes_80mm_fallback_v1";
+
+    const DB_NAME = "SmartNotes80mmDB";
+    const DB_VERSION = 1;
+    const STORE_NOTES = "notes";
+    const STORE_META = "meta";
+
+    const DEFAULT_SAVED_ITEMS = [
+      "حليب الموز صغير",
+      "حليب الموز كبير",
+      "سكر",
+      "دقيق",
+      "خميرة صغير",
+      "خميرة كبير",
+      "أكياس سكر برازيلي",
+      "أكياس سكر هندي",
+      "حليب ممتاز علب صغير",
+      "حليب ممتاز علب كبير",
+      "حفاضات أبو 50 رقم 3",
+      "حفاضات أبو 50 رقم 4",
+      "زيت 4 لتر",
+      "دبة زيت 10 لتر",
+      "زيت 750 مل",
+      "بسكويت أبو 50",
+      "بسكويت أبو مية",
+      "صلصة الخريف",
+      "صلصة الخريف مركز",
+      "ملح مطحون",
+      "ماء الخريف",
+      "ك فول",
+      "ك بزاليا"
+    ];
+
+    let dbInstance = null;
+    let useLocalFallback = false;
+
+    let allNotes = [];
+    let activeNoteId = null;
+    let lastSerialNumber = 0;
+
+    let savedItems = [];
+    let rightRows = [{ name: "", qty: "" }];
+    let leftRows = [{ name: "", qty: "" }];
+    let activeTarget = { side: "right", index: 0 };
+    let activeVariantGroup = null;
+    let manageMode = false;
+    let currentView = "editor";
+
+    let saveDebounceTimer = null;
+    let isDirty = false;
+    let toastTimer = null;
+    let pendingConfirmAction = null;
+
+    let deferredInstallPrompt = null;
+    let waitingWorker = null;
+
+    /* ---------------- طبقة التخزين الموثوقة (IndexedDB + حماية الأخطاء) ---------------- */
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB غير مدعوم في هذا المتصفح"));
+          return;
+        }
+        try {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(STORE_NOTES)) {
+              const noteStore = db.createObjectStore(STORE_NOTES, { keyPath: "id" });
+              noteStore.createIndex("by_updatedAt", "updatedAt", { unique: false });
+              noteStore.createIndex("by_serial", "serialNumber", { unique: true });
+            }
+            if (!db.objectStoreNames.contains(STORE_META)) {
+              db.createObjectStore(STORE_META, { keyPath: "key" });
+            }
+          };
+          request.onsuccess = (event) => {
+            dbInstance = event.target.result;
+            dbInstance.onversionchange = () => {
+              dbInstance.close();
+              dbInstance = null;
+            };
+            resolve(dbInstance);
+          };
+          request.onerror = () => reject(request.error || new Error("تعذر فتح قاعدة البيانات"));
+          request.onblocked = () => reject(new Error("قاعدة البيانات قيد الاستخدام في نافذة أخرى"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function readFallbackState() {
+      try {
+        const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+              meta: parsed.meta && typeof parsed.meta === "object" ? parsed.meta : {}
+            };
+          }
+        }
+      } catch (err) {
+        console.error("Fallback read error:", err);
+      }
+      return { notes: [], meta: {} };
+    }
+
+    function writeFallbackState(state) {
+      try {
+        localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (err) {
+        handleStorageFailure(err);
+        return false;
+      }
+    }
+
+    function handleStorageFailure(err) {
+      console.error("Storage failure:", err);
+      setSaveStatus("error", "تعذر الحفظ");
+      const isQuota = err && (err.name === "QuotaExceededError" || err.code === 22);
+      const msg = isQuota
+        ? "مساحة التخزين المحلية ممتلئة! احذف بعض الملاحظات القديمة أو شاركها احتياطياً."
+        : "تعذر الحفظ في التخزين المحلي. يرجى نسخ الملاحظة أو مشاركتها احتياطياً.";
+      showStorageErrorBanner(msg);
+      showToast(msg);
+    }
+
+    function showStorageErrorBanner(message) {
+      const banner = document.getElementById("storageErrorBanner");
+      const textEl = document.getElementById("storageErrorText");
+      if (banner && textEl) {
+        textEl.textContent = message;
+        banner.classList.remove("hidden");
+      }
+    }
+
+    function hideStorageErrorBanner() {
+      const banner = document.getElementById("storageErrorBanner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    function idbGetAllNotes() {
+      if (useLocalFallback) {
+        return Promise.resolve(readFallbackState().notes);
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_NOTES, "readonly");
+          const store = tx.objectStore(STORE_NOTES);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbGetMeta(key) {
+      if (useLocalFallback) {
+        return Promise.resolve(readFallbackState().meta[key]);
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_META, "readonly");
+          const req = tx.objectStore(STORE_META).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : undefined);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbSetMeta(key, value) {
+      if (useLocalFallback) {
+        const state = readFallbackState();
+        state.meta[key] = value;
+        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_META, "readwrite");
+          tx.objectStore(STORE_META).put({ key, value });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error("Transaction aborted"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbPutNote(note) {
+      if (useLocalFallback) {
+        const state = readFallbackState();
+        const idx = state.notes.findIndex(n => n.id === note.id);
+        if (idx >= 0) state.notes[idx] = note;
+        else state.notes.push(note);
+        state.meta.activeNoteId = note.id;
+        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction([STORE_NOTES, STORE_META], "readwrite");
+          tx.objectStore(STORE_NOTES).put(note);
+          tx.objectStore(STORE_META).put({ key: "activeNoteId", value: note.id });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error("Transaction aborted"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbDeleteNote(noteId) {
+      if (useLocalFallback) {
+        const state = readFallbackState();
+        state.notes = state.notes.filter(n => n.id !== noteId);
+        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_NOTES, "readwrite");
+          tx.objectStore(STORE_NOTES).delete(noteId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error("Transaction aborted"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbCreateNoteAtomic(initialData = {}) {
+      const now = Date.now();
+      if (useLocalFallback) {
+        const state = readFallbackState();
+        const maxInNotes = state.notes.reduce((m, n) => Math.max(m, Number(n.serialNumber) || 0), 0);
+        const currentMeta = Number(state.meta.lastSerialNumber) || 0;
+        const nextSerial = Math.max(lastSerialNumber, currentMeta, maxInNotes) + 1;
+        const newNote = buildNoteObject(nextSerial, initialData, now);
+        state.notes.push(newNote);
+        state.meta.lastSerialNumber = nextSerial;
+        state.meta.activeNoteId = newNote.id;
+        state.meta.initializedOnce = true;
+        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback create failed"));
+        lastSerialNumber = nextSerial;
+        return Promise.resolve(newNote);
+      }
+
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction([STORE_META, STORE_NOTES], "readwrite");
+          const metaStore = tx.objectStore(STORE_META);
+          const notesStore = tx.objectStore(STORE_NOTES);
+
+          const serialReq = metaStore.get("lastSerialNumber");
+          const notesReq = notesStore.getAll();
+          let createdNote = null;
+
+          tx.oncomplete = () => resolve(createdNote);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error("Transaction aborted"));
+
+          Promise.resolve().then(() => {
+            serialReq.onsuccess = () => {
+              const metaVal = serialReq.result ? (Number(serialReq.result.value) || 0) : 0;
+              notesReq.onsuccess = () => {
+                const existing = Array.isArray(notesReq.result) ? notesReq.result : [];
+                const maxExisting = existing.reduce((m, n) => Math.max(m, Number(n.serialNumber) || 0), 0);
+                const nextSerial = Math.max(lastSerialNumber, metaVal, maxExisting) + 1;
+                lastSerialNumber = nextSerial;
+                createdNote = buildNoteObject(nextSerial, initialData, now);
+
+                metaStore.put({ key: "lastSerialNumber", value: nextSerial });
+                metaStore.put({ key: "activeNoteId", value: createdNote.id });
+                metaStore.put({ key: "initializedOnce", value: true });
+                notesStore.put(createdNote);
+              };
+            };
+          });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function generateNoteId() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return "note_" + crypto.randomUUID();
+      }
+      return "note_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    function sanitizeRows(rows) {
+      if (!Array.isArray(rows)) return [{ name: "", qty: "" }];
+      const cleaned = rows
+        .filter(r => r && typeof r === "object")
+        .map(r => ({
+          name: String(r.name ?? "").slice(0, 500),
+          qty: normalizeDigits(String(r.qty ?? "")).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15)
+        }));
+      if (cleaned.length === 0) cleaned.push({ name: "", qty: "" });
+      const last = cleaned[cleaned.length - 1];
+      if (!isRowEmpty(last)) cleaned.push({ name: "", qty: "" });
+      return cleaned;
+    }
+
+    function buildNoteObject(serialNumber, initialData, timestamp) {
+      const safeTitle = String(initialData.title ?? "").trim().slice(0, 200) || `ملاحظة ${serialNumber}`;
+      return {
+        id: initialData.id || generateNoteId(),
+        serialNumber: serialNumber,
+        title: safeTitle,
+        rightRows: sanitizeRows(initialData.rightRows),
+        leftRows: sanitizeRows(initialData.leftRows),
+        bodyText: String(initialData.bodyText ?? "").slice(0, 10000),
+        createdAt: Number(initialData.createdAt) || timestamp,
+        updatedAt: Number(initialData.updatedAt) || timestamp
+      };
+    }
+
+    /* ---------------- تهيئة التطبيق والترحيل الآمن للبيانات القديمة ---------------- */
+
+    async function initApp() {
+      setupPwaLifecycle();
+      renderDate();
+
+      try {
+        await openDatabase();
+      } catch (err) {
+        console.warn("Falling back to localStorage:", err);
+        useLocalFallback = true;
+      }
+
+      await loadSavedItems();
+      await loadAndMigrateNotes();
+
+      bindGlobalInputs();
+      renderCurrentNoteIntoEditor();
+      updateNotesCountBadges();
+      updateSavedCountBadge();
+      renderHistoryList();
+    }
+
+    async function loadSavedItems() {
+      let localList = null;
+      try {
+        const raw = localStorage.getItem(LEGACY_KEY_SAVED_ITEMS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            localList = parsed.filter(item => typeof item === "string" && item.trim()).map(item => item.trim().slice(0, 300));
+          }
+        }
+      } catch (err) {
+        console.error("Error loading saved items from localStorage:", err);
+      }
+
+      let idbList = null;
+      try {
+        const stored = await idbGetMeta("savedItems");
+        if (Array.isArray(stored) && stored.length > 0) {
+          idbList = stored.filter(item => typeof item === "string" && item.trim()).map(item => item.trim().slice(0, 300));
+        }
+      } catch (err) {
+        console.error("Error loading saved items from IDB:", err);
+      }
+
+      if (localList && localList.length > 0) {
+        savedItems = localList;
+        idbSetMeta("savedItems", savedItems).catch(() => {});
+      } else if (idbList && idbList.length > 0) {
+        savedItems = idbList;
+        try { localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems)); } catch (_) {}
+      } else {
+        savedItems = [...DEFAULT_SAVED_ITEMS];
+        saveItemsToStorage();
+      }
+    }
+
+    function saveItemsToStorage() {
+      try {
+        localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems));
+      } catch (err) {
+        console.error("Error saving items to localStorage:", err);
+      }
+      idbSetMeta("savedItems", savedItems).catch((err) => {
+        handleStorageFailure(err);
+      });
+      updateSavedCountBadge();
+    }
+
+    function updateSavedCountBadge() {
+      const badge = document.getElementById("savedCountBadge");
+      if (badge) badge.textContent = String(buildSmartGroups(savedItems).length);
+    }
+
+    async function loadAndMigrateNotes() {
+      try {
+        const [notes, storedSerial, storedActiveId, migratedV3, initializedOnce] = await Promise.all([
+          idbGetAllNotes(),
+          idbGetMeta("lastSerialNumber"),
+          idbGetMeta("activeNoteId"),
+          idbGetMeta("migratedLegacyV3"),
+          idbGetMeta("initializedOnce")
+        ]);
+
+        allNotes = Array.isArray(notes) ? notes.map(normalizeLoadedNote) : [];
+        const maxExisting = allNotes.reduce((m, n) => Math.max(m, n.serialNumber), 0);
+        lastSerialNumber = Math.max(Number(storedSerial) || 0, maxExisting);
+
+        // ترحيل بيانات الإيصال القديم بأمان عند أول تشغيل دون فقدان أي بيانات
+        if (!migratedV3) {
+          const legacyReceipt = readLegacySplitReceipt();
+          if (legacyReceipt) {
+            const hasContent = [...legacyReceipt.right, ...legacyReceipt.left].some(r => !isRowEmpty(r));
+            if (hasContent) {
+              const migratedNote = await idbCreateNoteAtomic({
+                title: `ملاحظة ${lastSerialNumber + 1}`,
+                rightRows: legacyReceipt.right,
+                leftRows: legacyReceipt.left,
+                bodyText: ""
+              });
+              allNotes.push(migratedNote);
+              activeNoteId = migratedNote.id;
+            }
+          }
+          await idbSetMeta("migratedLegacyV3", true);
+        }
+
+        // إنشاء ملاحظة 1 تلقائياً عند أول تشغيل للمستخدم الجديد
+        if (allNotes.length === 0 && !initializedOnce) {
+          const firstNote = await idbCreateNoteAtomic({ title: "ملاحظة 1" });
+          allNotes.push(firstNote);
+          activeNoteId = firstNote.id;
+        } else if (allNotes.length > 0) {
+          const found = allNotes.find(n => n.id === storedActiveId);
+          if (found) {
+            activeNoteId = found.id;
+          } else {
+            const sorted = getSortedNotes();
+            activeNoteId = sorted[0].id;
+          }
+        } else {
+          activeNoteId = null;
+        }
+      } catch (err) {
+        console.error("Load/migrate error:", err);
+        handleStorageFailure(err);
+      }
+    }
+
+    function normalizeLoadedNote(raw) {
+      const serial = Math.max(1, parseInt(raw.serialNumber, 10) || 1);
+      const cleanTitle = String(raw.title ?? "").trim().slice(0, 200) || `ملاحظة ${serial}`;
+      return {
+        id: String(raw.id || generateNoteId()),
+        serialNumber: serial,
+        title: cleanTitle,
+        rightRows: sanitizeRows(raw.rightRows),
+        leftRows: sanitizeRows(raw.leftRows),
+        bodyText: String(raw.bodyText ?? "").slice(0, 10000),
+        createdAt: Number(raw.createdAt) || Date.now(),
+        updatedAt: Number(raw.updatedAt) || Date.now()
+      };
+    }
+
+    function readLegacySplitReceipt() {
+      try {
+        const raw = localStorage.getItem(LEGACY_KEY_RECEIPT_SPLIT);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.right) && Array.isArray(parsed.left)) {
+          return {
+            right: sanitizeRows(parsed.right),
+            left: sanitizeRows(parsed.left)
+          };
+        }
+      } catch (err) {
+        console.error("Legacy receipt parse error:", err);
+      }
+      return null;
+    }
+
+    /* ---------------- إدارة الملاحظة النشطة والحفظ التلقائي ---------------- */
+
+    function getActiveNote() {
+      if (!activeNoteId) return null;
+      return allNotes.find(n => n.id === activeNoteId) || null;
+    }
+
+    function getSortedNotes() {
+      return [...allNotes].sort((a, b) => {
+        if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt;
+        return b.serialNumber - a.serialNumber;
+      });
+    }
+
+    function bindGlobalInputs() {
+      const titleInput = document.getElementById("noteTitleInput");
+      const bodyArea = document.getElementById("noteBodyTextarea");
+      const searchInput = document.getElementById("historySearchInput");
+
+      titleInput.addEventListener("input", () => {
+        const note = getActiveNote();
+        if (!note) return;
+        note.title = titleInput.value.slice(0, 200);
+        updatePrintBanner(note);
+        markNoteDirty();
+      });
+
+      titleInput.addEventListener("blur", () => {
+        const note = getActiveNote();
+        if (!note) return;
+        const resolved = resolveNonEmptyTitle(titleInput.value, note.serialNumber);
+        if (titleInput.value !== resolved) {
+          titleInput.value = resolved;
+        }
+        note.title = resolved;
+        updatePrintBanner(note);
+        flushSaveActiveNote();
+      });
+
+      titleInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          titleInput.blur();
+        }
+      });
+
+      bodyArea.addEventListener("input", () => {
+        const note = getActiveNote();
+        if (!note) return;
+        autoResizeFreeformArea(bodyArea);
+        note.bodyText = bodyArea.value.slice(0, 10000);
+        updateFreeformPrintClass(note.bodyText);
+        markNoteDirty();
+      });
+
+      bodyArea.addEventListener("blur", () => {
+        flushSaveActiveNote();
+      });
+
+      searchInput.addEventListener("input", () => {
+        const clearBtn = document.getElementById("clearSearchBtn");
+        if (clearBtn) clearBtn.classList.toggle("hidden", searchInput.value.trim() === "");
+        renderHistoryList();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          flushSaveActiveNote();
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        flushSaveActiveNote();
+      });
+    }
+
+    function resolveNonEmptyTitle(rawTitle, serialNumber) {
+      const trimmed = String(rawTitle || "").trim().replace(/\s+/g, " ");
+      return trimmed ? trimmed.slice(0, 200) : `ملاحظة ${serialNumber}`;
+    }
+
+    function markNoteDirty() {
+      const note = getActiveNote();
+      if (!note) return;
+      note.updatedAt = Date.now();
+      note.rightRows = rightRows;
+      note.leftRows = leftRows;
+      isDirty = true;
+      setSaveStatus("saving", "جارٍ الحفظ...");
+      updateUpdatedLabel(note);
+
+      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        flushSaveActiveNote();
+      }, 350);
+    }
+
+    async function flushSaveActiveNote(showConfirmToast = false) {
+      if (saveDebounceTimer) {
+        clearTimeout(saveDebounceTimer);
+        saveDebounceTimer = null;
+      }
+
+      const note = getActiveNote();
+      if (!note) return true;
+
+      note.title = resolveNonEmptyTitle(note.title, note.serialNumber);
+      note.rightRows = rightRows;
+      note.leftRows = leftRows;
+
+      const titleInput = document.getElementById("noteTitleInput");
+      if (titleInput && document.activeElement !== titleInput) {
+        titleInput.value = note.title;
+      }
+      updatePrintBanner(note);
+
+      try {
+        await idbPutNote(note);
+        isDirty = false;
+        hideStorageErrorBanner();
+        setSaveStatus("saved", "تم الحفظ");
+        updateUpdatedLabel(note);
+        updateNotesCountBadges();
+        if (currentView === "history") renderHistoryList();
+        if (showConfirmToast) showToast("تم حفظ الملاحظة");
+        return true;
+      } catch (err) {
+        handleStorageFailure(err);
+        return false;
+      }
+    }
+
+    async function manualSaveActiveNote() {
+      const note = getActiveNote();
+      if (!note) return;
+      const titleInput = document.getElementById("noteTitleInput");
+      note.title = resolveNonEmptyTitle(titleInput ? titleInput.value : note.title, note.serialNumber);
+      if (titleInput) titleInput.value = note.title;
+      note.updatedAt = Date.now();
+      await flushSaveActiveNote(true);
+    }
+
+    function setSaveStatus(state, label) {
+      const pill = document.getElementById("saveStatusPill");
+      if (!pill) return;
+      pill.textContent = label;
+      pill.className = "save-status-pill " + (
+        state === "saving"
+          ? "save-status-saving"
+          : state === "error"
+            ? "save-status-error"
+            : "save-status-saved"
+      );
+    }
+
+    function updatePrintBanner(note) {
+      const t = document.getElementById("printNoteTitle");
+      const s = document.getElementById("printNoteSerial");
+      if (t) t.textContent = note ? note.title : "";
+      if (s) s.textContent = note ? `#${note.serialNumber}` : "";
+    }
+
+    function updateUpdatedLabel(note) {
+      const el = document.getElementById("activeNoteUpdatedLabel");
+      if (!el || !note) return;
+      el.textContent = formatArabicDateTime(note.updatedAt);
+    }
+
+    function updateFreeformPrintClass(bodyText) {
+      const box = document.getElementById("noteFreeformBox");
+      const countEl = document.getElementById("noteBodyCharCount");
+      const hasText = String(bodyText || "").trim().length > 0;
+      if (box) box.classList.toggle("is-empty-print", !hasText);
+      if (countEl) countEl.textContent = hasText ? `${String(bodyText).length} حرف` : "";
+    }
+
+    function autoResizeFreeformArea(area) {
+      if (!area) return;
+      area.style.height = "auto";
+      area.style.height = `${Math.max(36, area.scrollHeight)}px`;
+    }
+
+    function renderCurrentNoteIntoEditor() {
+      const note = getActiveNote();
+      const metaCard = document.getElementById("noteMetaCard");
+      const sheet = document.getElementById("printableReceipt");
+      const emptyState = document.getElementById("emptyEditorState");
+      const clearHeaderBtn = document.getElementById("headerClearBtn");
+
+      if (!note) {
+        metaCard.classList.add("hidden");
+        sheet.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        if (clearHeaderBtn) clearHeaderBtn.classList.add("hidden");
+        rightRows = [{ name: "", qty: "" }];
+        leftRows = [{ name: "", qty: "" }];
+        updateTotals();
+        return;
+      }
+
+      metaCard.classList.remove("hidden");
+      sheet.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      if (clearHeaderBtn) clearHeaderBtn.classList.remove("hidden");
+
+      document.getElementById("activeSerialBadge").textContent = `#${note.serialNumber}`;
+      const titleInput = document.getElementById("noteTitleInput");
+      titleInput.value = note.title;
+      updatePrintBanner(note);
+      updateUpdatedLabel(note);
+      setSaveStatus("saved", "تم الحفظ");
+
+      rightRows = sanitizeRows(note.rightRows);
+      leftRows = sanitizeRows(note.leftRows);
+      note.rightRows = rightRows;
+      note.leftRows = leftRows;
+
+      const bodyArea = document.getElementById("noteBodyTextarea");
+      bodyArea.value = note.bodyText || "";
+      updateFreeformPrintClass(note.bodyText);
+      requestAnimationFrame(() => autoResizeFreeformArea(bodyArea));
+
+      activeTarget = { side: "right", index: Math.max(0, rightRows.length - 1) };
+      hideInlineWordBar();
+      renderBothSides();
+    }
+
+    async function createNewNoteAndOpen() {
+      await flushSaveActiveNote();
+      try {
+        const newNote = await idbCreateNoteAtomic();
+        allNotes.push(newNote);
+        activeNoteId = newNote.id;
+        updateNotesCountBadges();
+        switchView("editor");
+        renderCurrentNoteIntoEditor();
+        renderHistoryList();
+        showToast(`تم إنشاء ${newNote.title} (#${newNote.serialNumber})`);
+      } catch (err) {
+        handleStorageFailure(err);
+      }
+    }
+
+    async function openNoteById(noteId) {
+      if (activeNoteId && activeNoteId !== noteId) {
+        await flushSaveActiveNote();
+      }
+      const target = allNotes.find(n => n.id === noteId);
+      if (!target) return;
+      activeNoteId = target.id;
+      idbSetMeta("activeNoteId", activeNoteId).catch(() => {});
+      switchView("editor");
+      renderCurrentNoteIntoEditor();
+    }
+
+    function focusTitleRename() {
+      const input = document.getElementById("noteTitleInput");
+      if (!input) return;
+      input.focus();
+      input.select();
+    }
+
+    function requestDeleteActiveNote() {
+      const note = getActiveNote();
+      if (!note) return;
+      requestDeleteNoteById(note.id);
+    }
+
+    function requestDeleteNoteById(noteId) {
+      const note = allNotes.find(n => n.id === noteId);
+      if (!note) return;
+      openConfirmModal({
+        title: "حذف الملاحظة",
+        message: `هل أنت متأكد من حذف «${note.title}» (#${note.serialNumber})؟ لا يمكن التراجع عن الحذف.`,
+        approveText: "حذف نهائياً",
+        isDanger: true,
+        onConfirm: async () => {
+          await deleteNoteConfirmed(note.id);
+        }
+      });
+    }
+
+    async function deleteNoteConfirmed(noteId) {
+      const idx = allNotes.findIndex(n => n.id === noteId);
+      if (idx === -1) return;
+      const deletedTitle = allNotes[idx].title;
+      const deletedSerial = allNotes[idx].serialNumber;
+
+      if (saveDebounceTimer && activeNoteId === noteId) {
+        clearTimeout(saveDebounceTimer);
+        saveDebounceTimer = null;
+      }
+
+      try {
+        await idbDeleteNote(noteId);
+        allNotes.splice(idx, 1);
+
+        if (activeNoteId === noteId) {
+          const sorted = getSortedNotes();
+          activeNoteId = sorted.length > 0 ? sorted[0].id : null;
+          await idbSetMeta("activeNoteId", activeNoteId || "");
+        }
+
+        updateNotesCountBadges();
+        renderCurrentNoteIntoEditor();
+        renderHistoryList();
+
+        if (allNotes.length === 0) {
+          switchView("history");
+        }
+        showToast(`تم حذف ${deletedTitle} (#${deletedSerial})`);
+      } catch (err) {
+        handleStorageFailure(err);
+      }
+    }
+
+    /* ---------------- التنقل بين الصفحات ---------------- */
+
+    function switchView(view) {
+      if (view !== "editor" && view !== "history") return;
+      if (view === "history") {
+        flushSaveActiveNote();
+        hideInlineWordBar();
+      }
+      currentView = view;
+
+      const editorEl = document.getElementById("editorView");
+      const historyEl = document.getElementById("historyView");
+      const navEditor = document.getElementById("navEditorBtn");
+      const navHistory = document.getElementById("navHistoryBtn");
+
+      if (view === "editor") {
+        editorEl.classList.remove("hidden");
+        historyEl.classList.add("hidden");
+        navEditor.classList.add("is-active");
+        navHistory.classList.remove("is-active");
+        renderCurrentNoteIntoEditor();
+      } else {
+        editorEl.classList.add("hidden");
+        historyEl.classList.remove("hidden");
+        navEditor.classList.remove("is-active");
+        navHistory.classList.add("is-active");
+        renderHistoryList();
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function updateNotesCountBadges() {
+      const countStr = String(allNotes.length);
+      const hBadge = document.getElementById("notesCountHeaderBadge");
+      const nBadge = document.getElementById("notesCountNavBadge");
+      if (hBadge) hBadge.textContent = countStr;
+      if (nBadge) nBadge.textContent = countStr;
+    }
+
+    function clearHistorySearch() {
+      const input = document.getElementById("historySearchInput");
+      if (!input) return;
+      input.value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderHistoryList();
+      input.focus();
+    }
+
+    function buildNoteSearchText(note) {
+      const parts = [
+        `#${note.serialNumber}`,
+        String(note.serialNumber),
+        note.title || "",
+        note.bodyText || ""
+      ];
+      (note.rightRows || []).forEach(r => { if (r.name) parts.push(r.name); });
+      (note.leftRows || []).forEach(r => { if (r.name) parts.push(r.name); });
+      return normalizeArabic(parts.join(" "));
+    }
+
+    function buildNoteSnippet(note) {
+      const items = [...(note.rightRows || []), ...(note.leftRows || [])]
+        .filter(r => (r.name || "").trim() !== "")
+        .map(r => `${(r.qty || "1").trim() || "1"}× ${r.name.trim()}`);
+
+      const body = String(note.bodyText || "").trim().replace(/\s+/g, " ");
+      const segments = [];
+      if (items.length > 0) segments.push(items.join(" • "));
+      if (body) segments.push(body);
+      return segments.join(" — ");
+    }
+
+    function getNoteItemStats(note) {
+      let itemCount = 0;
+      let totalQty = 0;
+      [...(note.rightRows || []), ...(note.leftRows || [])].forEach(r => {
+        const name = (r.name || "").trim();
+        const q = parseInt(normalizeDigits(r.qty || "0"), 10) || 0;
+        if (name !== "") {
+          itemCount += 1;
+          totalQty += q;
+        } else if (q > 0) {
+          totalQty += q;
+        }
+      });
+      return { itemCount, totalQty };
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById("historyListContainer");
+      const emptyBox = document.getElementById("historyEmptyState");
+      const emptyTitle = document.getElementById("historyEmptyTitle");
+      const emptySub = document.getElementById("historyEmptySubtitle");
+      const emptyBtn = document.getElementById("historyEmptyActionBtn");
+      const searchInput = document.getElementById("historySearchInput");
+      const summaryLabel = document.getElementById("historySummaryLabel");
+
+      if (!container || !emptyBox) return;
+
+      const sorted = getSortedNotes();
+      const rawQuery = searchInput ? searchInput.value.trim() : "";
+      const normQuery = normalizeArabic(rawQuery);
+
+      const filtered = normQuery
+        ? sorted.filter(n => buildNoteSearchText(n).includes(normQuery))
+        : sorted;
+
+      if (summaryLabel) {
+        summaryLabel.textContent = normQuery
+          ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}`
+          : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)`;
+      }
+
+      container.innerHTML = "";
+
+      if (sorted.length === 0) {
+        emptyBox.classList.remove("hidden");
+        emptyTitle.textContent = "لا توجد ملاحظات محفوظة بعد";
+        emptySub.textContent = "ابدأ بإنشاء أول ملاحظة لحفظ أصنافك وملاحظاتك تلقائياً.";
+        emptyBtn.textContent = "إنشاء أول ملاحظة";
+        emptyBtn.onclick = () => createNewNoteAndOpen();
+        return;
+      }
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove("hidden");
+        emptyTitle.textContent = "لا توجد ملاحظات مطابقة للبحث";
+        emptySub.textContent = `لم يتم العثور على نتائج لـ «${rawQuery}».`;
+        emptyBtn.textContent = "مسح البحث";
+        emptyBtn.onclick = () => clearHistorySearch();
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      filtered.forEach(note => {
+        const card = document.createElement("article");
+        card.className = "history-card" + (note.id === activeNoteId ? " is-active" : "");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `فتح ${note.title}`);
+
+        const snippet = buildNoteSnippet(note);
+        const stats = getNoteItemStats(note);
+        const statsText = stats.itemCount > 0
+          ? `${stats.itemCount} صنف • إجمالي الكمية ${stats.totalQty}`
+          : (String(note.bodyText || "").trim() ? "ملاحظة نصية" : "فارغة");
+
+        card.innerHTML = `
+          <div class="history-card-top">
+            <div class="history-card-title-wrap">
+              <span class="history-serial">#${note.serialNumber}</span>
+              <h2 class="history-card-title">${escapeHtml(note.title)}</h2>
+            </div>
+            <span class="history-card-date">${escapeHtml(formatArabicDateTime(note.updatedAt))}</span>
+          </div>
+          <p class="history-card-snippet ${snippet ? "" : "is-empty"}">
+            ${snippet ? escapeHtml(snippet) : "ملاحظة فارغة — اضغط للكتابة والتعديل"}
+          </p>
+          <div class="history-card-footer">
+            <span class="history-card-stats">${escapeHtml(statsText)}</span>
+            <div class="history-card-btns">
+              <button type="button" class="mini-action-btn share" data-action="share">مشاركة</button>
+              <button type="button" class="mini-action-btn delete" data-action="delete">حذف</button>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-action]");
+          if (btn) {
+            e.stopPropagation();
+            const action = btn.getAttribute("data-action");
+            if (action === "share") shareNoteObject(note);
+            else if (action === "delete") requestDeleteNoteById(note.id);
+            return;
+          }
+          openNoteById(note.id);
+        });
+
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openNoteById(note.id);
+          }
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /* ---------------- المشاركة والنسخ ---------------- */
+
+    function formatNoteForShare(note) {
+      const lines = [
+        `ملاحظة رقم ${note.serialNumber}: ${note.title}`,
+        `آخر تعديل: ${formatArabicDateTime(note.updatedAt)}`,
+        "--------------------"
+      ];
+
+      let hasBody = false;
+      const rightFilled = (note.rightRows || []).filter(r => (r.name || "").trim() !== "");
+      const leftFilled = (note.leftRows || []).filter(r => (r.name || "").trim() !== "");
+
+      if (rightFilled.length > 0) {
+        hasBody = true;
+        lines.push("الشق الأيمن:");
+        rightFilled.forEach(r => {
+          const q = (r.qty || "1").trim() || "1";
+          lines.push(`${q} × ${r.name.trim()}`);
+        });
+      }
+
+      if (leftFilled.length > 0) {
+        hasBody = true;
+        if (rightFilled.length > 0) lines.push("");
+        lines.push("الشق الأيسر:");
+        leftFilled.forEach(r => {
+          const q = (r.qty || "1").trim() || "1";
+          lines.push(`${q} × ${r.name.trim()}`);
+        });
+      }
+
+      const textBody = String(note.bodyText || "").trim();
+      if (textBody) {
+        hasBody = true;
+        if (rightFilled.length > 0 || leftFilled.length > 0) lines.push("");
+        lines.push("التفاصيل:");
+        lines.push(textBody);
+      }
+
+      if (!hasBody) {
+        lines.push("(ملاحظة فارغة)");
+      }
+
+      return lines.join("\n");
+    }
+
+    async function shareActiveNote() {
+      await flushSaveActiveNote();
+      const note = getActiveNote();
+      if (!note) {
+        showToast("لا توجد ملاحظة مفتوحة للمشاركة");
+        return;
+      }
+      await shareNoteObject(note);
+    }
+
+    async function shareNoteObject(note) {
+      const shareTitle = `${note.title} (#${note.serialNumber})`;
+      const shareText = formatNoteForShare(note);
+
+      // 1) جسر المشاركة الأصلي في تطبيق Android المغلّف
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+        try {
+          const launched = window.AndroidBridge.shareText(shareTitle, shareText);
+          if (launched) {
+            showToast("تم فتح نافذة المشاركة");
+            return;
+          }
+        } catch (err) {
+          console.warn("AndroidBridge share failed, falling back:", err);
+        }
+      }
+
+      // 2) Web Share API في المتصفحات المدعومة
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title: shareTitle, text: shareText });
+          showToast("تمت المشاركة بنجاح");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return; // ألغى المستخدم المشاركة يدوياً
+          }
+          console.warn("Web Share failed, falling back to clipboard:", err);
+        }
+      }
+
+      // 3) البديل الموثوق: النسخ إلى الحافظة مع التحقق الفعلي من النجاح
+      const copied = await copyTextToClipboard(shareText);
+      if (copied) {
+        showToast("المشاركة المباشرة غير مدعومة؛ تم نسخ الملاحظة للحافظة");
+      } else {
+        showToast("تعذر المشاركة أو النسخ؛ تحقق من صلاحيات الحافظة");
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === "function") {
+        try {
+          if (window.AndroidBridge.copyToClipboard(text)) return true;
+        } catch (_) {}
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (err) {
+        console.warn("navigator.clipboard.writeText failed:", err);
+      }
+
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        temp.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(temp);
+        return Boolean(copied);
+      } catch (err) {
+        console.error("Fallback copy error:", err);
+        return false;
+      }
+    }
+
+    /* ---------------- الطباعة ---------------- */
+
+    function printCurrentNote() {
+      const note = getActiveNote();
+      if (!note) {
+        showToast("افتح ملاحظة أولاً للطباعة");
+        return;
+      }
+      flushSaveActiveNote();
+      if (window.AndroidBridge && typeof window.AndroidBridge.printReceipt === "function") {
+        try {
+          if (window.AndroidBridge.printReceipt()) return;
+        } catch (err) {
+          console.warn("AndroidBridge print failed:", err);
+        }
+      }
+      window.print();
+    }
+
+    /* ---------------- منطق الإيصال الحراري الذكي (محفوظ بالكامل من النسخة الأصلية) ---------------- */
+
+    function renderDate() {
+      const now = new Date();
+      let dateStr;
+      try {
+        dateStr = now.toLocaleDateString("ar-YE", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        });
+      } catch (_) {
+        dateStr = now.toLocaleDateString("ar", { year: "numeric", month: "2-digit", day: "2-digit" });
+      }
+      const el = document.getElementById("receiptDate");
+      if (el) el.textContent = dateStr;
+    }
+
+    function formatArabicDateTime(timestamp) {
+      const date = new Date(Number(timestamp) || Date.now());
+      try {
+        return date.toLocaleString("ar-YE", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (_) {
+        return date.toLocaleString("ar");
+      }
+    }
+
+    function isRowEmpty(row) {
+      return (!row || ((!row.name || row.name.trim() === "") && (!row.qty || String(row.qty).trim() === "")));
+    }
+
+    function ensureTrailingEmptyRow(side) {
+      const list = side === "right" ? rightRows : leftRows;
+      if (list.length === 0) {
+        list.push({ name: "", qty: "" });
+        return;
+      }
+      const last = list[list.length - 1];
+      if (!isRowEmpty(last)) {
+        list.push({ name: "", qty: "" });
+      }
+    }
+
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+    }
+
+    function normalizeArabic(str) {
+      return normalizeDigits(String(str || ""))
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function extractCoreCategoryKey(itemName) {
+      const qualifiers = new Set([
+        "صغير", "صغيره", "صغيرة", "وسط", "متوسط", "كبير", "كبيره", "كبيرة",
+        "عائلي", "عائليه", "عائلية", "ميني", "جامبو",
+        "احمر", "أحمر", "اخضر", "أخضر", "اصفر", "أصفر", "ازرق", "أزرق", "ابيض", "أبيض", "اسود", "أسود", "ملون",
+        "برازيلي", "هندي", "محلي", "مستورد", "عادي", "ممتاز", "مركز", "مطحون", "حب", "مغلف", "يابس",
+        "رقم",
+        "لتر", "مل", "كيلو", "ك", "علبه", "علبة", "علب", "كيس", "اكياس", "أكياس", "دبه", "دبة", "شدات", "كرتون"
+      ]);
+
+      const tokens = normalizeArabic(itemName)
+        .replace(/[^\u0600-\u06FF0-9a-zA-Z\s]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (tokens.length === 0) return "";
+      const filtered = tokens.filter(t => !qualifiers.has(t));
+      const baseTokens = filtered.length > 0 ? filtered : tokens;
+      return baseTokens.map(t => singularizeArabicToken(t)).join(" ");
+    }
+
+    function singularizeArabicToken(token) {
+      if (token.length <= 2) return token;
+      if (token.endsWith("ات") && token.length > 4) {
+        return token.slice(0, -2);
+      }
+      const irregularMap = {
+        "اكياس": "كيس",
+        "علب": "علبه",
+        "زيوت": "زيت",
+        "تمور": "تمر",
+        "اجبان": "جبن",
+        "حليب": "حليب",
+        "سكريات": "سكر"
+      };
+      if (irregularMap[token]) return irregularMap[token];
+      if (token.startsWith("ا") && token.length >= 5) {
+        const withoutAlef = token.slice(1);
+        if (withoutAlef.length >= 3) return withoutAlef;
+      }
+      return token;
+    }
+
+    function buildSmartGroups(items) {
+      const uniqueItems = [];
+      const seenExact = new Set();
+      for (const item of items) {
+        const clean = String(item || "").trim().replace(/\s+/g, " ");
+        if (!clean) continue;
+        const norm = normalizeArabic(clean);
+        if (!seenExact.has(norm)) {
+          seenExact.add(norm);
+          uniqueItems.push(clean);
+        }
+      }
+
+      const groupMap = new Map();
+      for (const item of uniqueItems) {
+        const coreKey = extractCoreCategoryKey(item) || normalizeArabic(item);
+        if (!groupMap.has(coreKey)) {
+          groupMap.set(coreKey, { key: coreKey, variants: [item] });
+        } else {
+          groupMap.get(coreKey).variants.push(item);
+        }
+      }
+
+      const rawGroups = Array.from(groupMap.values());
+      const mergedGroups = [];
+      const used = new Set();
+
+      for (let i = 0; i < rawGroups.length; i++) {
+        if (used.has(i)) continue;
+        const gA = rawGroups[i];
+        const tokensA = gA.key.split(" ").filter(Boolean);
+        const combinedVariants = [...gA.variants];
+        used.add(i);
+
+        for (let j = i + 1; j < rawGroups.length; j++) {
+          if (used.has(j)) continue;
+          const gB = rawGroups[j];
+          const tokensB = gB.key.split(" ").filter(Boolean);
+          if (areCoreKeysRelated(tokensA, tokensB)) {
+            combinedVariants.push(...gB.variants);
+            used.add(j);
+          }
+        }
+
+        mergedGroups.push({
+          baseTitle: extractCommonBaseTitle(combinedVariants),
+          variants: combinedVariants
+        });
+      }
+
+      return mergedGroups;
+    }
+
+    function areCoreKeysRelated(tokensA, tokensB) {
+      if (tokensA.length === 0 || tokensB.length === 0) return false;
+      if (tokensA.join(" ") === tokensB.join(" ")) return true;
+
+      const setA = new Set(tokensA);
+      const setB = new Set(tokensB);
+      const common = tokensA.filter(t => setB.has(t));
+
+      if (common.length >= 2) return true;
+      if (tokensA.length === 1 && setB.has(tokensA[0])) return true;
+      if (tokensB.length === 1 && setA.has(tokensB[0])) return true;
+
+      const minLen = Math.min(tokensA.length, tokensB.length);
+      return minLen >= 2 && common.length === minLen;
+    }
+
+    function extractCommonBaseTitle(variants) {
+      if (variants.length === 1) return variants[0];
+      const tokenLists = variants.map(v => v.trim().split(/\s+/));
+      const normLists = variants.map(v => normalizeArabic(v).split(" "));
+
+      const common = [];
+      const firstNorm = normLists[0];
+      for (let idx = 0; idx < firstNorm.length; idx++) {
+        const wordNorm = firstNorm[idx];
+        const inAll = normLists.every(list => list.includes(wordNorm));
+        if (inAll && !common.some(c => normalizeArabic(c) === wordNorm)) {
+          common.push(tokenLists[0][idx]);
+        }
+      }
+
+      if (common.length >= 1) return common.join(" ");
+
+      const coreTokensList = variants.map(v => extractCoreCategoryKey(v).split(" "));
+      const sharedCore = coreTokensList[0].filter(ct => coreTokensList.every(arr => arr.includes(ct)));
+      if (sharedCore.length > 0) return sharedCore.join(" ");
+
+      return variants[0];
+    }
+
+    function getVariantLabel(baseTitle, fullVariantName) {
+      if (normalizeArabic(baseTitle) === normalizeArabic(fullVariantName)) {
+        return fullVariantName;
+      }
+      const baseWords = new Set(normalizeArabic(baseTitle).split(" "));
+      const varWords = fullVariantName.trim().split(/\s+/);
+      const diff = varWords.filter(w => !baseWords.has(normalizeArabic(w)));
+      return diff.length > 0 ? diff.join(" ") : fullVariantName;
+    }
+
+    function hideInlineWordBar() {
+      const bar = document.getElementById("inlineWordBar");
+      if (!bar) return;
+      bar.classList.add("hidden");
+      bar.innerHTML = "";
+    }
+
+    function showInlineWordBar(inputEl, text, side, index) {
+      const bar = document.getElementById("inlineWordBar");
+      const norm = normalizeArabic(text);
+      const groups = buildSmartGroups(savedItems).filter(g =>
+        normalizeArabic(g.baseTitle).includes(norm) ||
+        g.variants.some(v => normalizeArabic(v).includes(norm))
+      );
+
+      if (groups.length === 0) {
+        hideInlineWordBar();
+        return;
+      }
+
+      bar.innerHTML = "";
+      groups.slice(0, 10).forEach(group => {
+        const hasMultiple = group.variants.length > 1;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = hasMultiple ? "word-chip has-variants" : "word-chip";
+        chip.innerHTML = hasMultiple
+          ? `<span>${escapeHtml(group.baseTitle)}</span><span class="variant-pill-count">${group.variants.length}</span>`
+          : `<span>${escapeHtml(group.variants[0])}</span>`;
+
+        const onPick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          activeTarget = { side, index };
+          hideInlineWordBar();
+          handleGroupSelection(group);
+        };
+
+        chip.addEventListener("mousedown", onPick);
+        chip.addEventListener("touchstart", onPick, { passive: false });
+        bar.appendChild(chip);
+      });
+
+      bar.classList.remove("hidden");
+      positionInlineWordBar(inputEl, bar);
+    }
+
+    function positionInlineWordBar(inputEl, bar) {
+      const rect = inputEl.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      let top = rect.bottom + 4;
+      if (top + barRect.height > window.innerHeight - 52) {
+        top = Math.max(52, rect.top - barRect.height - 4);
+      }
+      const left = Math.max(6, Math.min(rect.left, window.innerWidth - barRect.width - 6));
+      bar.style.top = `${Math.round(top)}px`;
+      bar.style.left = `${Math.round(left)}px`;
+    }
+
+    function toggleSuggestionsBox() {
+      hideInlineWordBar();
+      if (!getActiveNote()) {
+        showToast("افتح ملاحظة أو أنشئ ملاحظة جديدة أولاً");
+        return;
+      }
+      if (currentView !== "editor") {
+        switchView("editor");
+      }
+      const backdrop = document.getElementById("suggestionsBoxBackdrop");
+      if (!backdrop.classList.contains("hidden")) {
+        hideSuggestionsBox();
+        return;
+      }
+      const side = activeTarget?.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = (activeTarget && activeTarget.index >= 0 && activeTarget.index < list.length)
+        ? activeTarget.index
+        : list.length - 1;
+
+      activeTarget = { side, index: idx };
+      document.getElementById("boxTargetSideLabel").textContent = side === "right" ? "الشق الأيمن" : "الشق الأيسر";
+      renderSuggestionsBoxGrid();
+      backdrop.classList.remove("hidden");
+    }
+
+    function hideSuggestionsBox() {
+      document.getElementById("suggestionsBoxBackdrop").classList.add("hidden");
+      manageMode = false;
+      updateManageModeBtn();
+    }
+
+    function closeSuggestionsBoxOnBackdrop(e) {
+      if (e.target.id === "suggestionsBoxBackdrop") {
+        hideSuggestionsBox();
+      }
+    }
+
+    function toggleManageMode() {
+      manageMode = !manageMode;
+      updateManageModeBtn();
+      renderSuggestionsBoxGrid();
+    }
+
+    function updateManageModeBtn() {
+      const btn = document.getElementById("manageModeBtn");
+      if (!btn) return;
+      if (manageMode) {
+        btn.textContent = "إنهاء";
+        btn.style.background = "#e11d48";
+        btn.style.color = "#ffffff";
+        btn.style.borderColor = "#e11d48";
+      } else {
+        btn.textContent = "إدارة";
+        btn.style.background = "#f8fafc";
+        btn.style.color = "#0f172a";
+        btn.style.borderColor = "#cbd5e1";
+      }
+    }
+
+    function renderSuggestionsBoxGrid() {
+      const grid = document.getElementById("suggestionsBoxGrid");
+      const groups = buildSmartGroups(savedItems);
+      grid.innerHTML = "";
+
+      groups.forEach(group => {
+        const hasMultiple = group.variants.length > 1;
+        const card = document.createElement("div");
+        card.className = "suggestion-card" + (hasMultiple ? " has-variants" : "");
+
+        if (hasMultiple) {
+          const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v)).join(" / ");
+          card.innerHTML = `
+            <div style="font-weight:700;color:#0f172a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(group.baseTitle)}</div>
+            <div style="font-weight:700;color:#92400e;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(labels)}</div>
+          `;
+        } else {
+          card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(group.variants[0])}</div>`;
+        }
+
+        if (manageMode) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "mini-action-btn delete";
+          del.style.marginTop = "4px";
+          del.style.width = "100%";
+          del.textContent = "حذف";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            savedItems = savedItems.filter(it => !group.variants.includes(it));
+            saveItemsToStorage();
+            renderSuggestionsBoxGrid();
+          };
+          card.appendChild(del);
+        } else {
+          card.onclick = () => handleGroupSelection(group);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function handleGroupSelection(group) {
+      if (group.variants.length === 1) {
+        applyNameToRow(group.variants[0]);
+        hideSuggestionsBox();
+      } else {
+        openVariantModal(group);
+      }
+    }
+
+    function openVariantModal(group) {
+      activeVariantGroup = group;
+      document.getElementById("variantModalTitle").textContent = group.baseTitle;
+      const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v));
+      document.getElementById("variantModalQuestion").textContent = labels.length === 2
+        ? `هل تريد ${labels[0]} أم ${labels[1]}؟`
+        : "اختر النوع المطلوب:";
+
+      const container = document.getElementById("variantOptionsContainer");
+      container.innerHTML = "";
+
+      group.variants.forEach(fullVariant => {
+        const label = getVariantLabel(group.baseTitle, fullVariant);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "variant-option-btn";
+        btn.textContent = label;
+        btn.onclick = () => {
+          applyNameToRow(fullVariant);
+          closeVariantModal();
+          hideSuggestionsBox();
+        };
+        container.appendChild(btn);
+      });
+
+      document.getElementById("variantModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeVariantModal() {
+      document.getElementById("variantModalBackdrop").classList.add("hidden");
+      activeVariantGroup = null;
+    }
+
+    function applyNameToRow(chosenName) {
+      if (!getActiveNote()) return;
+      const side = activeTarget.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = (activeTarget.index >= 0 && activeTarget.index < list.length)
+        ? activeTarget.index
+        : list.length - 1;
+
+      const addedQty = parseInt(normalizeDigits(list[idx]?.qty || "1"), 10) || 1;
+      rememberItem(chosenName);
+
+      if (mergeOrAddRow(side, idx, chosenName, addedQty)) {
+        return;
+      }
+
+      list[idx] = { name: chosenName, qty: String(addedQty) };
+      ensureTrailingEmptyRow(side);
+      activeTarget = { side, index: list.length - 1 };
+      markNoteDirty();
+      flushSaveActiveNote();
+      renderBothSides();
+      updateTotals();
+      showToast(`تمت إضافة: ${chosenName}`);
+    }
+
+    function rememberItem(itemName) {
+      const clean = String(itemName || "").trim().replace(/\s+/g, " ");
+      if (!clean) return;
+      const norm = normalizeArabic(clean);
+      savedItems = savedItems.filter(existing => normalizeArabic(existing) !== norm);
+      savedItems.unshift(clean);
+      saveItemsToStorage();
+    }
+
+    function mergeOrAddRow(side, rowIndex, itemName, explicitQty = null) {
+      const targetNorm = normalizeArabic(itemName);
+      if (!targetNorm) return false;
+
+      const list = side === "right" ? rightRows : leftRows;
+      const currentRow = list[rowIndex];
+      if (!currentRow) return false;
+
+      const incomingQty = explicitQty !== null
+        ? explicitQty
+        : (parseInt(normalizeDigits(currentRow.qty || "1"), 10) || 1);
+
+      const searchSides = [
+        { s: "right", arr: rightRows },
+        { s: "left", arr: leftRows }
+      ];
+
+      for (const entry of searchSides) {
+        for (let i = 0; i < entry.arr.length; i++) {
+          if (entry.s === side && i === rowIndex) continue;
+          const candidate = entry.arr[i];
+          if (candidate && candidate.name && normalizeArabic(candidate.name) === targetNorm) {
+            const existingQty = parseInt(normalizeDigits(candidate.qty || "1"), 10) || 1;
+            const destinationSide = entry.s;
+            let destinationIndex = i;
+            candidate.qty = String(existingQty + incomingQty);
+            candidate.name = itemName;
+
+            list.splice(rowIndex, 1);
+            if (destinationSide === side && rowIndex < destinationIndex) destinationIndex--;
+            ensureTrailingEmptyRow("right");
+            ensureTrailingEmptyRow("left");
+
+            const destinationList = destinationSide === "right" ? rightRows : leftRows;
+            activeTarget = {
+              side: destinationSide,
+              index: Math.min(Math.max(0, destinationIndex), destinationList.length - 1)
+            };
+
+            markNoteDirty();
+            flushSaveActiveNote();
+            renderBothSides();
+            updateTotals();
+            showToast(`تم دمج الكمية (${candidate.qty}) لصنف: ${itemName}`);
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    function autoResizeTextarea(textarea) {
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      const minH = window.innerWidth >= 640 ? 25 : 23;
+      textarea.style.height = `${Math.max(minH, textarea.scrollHeight)}px`;
+    }
+
+    function renderBothSides() {
+      renderSide("right");
+      renderSide("left");
+      updateTotals();
+    }
+
+    function renderSide(side) {
+      const tbody = document.getElementById(side === "right" ? "rightTableBody" : "leftTableBody");
+      const list = side === "right" ? rightRows : leftRows;
+      if (!tbody) return;
+
+      ensureTrailingEmptyRow(side);
+      tbody.innerHTML = "";
+
+      list.forEach((row, idx) => {
+        const tr = createRowElement(side, idx, row);
+        tbody.appendChild(tr);
+        const area = tr.querySelector(".name-cell-area");
+        if (area) {
+          requestAnimationFrame(() => autoResizeTextarea(area));
+        }
+      });
+    }
+
+    function focusCell(side, rowIndex, colType) {
+      const list = side === "right" ? rightRows : leftRows;
+      if (!list || list.length === 0) return;
+
+      const clampedIdx = Math.max(0, Math.min(rowIndex, list.length - 1));
+      const selector = colType === "qty"
+        ? `[data-side="${side}"][data-row-qty="${clampedIdx}"]`
+        : `[data-side="${side}"][data-row-name="${clampedIdx}"]`;
+
+      const targetEl = document.querySelector(selector);
+      if (!targetEl) return;
+
+      activeTarget = { side, index: clampedIdx };
+      if (colType === "name" && targetEl.tagName === "TEXTAREA") {
+        autoResizeTextarea(targetEl);
+      }
+
+      targetEl.focus();
+      if (colType === "qty" && targetEl.value) {
+        try {
+          targetEl.setSelectionRange(targetEl.value.length, targetEl.value.length);
+        } catch (_) {
+          targetEl.select();
+        }
+      }
+      targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function handleGridArrowNavigation(e, side, rowIndex, colType, inputEl) {
+      const isNameArea = colType === "name" && inputEl && inputEl.tagName === "TEXTAREA";
+      const list = side === "right" ? rightRows : leftRows;
+      const maxIdx = list.length - 1;
+
+      if (e.key === "ArrowDown") {
+        if (isNameArea) {
+          const val = inputEl.value;
+          const afterCaret = val.slice(inputEl.selectionEnd || 0);
+          if (afterCaret.includes("\n")) return;
+        }
+        e.preventDefault();
+        hideInlineWordBar();
+        const nextIdx = rowIndex < maxIdx ? rowIndex + 1 : 0;
+        focusCell(side, nextIdx, colType);
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        if (isNameArea) {
+          const val = inputEl.value;
+          const beforeCaret = val.slice(0, inputEl.selectionStart || 0);
+          if (beforeCaret.includes("\n")) return;
+        }
+        e.preventDefault();
+        hideInlineWordBar();
+        const prevIdx = rowIndex > 0 ? rowIndex - 1 : maxIdx;
+        focusCell(side, prevIdx, colType);
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        hideInlineWordBar();
+        if (side === "right") {
+          if (colType === "qty") focusCell("right", rowIndex, "name");
+          else focusCell("left", rowIndex, "qty");
+        } else {
+          if (colType === "qty") focusCell("left", rowIndex, "name");
+          else focusCell("right", rowIndex, "qty");
+        }
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        hideInlineWordBar();
+        if (side === "right") {
+          if (colType === "name") focusCell("right", rowIndex, "qty");
+          else focusCell("left", rowIndex, "name");
+        } else {
+          if (colType === "name") focusCell("left", rowIndex, "qty");
+          else focusCell("right", rowIndex, "name");
+        }
+      }
+    }
+
+    function createRowElement(side, rowIndex, row) {
+      const list = side === "right" ? rightRows : leftRows;
+      const isLastEmpty = (rowIndex === list.length - 1) && isRowEmpty(row);
+
+      const tr = document.createElement("tr");
+      tr.className = isLastEmpty ? "empty-auto-row" : "filled-row";
+
+      const tdQty = document.createElement("td");
+      tdQty.className = "col-qty";
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "tel";
+      qtyInput.setAttribute("inputmode", "numeric");
+      qtyInput.setAttribute("pattern", "[0-9]*");
+      qtyInput.setAttribute("data-side", side);
+      qtyInput.setAttribute("data-row-qty", rowIndex);
+      qtyInput.setAttribute("aria-label", "الكمية");
+      qtyInput.className = "qty-cell-input";
+      qtyInput.placeholder = isLastEmpty ? "العدد" : "";
+      qtyInput.value = row.qty || "";
+
+      qtyInput.addEventListener("focus", function () {
+        activeTarget = { side, index: rowIndex };
+        if (this.value) this.select();
+      });
+
+      qtyInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          focusCell(side, rowIndex, "name");
+          return;
+        }
+        handleGridArrowNavigation(e, side, rowIndex, "qty", this);
+      });
+
+      qtyInput.addEventListener("input", function () {
+        let cleanDigits = normalizeDigits(this.value).replace(/[^0-9]/g, "");
+        cleanDigits = cleanDigits.replace(/^0+(?=\d)/, "").slice(0, 15);
+        this.value = cleanDigits;
+        list[rowIndex].qty = cleanDigits;
+
+        if (rowIndex === list.length - 1 && cleanDigits !== "") {
+          tr.classList.remove("empty-auto-row");
+          tr.classList.add("filled-row");
+          this.placeholder = "";
+          const nameInp = tr.querySelector(".name-cell-area");
+          if (nameInp) nameInp.placeholder = "";
+          list.push({ name: "", qty: "" });
+          markNoteDirty();
+          appendEmptyRowDom(side);
+        } else {
+          markNoteDirty();
+        }
+        updateTotals();
+      });
+
+      tdQty.appendChild(qtyInput);
+
+      const tdName = document.createElement("td");
+      tdName.className = "col-name";
+      const nameInput = document.createElement("textarea");
+      nameInput.rows = 1;
+      nameInput.setAttribute("autocomplete", "off");
+      nameInput.setAttribute("data-side", side);
+      nameInput.setAttribute("data-row-name", rowIndex);
+      nameInput.setAttribute("aria-label", "الصنف");
+      nameInput.className = "name-cell-area";
+      nameInput.placeholder = isLastEmpty ? "اكتب الصنف..." : "";
+      nameInput.value = row.name || "";
+
+      nameInput.addEventListener("focus", function () {
+        activeTarget = { side, index: rowIndex };
+        autoResizeTextarea(this);
+      });
+
+      nameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          hideInlineWordBar();
+          const nextRow = rowIndex + 1 < list.length ? rowIndex + 1 : 0;
+          focusCell(side, nextRow, "name");
+          return;
+        }
+        handleGridArrowNavigation(e, side, rowIndex, "name", this);
+      });
+
+      nameInput.addEventListener("input", function () {
+        autoResizeTextarea(this);
+        const val = this.value;
+        list[rowIndex].name = val;
+        activeTarget = { side, index: rowIndex };
+
+        const trimmed = val.trim();
+        if (trimmed.length >= 2) {
+          showInlineWordBar(this, trimmed, side, rowIndex);
+        } else {
+          hideInlineWordBar();
+        }
+
+        if (rowIndex === list.length - 1 && trimmed !== "") {
+          tr.classList.remove("empty-auto-row");
+          tr.classList.add("filled-row");
+          this.placeholder = "";
+          qtyInput.placeholder = "";
+          if (!list[rowIndex].qty) {
+            list[rowIndex].qty = "1";
+            qtyInput.value = "1";
+          }
+          list.push({ name: "", qty: "" });
+          markNoteDirty();
+          appendEmptyRowDom(side);
+        } else {
+          if (rowIndex < list.length - 1 && isRowEmpty(list[rowIndex])) {
+            list.splice(rowIndex, 1);
+            markNoteDirty();
+            renderSide(side);
+            updateTotals();
+            return;
+          }
+          markNoteDirty();
+        }
+
+        updateTotals();
+      });
+
+      nameInput.addEventListener("blur", function () {
+        setTimeout(() => hideInlineWordBar(), 140);
+        const clean = this.value.trim().replace(/\s+/g, " ");
+        if (clean) {
+          if (mergeOrAddRow(side, rowIndex, clean)) {
+            hideInlineWordBar();
+            return;
+          }
+          list[rowIndex].name = clean;
+          this.value = clean;
+          autoResizeTextarea(this);
+          rememberItem(clean);
+          markNoteDirty();
+          flushSaveActiveNote();
+        }
+      });
+
+      tdName.appendChild(nameInput);
+      tr.appendChild(tdQty);
+      tr.appendChild(tdName);
+      return tr;
+    }
+
+    function appendEmptyRowDom(side) {
+      const tbody = document.getElementById(side === "right" ? "rightTableBody" : "leftTableBody");
+      const list = side === "right" ? rightRows : leftRows;
+      if (!tbody || list.length === 0) return;
+      const lastIdx = list.length - 1;
+      const tr = createRowElement(side, lastIdx, list[lastIdx]);
+      tbody.appendChild(tr);
+      const area = tr.querySelector(".name-cell-area");
+      if (area) {
+        requestAnimationFrame(() => autoResizeTextarea(area));
+      }
+    }
+
+    function updateTotals() {
+      let itemCount = 0;
+      let totalQty = 0;
+
+      [...rightRows, ...leftRows].forEach(r => {
+        const name = (r.name || "").trim();
+        const qtyVal = parseInt(normalizeDigits(r.qty || "0"), 10) || 0;
+        if (name !== "") {
+          itemCount += 1;
+          totalQty += qtyVal;
+        } else if (qtyVal > 0) {
+          totalQty += qtyVal;
+        }
+      });
+
+      const badge = document.getElementById("totalItemsBadge");
+      const fItems = document.getElementById("footerTotalItems");
+      const fQty = document.getElementById("footerTotalQty");
+      if (badge) badge.textContent = String(itemCount);
+      if (fItems) fItems.textContent = String(itemCount);
+      if (fQty) fQty.textContent = String(totalQty);
+    }
+
+    function confirmClearReceipt() {
+      const note = getActiveNote();
+      if (!note) return;
+      const hasContent = [...rightRows, ...leftRows].some(r => !isRowEmpty(r)) || String(note.bodyText || "").trim() !== "";
+      if (!hasContent) {
+        showToast("الملاحظة فارغة بالفعل");
+        return;
+      }
+
+      openConfirmModal({
+        title: "تفريغ محتوى الملاحظة",
+        message: `هل تريد تفريغ محتوى «${note.title}» (#${note.serialNumber})؟ سيبقى اسم الملاحظة ورقمها محفوظين.`,
+        approveText: "تفريغ المحتوى",
+        isDanger: true,
+        onConfirm: async () => {
+          rightRows = [{ name: "", qty: "" }];
+          leftRows = [{ name: "", qty: "" }];
+          note.rightRows = rightRows;
+          note.leftRows = leftRows;
+          note.bodyText = "";
+          note.updatedAt = Date.now();
+          activeTarget = { side: "right", index: 0 };
+          hideInlineWordBar();
+          renderCurrentNoteIntoEditor();
+          await flushSaveActiveNote();
+          showToast("تم تفريغ محتوى الملاحظة");
+        }
+      });
+    }
+
+    /* ---------------- نافذة التأكيد الموحدة ---------------- */
+
+    function openConfirmModal({ title, message, approveText, isDanger, onConfirm }) {
+      const backdrop = document.getElementById("confirmModalBackdrop");
+      const dialog = document.getElementById("confirmModalDialog");
+      const titleEl = document.getElementById("confirmModalTitle");
+      const msgEl = document.getElementById("confirmModalMessage");
+      const approveBtn = document.getElementById("confirmModalApproveBtn");
+
+      titleEl.textContent = title || "تأكيد";
+      msgEl.textContent = message || "";
+      approveBtn.textContent = approveText || "تأكيد";
+      dialog.classList.toggle("is-danger", Boolean(isDanger));
+      pendingConfirmAction = onConfirm;
+
+      approveBtn.onclick = async () => {
+        const fn = pendingConfirmAction;
+        closeConfirmModal();
+        if (typeof fn === "function") await fn();
+      };
+
+      backdrop.classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModalBackdrop").classList.add("hidden");
+      pendingConfirmAction = null;
+    }
+
+    function showToast(message) {
+      const bar = document.getElementById("toastBar");
+      const msgEl = document.getElementById("toastMessage");
+      if (!bar || !msgEl) return;
+
+      msgEl.textContent = message;
+      bar.classList.add("visible");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        bar.classList.remove("visible");
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* ---------------- PWA: التثبيت، Service Worker، والتحديث ---------------- */
+
+    function isRunningInsideAndroidWrapper() {
+      return Boolean(window.AndroidBridge && typeof window.AndroidBridge.isWrappedAndroidApp === "function" && window.AndroidBridge.isWrappedAndroidApp());
+    }
+
+    function setupPwaLifecycle() {
+      const installBtn = document.getElementById("pwaInstallBtn");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        if (isRunningInsideAndroidWrapper()) return;
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add("hidden");
+        showToast("تم تثبيت التطبيق بنجاح");
+      });
+
+      // لا نسجّل Service Worker داخل غلاف APK المحلي لأن الملفات مدمجة أصلاً داخل الجهاز
+      if (!isRunningInsideAndroidWrapper() && "serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").then((registration) => {
+          if (registration.waiting) {
+            waitingWorker = registration.waiting;
+            document.getElementById("pwaUpdateBanner").classList.remove("hidden");
+          }
+          registration.addEventListener("updatefound", () => {
+            const newWorker = registration.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                waitingWorker = newWorker;
+                document.getElementById("pwaUpdateBanner").classList.remove("hidden");
+              }
+            });
+          });
+        }).catch((err) => {
+          console.warn("Service Worker registration skipped:", err);
+        });
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("جارٍ تثبيت التطبيق على جهازك...");
+        }
+      } catch (err) {
+        console.warn("PWA install error:", err);
+      } finally {
+        deferredInstallPrompt = null;
+        const installBtn = document.getElementById("pwaInstallBtn");
+        if (installBtn) installBtn.classList.add("hidden");
+      }
+    }
+
+    function applyServiceWorkerUpdate() {
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: "SKIP_WAITING" });
+      }
+      document.getElementById("pwaUpdateBanner").classList.add("hidden");
+    }
+
+    /* ---------------- دعم زر الرجوع في Android ---------------- */
+
+    window.handleAndroidBack = function () {
+      const confirmBackdrop = document.getElementById("confirmModalBackdrop");
+      if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) {
+        closeConfirmModal();
+        return true;
+      }
+      const variantBackdrop = document.getElementById("variantModalBackdrop");
+      if (variantBackdrop && !variantBackdrop.classList.contains("hidden")) {
+        closeVariantModal();
+        return true;
+      }
+      const boxBackdrop = document.getElementById("suggestionsBoxBackdrop");
+      if (boxBackdrop && !boxBackdrop.classList.contains("hidden")) {
+        hideSuggestionsBox();
+        return true;
+      }
+      const wordBar = document.getElementById("inlineWordBar");
+      if (wordBar && !wordBar.classList.contains("hidden")) {
+        hideInlineWordBar();
+        return true;
+      }
+      if (currentView === "history") {
+        switchView("editor");
+        return true;
+      }
+      flushSaveActiveNote();
+      return false;
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        hideInlineWordBar();
+        closeVariantModal();
+        hideSuggestionsBox();
+        closeConfirmModal();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".name-cell-area").forEach(area => autoResizeTextarea(area));
+      autoResizeFreeformArea(document.getElementById("noteBodyTextarea"));
+    });
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

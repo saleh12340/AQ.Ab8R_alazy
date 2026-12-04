@@ -1,0 +1,6 @@
+{
+  "name": "نواقص بقالة العزي",
+  "description": "ملاحظات النواقص لبقالة العزي مع إيصال حراري 80mm وسجل منظم ومشاركة سريعة دون اتصال",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

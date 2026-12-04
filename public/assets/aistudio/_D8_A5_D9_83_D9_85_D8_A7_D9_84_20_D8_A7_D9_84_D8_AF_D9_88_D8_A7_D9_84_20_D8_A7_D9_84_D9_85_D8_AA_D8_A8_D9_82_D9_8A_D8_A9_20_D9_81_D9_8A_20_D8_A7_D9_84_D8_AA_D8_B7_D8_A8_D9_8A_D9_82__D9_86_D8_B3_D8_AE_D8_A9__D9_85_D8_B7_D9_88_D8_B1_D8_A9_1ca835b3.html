@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الإدخال السريع والذكي - إيصال حراري 80mm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Amiri', serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .thermal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 3px 4px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .thermal-sheet {
+        max-width: 820px;
+        padding: 5px 6px;
+      }
+    }
+
+    .split-receipt-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      align-items: start;
+      direction: rtl;
+      width: 100%;
+    }
+
+    .receipt-half {
+      border: 1.25px solid #0f172a;
+      background: #ffffff;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+      line-height: 1.15;
+      direction: rtl;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      border: 1px solid #1e293b;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .receipt-table th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 11.5px;
+      padding: 2px 1px;
+      border-bottom: 1.25px solid #0f172a;
+    }
+
+    .col-qty {
+      width: 34px;
+      font-weight: 700;
+      padding: 0 !important;
+      background-color: #fafafa;
+    }
+
+    @media (min-width: 480px) {
+      .col-qty {
+        width: 42px;
+      }
+    }
+
+    .qty-cell-input {
+      width: 100%;
+      min-height: 27px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #0f172a;
+      outline: none;
+      padding: 1px 1px;
+      cursor: pointer;
+    }
+
+    .qty-cell-input:focus {
+      background-color: #ecfdf5;
+      box-shadow: inset 0 0 0 1.5px #0d7a5f;
+      cursor: text;
+    }
+
+    .col-name {
+      font-weight: 700;
+      text-align: right;
+      padding: 0 !important;
+      font-size: 13px;
+    }
+
+    .name-cell-input,
+    .name-cell-area {
+      display: block;
+      width: 100%;
+      min-height: 27px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.2;
+      color: #0f172a;
+      outline: none;
+      padding: 2px 4px;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      field-sizing: content;
+    }
+
+    @media (min-width: 640px) {
+      .name-cell-area,
+      .qty-cell-input {
+        font-size: 14px;
+        min-height: 29px;
+      }
+    }
+
+    .name-cell-area:focus {
+      background-color: #fefce8;
+      box-shadow: inset 0 0 0 1.5px #0d7a5f;
+    }
+
+    .name-cell-area::placeholder,
+    .qty-cell-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      font-size: 11px;
+    }
+
+    tr.empty-auto-row {
+      background-color: #f8fafc;
+    }
+
+    /* اقتراحات كلمات خفيفة أثناء الكتابة */
+    .inline-word-bar {
+      position: fixed;
+      z-index: 35;
+      background: #ffffff;
+      border: 1.5px solid #0d7a5f;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: min(94vw, 440px);
+      overflow-x: auto;
+      white-space: nowrap;
+      direction: rtl;
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .word-chip:hover,
+    .word-chip:active {
+      background: #ecfdf5;
+      border-color: #0d7a5f;
+      color: #0d7a5f;
+    }
+
+    .word-chip.has-variants {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .variant-pill-count {
+      font-size: 10.5px;
+      background: rgba(120, 53, 15, 0.12);
+      padding: 0 5px;
+      border-radius: 999px;
+    }
+
+    /* صندوق الاقتراحات العرضي المصغر في وسط الشاشة (يظهر عند الضغط على زر الصندوق فقط) */
+    .mini-center-box {
+      width: min(94vw, 560px);
+      max-height: 245px;
+      background: #ffffff;
+      border: 2px solid #0d7a5f;
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+
+    /* تطوير الطباعة الحرارية: خطوط جدول أخف وأقل حدة + إبراز البيانات واستغلال الورقة */
+    @media print {
+      @page {
+        size: 80mm auto;
+        margin: 1.5mm 1.5mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .thermal-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-width: 77mm !important;
+        width: 77mm !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+      }
+      .split-receipt-wrapper {
+        gap: 1.5mm !important;
+      }
+      .receipt-half {
+        border: 0.5px solid #cbd5e1 !important;
+      }
+      .receipt-table {
+        font-size: 11px !important;
+        line-height: 1.08 !important;
+      }
+      .receipt-table th,
+      .receipt-table td {
+        border: 0.5px solid #e2e8f0 !important;
+        padding: 0 !important;
+      }
+      .receipt-table th {
+        background-color: #ffffff !important;
+        color: #64748b !important;
+        font-weight: 400 !important;
+        font-size: 9.5px !important;
+        padding: 1px !important;
+        border-bottom: 0.6px solid #cbd5e1 !important;
+      }
+      .col-qty {
+        width: 22px !important;
+        background-color: #ffffff !important;
+      }
+      .qty-cell-input {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.08 !important;
+        min-height: 14px !important;
+        padding: 0.5px 1px !important;
+        color: #000000 !important;
+      }
+      .name-cell-area {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.08 !important;
+        min-height: 14px !important;
+        padding: 0.5px 2px !important;
+        color: #000000 !important;
+      }
+      .name-cell-area::placeholder,
+      .qty-cell-input::placeholder {
+        color: transparent !important;
+      }
+      tr.empty-auto-row {
+        display: none !important;
+      }
+      .thermal-sheet > div:last-child {
+        margin-top: 2px !important;
+        padding-top: 1px !important;
+        border-top: 0.5px solid #cbd5e1 !important;
+        font-size: 9.5px !important;
+        color: #334155 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col justify-between">
+
+  <!-- شريط علوي مختصر -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-1.5 sm:px-3 py-1 flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button type="button" onclick="window.print()" title="طباعة 80mm"
+          class="w-7 h-7 shrink-0 rounded-lg bg-[#0d7a5f] hover:bg-[#0a634d] text-white flex items-center justify-center cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z"/>
+          </svg>
+        </button>
+        <span class="font-bold text-slate-800 text-xs sm:text-sm truncate">80mm</span>
+        <span id="totalItemsBadge" class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 rounded font-bold shrink-0">0</span>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="toggleSuggestionsBox()"
+          class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold cursor-pointer">
+          الاقتراحات (<span id="savedCountBadge">0</span>)
+        </button>
+
+        <button type="button" onclick="confirmClearReceipt()" title="تفريغ"
+          class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">
+          تفريغ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط اقتراحات الكلمات أثناء الكتابة (بعد حرفين فأكثر) -->
+  <div id="inlineWordBar" class="no-print hidden inline-word-bar" role="listbox"></div>
+
+  <!-- صندوق الاقتراحات العرضي المصغر في وسط الشاشة (يفتح عند الضغط على زر الصندوق فقط) -->
+  <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)"
+    class="no-print hidden fixed inset-0 z-40 bg-slate-900/20 flex items-center justify-center p-2">
+    <div onclick="event.stopPropagation()" class="mini-center-box">
+      <div class="bg-slate-50 px-3 py-1.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-bold text-slate-800 text-xs sm:text-sm truncate">الاقتراحات المحفوظة</span>
+          <span id="boxTargetSideLabel" class="text-[11px] font-bold text-[#0d7a5f] bg-emerald-50 border border-emerald-200 px-1.5 rounded">الشق الأيمن</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleManageMode()" id="manageModeBtn"
+            class="px-2 py-0.5 rounded text-[11px] font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+            إدارة
+          </button>
+          <button type="button" onclick="hideSuggestionsBox()"
+            class="w-6 h-6 rounded bg-slate-200 hover:bg-rose-100 hover:text-rose-600 text-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- شبكة عرضية مصغرة مع تمرير داخلي -->
+      <div id="suggestionsBoxGrid"
+        class="p-2 overflow-y-auto custom-scroll flex-1 grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-white content-start">
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار النوع / الحجم (مثلاً: هل كبير أم صغير؟) -->
+  <div id="variantModalBackdrop" onclick="closeVariantModal()"
+    class="no-print hidden fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-3">
+    <div onclick="event.stopPropagation()"
+      class="w-full max-w-sm bg-white rounded-xl shadow-2xl border-2 border-[#0d7a5f] overflow-hidden">
+      <div class="bg-[#0d7a5f] text-white px-3.5 py-2 flex items-center justify-between">
+        <h3 id="variantModalTitle" class="text-base font-bold">اختر النوع</h3>
+        <button type="button" onclick="closeVariantModal()"
+          class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div class="p-3.5">
+        <p id="variantModalQuestion" class="text-sm font-bold text-slate-700 mb-3 text-center"></p>
+        <div id="variantOptionsContainer" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار خفيف -->
+  <div id="toastBar"
+    class="no-print fixed bottom-12 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900 text-white px-3.5 py-1 rounded-full text-xs font-bold">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- منطقة الإيصال الحراري (شقّان مستقلان، 4 أعمدة فقط) -->
+  <main class="flex-1 w-full py-1 sm:py-2 px-1 sm:px-2">
+    <div class="thermal-sheet" id="printableReceipt">
+      <div class="split-receipt-wrapper">
+        <!-- الشق الأول (الأيمن): العمود 1 للكميات، العمود 2 للأصناف -->
+        <div class="receipt-half">
+          <table class="receipt-table">
+            <thead>
+              <tr>
+                <th class="col-qty">الكمية</th>
+                <th class="col-name" style="padding-right: 4px !important;">الصنف</th>
+              </tr>
+            </thead>
+            <tbody id="rightTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- الشق الثاني (الأيسر): العمود 3 للكميات، العمود 4 للأصناف -->
+        <div class="receipt-half">
+          <table class="receipt-table">
+            <thead>
+              <tr>
+                <th class="col-qty">الكمية</th>
+                <th class="col-name" style="padding-right: 4px !important;">الصنف</th>
+              </tr>
+            </thead>
+            <tbody id="leftTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mt-1 pt-0.5 border-t border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-800 px-0.5">
+        <span>الأصناف: <span id="footerTotalItems">0</span></span>
+        <span id="receiptDate"></span>
+        <span>الكمية: <span id="footerTotalQty">0</span></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- شريط سفلي مختصر -->
+  <footer class="no-print bg-white border-t border-slate-200 py-1 px-1.5 sticky bottom-0 z-20">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-1 text-xs font-bold text-slate-700">
+      <button type="button" onclick="copyReceiptText()" class="flex-1 py-1 rounded hover:bg-slate-100 hover:text-[#0d7a5f] cursor-pointer">نسخ</button>
+      <button type="button" onclick="toggleSuggestionsBox()" class="flex-1 py-1 rounded bg-emerald-50 text-[#0d7a5f] cursor-pointer">الصندوق</button>
+      <button type="button" onclick="confirmClearReceipt()" class="flex-1 py-1 rounded hover:bg-rose-50 hover:text-rose-600 cursor-pointer">تفريغ</button>
+      <button type="button" onclick="window.print()" class="flex-1 py-1 rounded hover:bg-emerald-50 hover:text-[#0d7a5f] cursor-pointer">طباعة</button>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY_SAVED_ITEMS = "thermal_80mm_smart_items_v3";
+    const STORAGE_KEY_RECEIPT_SPLIT = "thermal_80mm_split_receipt_v3";
+
+    const DEFAULT_SAVED_ITEMS = [
+      "حليب الموز صغير",
+      "حليب الموز كبير",
+      "سكر",
+      "دقيق",
+      "خميرة صغير",
+      "خميرة كبير",
+      "أكياس سكر برازيلي",
+      "أكياس سكر هندي",
+      "حليب ممتاز علب صغير",
+      "حليب ممتاز علب كبير",
+      "حفاضات أبو 50 رقم 3",
+      "حفاضات أبو 50 رقم 4",
+      "زيت 4 لتر",
+      "دبة زيت 10 لتر",
+      "زيت 750 مل",
+      "بسكويت أبو 50",
+      "بسكويت أبو مية",
+      "صلصة الخريف",
+      "صلصة الخريف مركز",
+      "ملح مطحون",
+      "ماء الخريف",
+      "ك فول",
+      "ك بزاليا"
+    ];
+
+    let savedItems = [];
+    let rightRows = [];
+    let leftRows = [];
+    let activeTarget = { side: "right", index: 0 };
+    let activeVariantGroup = null;
+    let manageMode = false;
+    let toastTimer = null;
+
+    function initApp() {
+      loadSavedItems();
+      loadReceiptData();
+      renderDate();
+      renderBothSides();
+      updateSavedCountBadge();
+    }
+
+    function renderDate() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("ar-YE", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      const el = document.getElementById("receiptDate");
+      if (el) el.textContent = dateStr;
+    }
+
+    function loadSavedItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SAVED_ITEMS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            savedItems = parsed.filter(item => typeof item === "string" && item.trim()).map(item => item.trim().slice(0, 300));
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Error loading saved items:", err);
+      }
+      savedItems = [...DEFAULT_SAVED_ITEMS];
+      saveItemsToStorage();
+    }
+
+    function saveItemsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SAVED_ITEMS, JSON.stringify(savedItems));
+      } catch (err) {
+        console.error("Error saving items:", err);
+        showToast("تعذر حفظ قائمة الأصناف؛ مساحة التخزين قد تكون ممتلئة");
+      }
+      updateSavedCountBadge();
+    }
+
+    function updateSavedCountBadge() {
+      const badge = document.getElementById("savedCountBadge");
+      if (badge) {
+        badge.textContent = String(buildSmartGroups(savedItems).length);
+      }
+    }
+
+    function loadReceiptData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECEIPT_SPLIT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.right) && Array.isArray(parsed.left)) {
+            const sanitizeRows = rows => rows
+              .filter(r => r && typeof r === "object")
+              .map(r => ({
+                name: String(r.name ?? "").slice(0, 500),
+                qty: normalizeDigits(String(r.qty ?? "")).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15)
+              }));
+            rightRows = sanitizeRows(parsed.right);
+            leftRows = sanitizeRows(parsed.left);
+            ensureTrailingEmptyRow("right");
+            ensureTrailingEmptyRow("left");
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Error loading receipt data:", err);
+      }
+      rightRows = [{ name: "", qty: "" }];
+      leftRows = [{ name: "", qty: "" }];
+    }
+
+    function saveReceiptToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECEIPT_SPLIT, JSON.stringify({
+          right: rightRows,
+          left: leftRows
+        }));
+      } catch (err) {
+        console.error("Error saving receipt data:", err);
+        showToast("تعذر حفظ الإيصال؛ انسخ بياناته احتياطياً");
+      }
+    }
+
+    function isRowEmpty(row) {
+      return (!row || (!row.name || row.name.trim() === "") && (!row.qty || String(row.qty).trim() === ""));
+    }
+
+    function ensureTrailingEmptyRow(side) {
+      const list = side === "right" ? rightRows : leftRows;
+      if (list.length === 0) {
+        list.push({ name: "", qty: "" });
+        return;
+      }
+      const last = list[list.length - 1];
+      if (!isRowEmpty(last)) {
+        list.push({ name: "", qty: "" });
+      }
+    }
+
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+    }
+
+    function normalizeArabic(str) {
+      return normalizeDigits(String(str || ""))
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    // تجميع الأصناف المتشابهة بدقة حسب الصنف الأساسي (مثل: حليب الموز صغير + حليب الموز كبير، أو سكر / أكياس سكر)
+    function extractCoreCategoryKey(itemName) {
+      const qualifiers = new Set([
+        "صغير", "صغيره", "صغيرة", "وسط", "متوسط", "كبير", "كبيره", "كبيرة",
+        "عائلي", "عائليه", "عائلية", "ميني", "جامبو",
+        "احمر", "أحمر", "اخضر", "أخضر", "اصفر", "أصفر", "ازرق", "أزرق", "ابيض", "أبيض", "اسود", "أسود", "ملون",
+        "برازيلي", "هندي", "محلي", "مستورد", "عادي", "ممتاز", "مركز", "مطحون", "حب", "مغلف", "يابس",
+        "رقم",
+        "لتر", "مل", "كيلو", "ك", "علبه", "علبة", "علب", "كيس", "اكياس", "أكياس", "دبه", "دبة", "شدات", "كرتون"
+      ]);
+
+      const tokens = normalizeArabic(itemName)
+        .replace(/[^\u0600-\u06FF0-9a-zA-Z\s]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (tokens.length === 0) return "";
+
+      // إزالة الكلمات الوصفية والأحجام والأرقام إذا بقي كلمات جوهرية للصنف
+      const filtered = tokens.filter(t => !qualifiers.has(t));
+      const baseTokens = filtered.length > 0 ? filtered : tokens;
+
+      // توحيد المفرد والجمع البسيط لمفتاح التجميع
+      return baseTokens.map(t => singularizeArabicToken(t)).join(" ");
+    }
+
+    function singularizeArabicToken(token) {
+      if (token.length <= 2) return token;
+      // جمع المؤنث السالم أو الألف والتاء
+      if (token.endsWith("ات") && token.length > 4) {
+        return token.slice(0, -2);
+      }
+      // جمع التكسير الشائع مثل (أكياس -> كيس، علب -> علبه)
+      const irregularMap = {
+        "اكياس": "كيس",
+        "علب": "علبه",
+        "زيوت": "زيت",
+        "تمور": "تمر",
+        "اجبان": "جبن",
+        "حليب": "حليب",
+        "سكريات": "سكر"
+      };
+      if (irregularMap[token]) return irregularMap[token];
+      if (token.startsWith("ا") && token.length >= 5) {
+        const withoutAlef = token.slice(1);
+        if (withoutAlef.length >= 3) return withoutAlef;
+      }
+      return token;
+    }
+
+    function buildSmartGroups(items) {
+      const uniqueItems = [];
+      const seenExact = new Set();
+      for (const item of items) {
+        const clean = String(item || "").trim().replace(/\s+/g, " ");
+        if (!clean) continue;
+        const norm = normalizeArabic(clean);
+        if (!seenExact.has(norm)) {
+          seenExact.add(norm);
+          uniqueItems.push(clean);
+        }
+      }
+
+      const groupMap = new Map();
+
+      for (const item of uniqueItems) {
+        const coreKey = extractCoreCategoryKey(item) || normalizeArabic(item);
+        if (!groupMap.has(coreKey)) {
+          groupMap.set(coreKey, {
+            key: coreKey,
+            variants: [item]
+          });
+        } else {
+          groupMap.get(coreKey).variants.push(item);
+        }
+      }
+
+      // دمج المجموعات المتداخلة بقوة في الكلمات الأساسية (مثلاً "سكر" و"اكياس سكر")
+      const rawGroups = Array.from(groupMap.values());
+      const mergedGroups = [];
+      const used = new Set();
+
+      for (let i = 0; i < rawGroups.length; i++) {
+        if (used.has(i)) continue;
+        const gA = rawGroups[i];
+        const tokensA = gA.key.split(" ").filter(Boolean);
+        const combinedVariants = [...gA.variants];
+        used.add(i);
+
+        for (let j = i + 1; j < rawGroups.length; j++) {
+          if (used.has(j)) continue;
+          const gB = rawGroups[j];
+          const tokensB = gB.key.split(" ").filter(Boolean);
+          if (areCoreKeysRelated(tokensA, tokensB)) {
+            combinedVariants.push(...gB.variants);
+            used.add(j);
+          }
+        }
+
+        mergedGroups.push({
+          baseTitle: extractCommonBaseTitle(combinedVariants),
+          variants: combinedVariants
+        });
+      }
+
+      return mergedGroups;
+    }
+
+    function areCoreKeysRelated(tokensA, tokensB) {
+      if (tokensA.length === 0 || tokensB.length === 0) return false;
+      if (tokensA.join(" ") === tokensB.join(" ")) return true;
+
+      const setA = new Set(tokensA);
+      const setB = new Set(tokensB);
+      const common = tokensA.filter(t => setB.has(t));
+
+      // إذا اشتركا في كلمتين أو أكثر (مثل: حليب الموز)
+      if (common.length >= 2) return true;
+
+      // إذا كانت إحدى المجموعتين كلمة واحدة مطابقة تماماً في الأخرى (مثل: سكر ضمن أكياس سكر)
+      if (tokensA.length === 1 && setB.has(tokensA[0])) return true;
+      if (tokensB.length === 1 && setA.has(tokensB[0])) return true;
+
+      // إذا كان هناك تطابق قوي بين الكلمات الأساسية
+      const minLen = Math.min(tokensA.length, tokensB.length);
+      return minLen >= 2 && common.length === minLen;
+    }
+
+    function extractCommonBaseTitle(variants) {
+      if (variants.length === 1) return variants[0];
+      const tokenLists = variants.map(v => v.trim().split(/\s+/));
+      const normLists = variants.map(v => normalizeArabic(v).split(" "));
+
+      const common = [];
+      const firstNorm = normLists[0];
+      for (let idx = 0; idx < firstNorm.length; idx++) {
+        const wordNorm = firstNorm[idx];
+        const inAll = normLists.every(list => list.includes(wordNorm));
+        if (inAll && !common.some(c => normalizeArabic(c) === wordNorm)) {
+          common.push(tokenLists[0][idx]);
+        }
+      }
+
+      if (common.length >= 1) {
+        return common.join(" ");
+      }
+
+      // في حال اختلاف الصياغة (مثل "سكر" و"أكياس سكر برازيلي") نستخرج الكلمة المشتركة بعد التوحيد
+      const coreTokensList = variants.map(v => extractCoreCategoryKey(v).split(" "));
+      const sharedCore = coreTokensList[0].filter(ct => coreTokensList.every(arr => arr.includes(ct)));
+      if (sharedCore.length > 0) {
+        return sharedCore.join(" ");
+      }
+
+      return variants[0];
+    }
+
+    function getVariantLabel(baseTitle, fullVariantName) {
+      if (normalizeArabic(baseTitle) === normalizeArabic(fullVariantName)) {
+        return fullVariantName;
+      }
+      const baseWords = new Set(normalizeArabic(baseTitle).split(" "));
+      const varWords = fullVariantName.trim().split(/\s+/);
+      const diff = varWords.filter(w => !baseWords.has(normalizeArabic(w)));
+      return diff.length > 0 ? diff.join(" ") : fullVariantName;
+    }
+
+    // اقتراحات الكلمات الصغيرة أثناء الكتابة (بعد حرفين فأكثر)
+    function hideInlineWordBar() {
+      const bar = document.getElementById("inlineWordBar");
+      bar.classList.add("hidden");
+      bar.innerHTML = "";
+    }
+
+    function showInlineWordBar(inputEl, text, side, index) {
+      const bar = document.getElementById("inlineWordBar");
+      const norm = normalizeArabic(text);
+      const groups = buildSmartGroups(savedItems).filter(g =>
+        normalizeArabic(g.baseTitle).includes(norm) ||
+        g.variants.some(v => normalizeArabic(v).includes(norm))
+      );
+
+      if (groups.length === 0) {
+        hideInlineWordBar();
+        return;
+      }
+
+      bar.innerHTML = "";
+      groups.slice(0, 10).forEach(group => {
+        const hasMultiple = group.variants.length > 1;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = hasMultiple ? "word-chip has-variants" : "word-chip";
+        chip.innerHTML = hasMultiple
+          ? `<span>${escapeHtml(group.baseTitle)}</span><span class="variant-pill-count">${group.variants.length}</span>`
+          : `<span>${escapeHtml(group.variants[0])}</span>`;
+
+        const onPick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          activeTarget = { side, index };
+          hideInlineWordBar();
+          handleGroupSelection(group);
+        };
+
+        chip.addEventListener("mousedown", onPick);
+        chip.addEventListener("touchstart", onPick, { passive: false });
+        bar.appendChild(chip);
+      });
+
+      bar.classList.remove("hidden");
+      positionInlineWordBar(inputEl, bar);
+    }
+
+    function positionInlineWordBar(inputEl, bar) {
+      const rect = inputEl.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      let top = rect.bottom + 4;
+      if (top + barRect.height > window.innerHeight - 40) {
+        top = Math.max(46, rect.top - barRect.height - 4);
+      }
+      let left = Math.max(6, Math.min(rect.left, window.innerWidth - barRect.width - 6));
+      bar.style.top = `${Math.round(top)}px`;
+      bar.style.left = `${Math.round(left)}px`;
+    }
+
+    // صندوق الاقتراحات العرضي المصغر في وسط الشاشة (يظهر عند الضغط على زر الصندوق فقط)
+    function toggleSuggestionsBox() {
+      hideInlineWordBar();
+      const backdrop = document.getElementById("suggestionsBoxBackdrop");
+      if (!backdrop.classList.contains("hidden")) {
+        hideSuggestionsBox();
+        return;
+      }
+      const side = activeTarget?.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = (activeTarget && activeTarget.index >= 0 && activeTarget.index < list.length)
+        ? activeTarget.index
+        : list.length - 1;
+
+      activeTarget = { side, index: idx };
+      document.getElementById("boxTargetSideLabel").textContent = side === "right" ? "الشق الأيمن" : "الشق الأيسر";
+      renderSuggestionsBoxGrid();
+      backdrop.classList.remove("hidden");
+    }
+
+    function hideSuggestionsBox() {
+      document.getElementById("suggestionsBoxBackdrop").classList.add("hidden");
+      manageMode = false;
+      updateManageModeBtn();
+    }
+
+    function closeSuggestionsBoxOnBackdrop(e) {
+      if (e.target.id === "suggestionsBoxBackdrop") {
+        hideSuggestionsBox();
+      }
+    }
+
+    function toggleManageMode() {
+      manageMode = !manageMode;
+      updateManageModeBtn();
+      renderSuggestionsBoxGrid();
+    }
+
+    function updateManageModeBtn() {
+      const btn = document.getElementById("manageModeBtn");
+      if (manageMode) {
+        btn.textContent = "إنهاء";
+        btn.className = "px-2 py-0.5 rounded text-[11px] font-bold border border-rose-600 bg-rose-600 text-white cursor-pointer";
+      } else {
+        btn.textContent = "إدارة";
+        btn.className = "px-2 py-0.5 rounded text-[11px] font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer";
+      }
+    }
+
+    function renderSuggestionsBoxGrid() {
+      const grid = document.getElementById("suggestionsBoxGrid");
+      const groups = buildSmartGroups(savedItems);
+      grid.innerHTML = "";
+
+      groups.forEach(group => {
+        const hasMultiple = group.variants.length > 1;
+        const card = document.createElement("div");
+        card.className = hasMultiple
+          ? "bg-amber-50/70 hover:bg-amber-100 border border-amber-400 rounded-lg px-2 py-1 cursor-pointer flex flex-col justify-center min-h-[34px]"
+          : "bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-[#0d7a5f] rounded-lg px-2 py-1 cursor-pointer flex flex-col justify-center min-h-[34px]";
+
+        if (hasMultiple) {
+          const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v)).join(" / ");
+          card.innerHTML = `
+            <div class="font-bold text-slate-900 text-xs truncate">${escapeHtml(group.baseTitle)}</div>
+            <div class="text-[11px] font-bold text-amber-800 truncate">${escapeHtml(labels)}</div>
+          `;
+        } else {
+          card.innerHTML = `<div class="font-bold text-slate-800 text-xs truncate">${escapeHtml(group.variants[0])}</div>`;
+        }
+
+        if (manageMode) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "mt-1 w-full py-0.5 rounded bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[10px] font-bold cursor-pointer";
+          del.textContent = "حذف";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            savedItems = savedItems.filter(it => !group.variants.includes(it));
+            saveItemsToStorage();
+            renderSuggestionsBoxGrid();
+          };
+          card.appendChild(del);
+        } else {
+          card.onclick = () => handleGroupSelection(group);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function handleGroupSelection(group) {
+      if (group.variants.length === 1) {
+        applyNameToRow(group.variants[0]);
+        hideSuggestionsBox();
+      } else {
+        openVariantModal(group);
+      }
+    }
+
+    function openVariantModal(group) {
+      activeVariantGroup = group;
+      document.getElementById("variantModalTitle").textContent = group.baseTitle;
+      const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v));
+      document.getElementById("variantModalQuestion").textContent = labels.length === 2
+        ? `هل تريد ${labels[0]} أم ${labels[1]}؟`
+        : "اختر النوع المطلوب:";
+
+      const container = document.getElementById("variantOptionsContainer");
+      container.innerHTML = "";
+
+      group.variants.forEach(fullVariant => {
+        const label = getVariantLabel(group.baseTitle, fullVariant);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "p-2.5 rounded-lg border-2 border-slate-200 hover:border-[#0d7a5f] bg-slate-50 hover:bg-emerald-50 font-bold text-sm text-slate-900 cursor-pointer";
+        btn.textContent = label;
+        btn.onclick = () => {
+          applyNameToRow(fullVariant);
+          closeVariantModal();
+          hideSuggestionsBox();
+        };
+        container.appendChild(btn);
+      });
+
+      document.getElementById("variantModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeVariantModal() {
+      document.getElementById("variantModalBackdrop").classList.add("hidden");
+      activeVariantGroup = null;
+    }
+
+    function applyNameToRow(chosenName) {
+      const side = activeTarget.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = (activeTarget.index >= 0 && activeTarget.index < list.length)
+        ? activeTarget.index
+        : list.length - 1;
+
+      const addedQty = parseInt(normalizeDigits(list[idx]?.qty || "1"), 10) || 1;
+      rememberItem(chosenName);
+
+      if (mergeOrAddRow(side, idx, chosenName, addedQty)) {
+        return;
+      }
+
+      list[idx] = { name: chosenName, qty: String(addedQty) };
+      ensureTrailingEmptyRow(side);
+      activeTarget = { side, index: list.length - 1 };
+      saveReceiptToStorage();
+      renderBothSides();
+      updateTotals();
+      showToast(`تمت إضافة: ${chosenName}`);
+    }
+
+    function rememberItem(itemName) {
+      const clean = String(itemName || "").trim().replace(/\s+/g, " ");
+      if (!clean) return;
+      const norm = normalizeArabic(clean);
+      savedItems = savedItems.filter(existing => normalizeArabic(existing) !== norm);
+      savedItems.unshift(clean);
+      saveItemsToStorage();
+    }
+
+    function mergeOrAddRow(side, rowIndex, itemName, explicitQty = null) {
+      const targetNorm = normalizeArabic(itemName);
+      if (!targetNorm) return false;
+
+      const list = side === "right" ? rightRows : leftRows;
+      const currentRow = list[rowIndex];
+      if (!currentRow) return false;
+
+      const incomingQty = explicitQty !== null
+        ? explicitQty
+        : (parseInt(normalizeDigits(currentRow.qty || "1"), 10) || 1);
+
+      const searchSides = [
+        { s: side, arr: rightRows },
+        { s: side === "right" ? "left" : "right", arr: leftRows }
+      ];
+
+      for (const entry of searchSides) {
+        for (let i = 0; i < entry.arr.length; i++) {
+          if (entry.s === side && i === rowIndex) continue;
+          const candidate = entry.arr[i];
+          if (candidate && candidate.name && normalizeArabic(candidate.name) === targetNorm) {
+            const existingQty = parseInt(normalizeDigits(candidate.qty || "1"), 10) || 1;
+            const destinationSide = entry.s;
+            let destinationIndex = i;
+            candidate.qty = String(existingQty + incomingQty);
+            candidate.name = itemName;
+
+            // Remove the source row only after capturing the destination index.
+            list.splice(rowIndex, 1);
+            if (destinationSide === side && rowIndex < destinationIndex) destinationIndex--;
+            ensureTrailingEmptyRow("right");
+            ensureTrailingEmptyRow("left");
+
+            const destinationList = destinationSide === "right" ? rightRows : leftRows;
+            activeTarget = {
+              side: destinationSide,
+              index: Math.min(Math.max(0, destinationIndex), destinationList.length - 1)
+            };
+
+            saveReceiptToStorage();
+            renderBothSides();
+            updateTotals();
+            showToast(`تم دمج الكمية (${candidate.qty}) لصنف: ${itemName}`);
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    function autoResizeTextarea(textarea) {
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      const minH = window.innerWidth >= 640 ? 29 : 27;
+      textarea.style.height = `${Math.max(minH, textarea.scrollHeight)}px`;
+    }
+
+    function renderBothSides() {
+      renderSide("right");
+      renderSide("left");
+      updateTotals();
+    }
+
+    function renderSide(side) {
+      const tbody = document.getElementById(side === "right" ? "rightTableBody" : "leftTableBody");
+      const list = side === "right" ? rightRows : leftRows;
+      if (!tbody) return;
+
+      ensureTrailingEmptyRow(side);
+      tbody.innerHTML = "";
+
+      list.forEach((row, idx) => {
+        const tr = createRowElement(side, idx, row);
+        tbody.appendChild(tr);
+        const area = tr.querySelector(".name-cell-area");
+        if (area) {
+          requestAnimationFrame(() => autoResizeTextarea(area));
+        }
+      });
+    }
+
+    function focusCell(side, rowIndex, colType) {
+      const list = side === "right" ? rightRows : leftRows;
+      if (!list || list.length === 0) return;
+
+      const clampedIdx = Math.max(0, Math.min(rowIndex, list.length - 1));
+      const selector = colType === "qty"
+        ? `[data-side="${side}"][data-row-qty="${clampedIdx}"]`
+        : `[data-side="${side}"][data-row-name="${clampedIdx}"]`;
+
+      const targetEl = document.querySelector(selector);
+      if (!targetEl) return;
+
+      activeTarget = { side, index: clampedIdx };
+      if (colType === "name" && targetEl.tagName === "TEXTAREA") {
+        autoResizeTextarea(targetEl);
+      }
+
+      targetEl.focus();
+      if (colType === "qty" && targetEl.value) {
+        try {
+          targetEl.setSelectionRange(targetEl.value.length, targetEl.value.length);
+        } catch (err) {
+          targetEl.select();
+        }
+      }
+      targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function handleGridArrowNavigation(e, side, rowIndex, colType, inputEl) {
+      const isNameArea = colType === "name" && inputEl && inputEl.tagName === "TEXTAREA";
+      const list = side === "right" ? rightRows : leftRows;
+      const maxIdx = list.length - 1;
+
+      if (e.key === "ArrowDown") {
+        // في حقل الصنف متعدد الأسطر، ننتقل للصف التالي فقط إذا كان المؤشر في السطر الأخير أو لا يوجد سطر تالٍ داخل نفس الخلية
+        if (isNameArea) {
+          const val = inputEl.value;
+          const afterCaret = val.slice(inputEl.selectionEnd || 0);
+          if (afterCaret.includes("\n")) return;
+        }
+        e.preventDefault();
+        hideInlineWordBar();
+        const nextIdx = rowIndex < maxIdx ? rowIndex + 1 : 0;
+        focusCell(side, nextIdx, colType);
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        if (isNameArea) {
+          const val = inputEl.value;
+          const beforeCaret = val.slice(0, inputEl.selectionStart || 0);
+          if (beforeCaret.includes("\n")) return;
+        }
+        e.preventDefault();
+        hideInlineWordBar();
+        const prevIdx = rowIndex > 0 ? rowIndex - 1 : maxIdx;
+        focusCell(side, prevIdx, colType);
+        return;
+      }
+
+      // في واجهة RTL: السهم الأيسر يتجه نحو اليسار (من الكمية إلى الصنف في نفس الشق، أو من الشق الأيمن إلى الشق الأيسر)
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        hideInlineWordBar();
+        if (side === "right") {
+          if (colType === "qty") {
+            focusCell("right", rowIndex, "name");
+          } else {
+            focusCell("left", rowIndex, "qty");
+          }
+        } else {
+          if (colType === "qty") {
+            focusCell("left", rowIndex, "name");
+          } else {
+            focusCell("right", rowIndex, "qty");
+          }
+        }
+        return;
+      }
+
+      // في واجهة RTL: السهم الأيمن يتجه نحو اليمين (من الصنف إلى الكمية في نفس الشق، أو من الشق الأيسر إلى الشق الأيمن)
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        hideInlineWordBar();
+        if (side === "right") {
+          if (colType === "name") {
+            focusCell("right", rowIndex, "qty");
+          } else {
+            focusCell("left", rowIndex, "name");
+          }
+        } else {
+          if (colType === "name") {
+            focusCell("left", rowIndex, "qty");
+          } else {
+            focusCell("right", rowIndex, "name");
+          }
+        }
+      }
+    }
+
+    function createRowElement(side, rowIndex, row) {
+      const list = side === "right" ? rightRows : leftRows;
+      const isLastEmpty = (rowIndex === list.length - 1) && isRowEmpty(row);
+
+      const tr = document.createElement("tr");
+      tr.className = isLastEmpty ? "empty-auto-row" : "hover:bg-amber-50/60";
+
+      // العمود الأول: الكمية الرقمية (كيبورد رقمي عند اللمس)
+      const tdQty = document.createElement("td");
+      tdQty.className = "col-qty";
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "tel";
+      qtyInput.setAttribute("inputmode", "numeric");
+      qtyInput.setAttribute("pattern", "[0-9]*");
+      qtyInput.setAttribute("data-side", side);
+      qtyInput.setAttribute("data-row-qty", rowIndex);
+      qtyInput.className = "qty-cell-input";
+      qtyInput.placeholder = isLastEmpty ? "العدد" : "";
+      qtyInput.value = row.qty || "";
+
+      qtyInput.addEventListener("focus", function () {
+        activeTarget = { side, index: rowIndex };
+        if (this.value) this.select();
+      });
+
+      qtyInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          focusCell(side, rowIndex, "name");
+          return;
+        }
+        handleGridArrowNavigation(e, side, rowIndex, "qty", this);
+      });
+
+      qtyInput.addEventListener("input", function () {
+        let cleanDigits = normalizeDigits(this.value).replace(/[^0-9]/g, "");
+        // Keep quantities within JavaScript's safe-integer range and avoid oversized inputs.
+        cleanDigits = cleanDigits.replace(/^0+(?=\d)/, "").slice(0, 15);
+        this.value = cleanDigits;
+        list[rowIndex].qty = cleanDigits;
+
+        if (rowIndex === list.length - 1 && cleanDigits !== "") {
+          tr.classList.remove("empty-auto-row");
+          this.placeholder = "";
+          const nameInp = tr.querySelector(".name-cell-area");
+          if (nameInp) nameInp.placeholder = "";
+          list.push({ name: "", qty: "" });
+          saveReceiptToStorage();
+          appendEmptyRowDom(side);
+        } else {
+          saveReceiptToStorage();
+        }
+        updateTotals();
+      });
+
+      tdQty.appendChild(qtyInput);
+
+      // العمود الثاني: البيان / الصنف (يحتوي النص بالكامل ويتمدد تلقائياً)
+      const tdName = document.createElement("td");
+      tdName.className = "col-name";
+      const nameInput = document.createElement("textarea");
+      nameInput.rows = 1;
+      nameInput.setAttribute("autocomplete", "off");
+      nameInput.setAttribute("data-side", side);
+      nameInput.setAttribute("data-row-name", rowIndex);
+      nameInput.className = "name-cell-area";
+      nameInput.placeholder = isLastEmpty ? "اكتب الصنف..." : "";
+      nameInput.value = row.name || "";
+
+      nameInput.addEventListener("focus", function () {
+        activeTarget = { side, index: rowIndex };
+        autoResizeTextarea(this);
+      });
+
+      nameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          hideInlineWordBar();
+          const nextRow = rowIndex + 1 < list.length ? rowIndex + 1 : 0;
+          focusCell(side, nextRow, "name");
+          return;
+        }
+        handleGridArrowNavigation(e, side, rowIndex, "name", this);
+      });
+
+      nameInput.addEventListener("input", function () {
+        autoResizeTextarea(this);
+        const val = this.value;
+        list[rowIndex].name = val;
+        activeTarget = { side, index: rowIndex };
+
+        const trimmed = val.trim();
+        if (trimmed.length >= 2) {
+          showInlineWordBar(this, trimmed, side, rowIndex);
+        } else {
+          hideInlineWordBar();
+        }
+
+        if (rowIndex === list.length - 1 && trimmed !== "") {
+          tr.classList.remove("empty-auto-row");
+          this.placeholder = "";
+          qtyInput.placeholder = "";
+          if (!list[rowIndex].qty) {
+            list[rowIndex].qty = "1";
+            qtyInput.value = "1";
+          }
+          list.push({ name: "", qty: "" });
+          saveReceiptToStorage();
+          appendEmptyRowDom(side);
+        } else {
+          if (rowIndex < list.length - 1 && isRowEmpty(list[rowIndex])) {
+            list.splice(rowIndex, 1);
+            saveReceiptToStorage();
+            renderSide(side);
+            updateTotals();
+            return;
+          }
+          saveReceiptToStorage();
+        }
+
+        updateTotals();
+      });
+
+      nameInput.addEventListener("blur", function () {
+        setTimeout(() => hideInlineWordBar(), 140);
+        const clean = this.value.trim().replace(/\s+/g, " ");
+        if (clean) {
+          if (mergeOrAddRow(side, rowIndex, clean)) {
+            hideInlineWordBar();
+            return;
+          }
+          list[rowIndex].name = clean;
+          this.value = clean;
+          autoResizeTextarea(this);
+          rememberItem(clean);
+          saveReceiptToStorage();
+        }
+      });
+
+      tdName.appendChild(nameInput);
+      tr.appendChild(tdQty);
+      tr.appendChild(tdName);
+      return tr;
+    }
+
+    function appendEmptyRowDom(side) {
+      const tbody = document.getElementById(side === "right" ? "rightTableBody" : "leftTableBody");
+      const list = side === "right" ? rightRows : leftRows;
+      if (!tbody || list.length === 0) return;
+      const lastIdx = list.length - 1;
+      const tr = createRowElement(side, lastIdx, list[lastIdx]);
+      tbody.appendChild(tr);
+      const area = tr.querySelector(".name-cell-area");
+      if (area) {
+        requestAnimationFrame(() => autoResizeTextarea(area));
+      }
+    }
+
+    function updateTotals() {
+      let itemCount = 0;
+      let totalQty = 0;
+
+      [...rightRows, ...leftRows].forEach(r => {
+        const name = (r.name || "").trim();
+        const qtyVal = parseInt(normalizeDigits(r.qty || "0"), 10) || 0;
+        if (name !== "") {
+          itemCount += 1;
+          totalQty += qtyVal;
+        } else if (qtyVal > 0) {
+          totalQty += qtyVal;
+        }
+      });
+
+      const badge = document.getElementById("totalItemsBadge");
+      const fItems = document.getElementById("footerTotalItems");
+      const fQty = document.getElementById("footerTotalQty");
+      if (badge) badge.textContent = String(itemCount);
+      if (fItems) fItems.textContent = String(itemCount);
+      if (fQty) fQty.textContent = String(totalQty);
+    }
+
+    function showToast(message) {
+      const bar = document.getElementById("toastBar");
+      const msgEl = document.getElementById("toastMessage");
+      if (!bar || !msgEl) return;
+
+      msgEl.textContent = message;
+      bar.classList.remove("opacity-0");
+      bar.classList.add("opacity-100");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        bar.classList.remove("opacity-100");
+        bar.classList.add("opacity-0");
+      }, 1700);
+    }
+
+    function confirmClearReceipt() {
+      const hasContent = [...rightRows, ...leftRows].some(r => !isRowEmpty(r));
+      if (hasContent && !window.confirm("هل تريد تفريغ الإيصال الحالي؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+      rightRows = [{ name: "", qty: "" }];
+      leftRows = [{ name: "", qty: "" }];
+      activeTarget = { side: "right", index: 0 };
+      hideInlineWordBar();
+      saveReceiptToStorage();
+      renderBothSides();
+      showToast("تم تفريغ الإيصال");
+    }
+
+    async function copyReceiptText() {
+      const lines = [];
+      const addSideLines = (title, arr) => {
+        const filled = arr.filter(r => (r.name || "").trim() !== "");
+        if (filled.length === 0) return;
+        lines.push(`--- ${title} ---`);
+        filled.forEach(r => {
+          const q = (r.qty || "1").trim() || "1";
+          lines.push(`${q} × ${r.name.trim()}`);
+        });
+      };
+
+      addSideLines("الشق الأيمن", rightRows);
+      addSideLines("الشق الأيسر", leftRows);
+      if (lines.length === 0) {
+        showToast("لا توجد بيانات لنسخها");
+        return;
+      }
+
+      const text = lines.join("\n");
+      try {
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast("تم نسخ الإيصال");
+          return;
+        }
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        temp.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(copied ? "تم نسخ الإيصال" : "تعذر النسخ؛ تحقق من صلاحية الحافظة");
+      } catch (err) {
+        console.error("Error copying receipt:", err);
+        showToast("تعذر النسخ؛ تحقق من صلاحية الحافظة");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        hideInlineWordBar();
+        closeVariantModal();
+        hideSuggestionsBox();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".name-cell-area").forEach(area => autoResizeTextarea(area));
+    });
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

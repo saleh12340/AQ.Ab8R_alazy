@@ -1,0 +1,203 @@
+name: Android & PWA Build and Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*.*.*"
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "نوع البناء المطلوب"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - debug
+          - release
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate_pwa:
+    name: Validate HTML5 & PWA Assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate PWA manifest, icons, font, and JavaScript syntax
+        run: |
+          node -e '
+            const fs = require("fs");
+            const assert = require("assert");
+            const vm = require("vm");
+
+            const htmlPath = "app/src/main/assets/index.html";
+            const manifestPath = "app/src/main/assets/manifest.webmanifest";
+            const swPath = "app/src/main/assets/sw.js";
+
+            assert(fs.existsSync(htmlPath), "Missing index.html");
+            assert(fs.existsSync(manifestPath), "Missing manifest.webmanifest");
+            assert(fs.existsSync(swPath), "Missing sw.js");
+            assert(fs.existsSync("app/src/main/assets/fonts/amiri.ttf"), "Missing local Amiri font");
+
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+            assert(manifest.dir === "rtl" && manifest.lang === "ar", "Manifest must be Arabic RTL");
+            assert(Array.isArray(manifest.icons) && manifest.icons.length > 0, "Manifest icons missing");
+            for (const icon of manifest.icons) {
+              const p = "app/src/main/assets/" + icon.src.replace(/^\.\//, "");
+              assert(fs.existsSync(p), "Missing PWA icon: " + p);
+            }
+
+            const html = fs.readFileSync(htmlPath, "utf8");
+            const match = html.match(/<script>([\s\S]*?)<\/script>/);
+            assert(match, "Inline <script> not found in index.html");
+            new vm.Script(match[1], { filename: "index.html" });
+            new vm.Script(fs.readFileSync(swPath, "utf8"), { filename: "sw.js" });
+            console.log("PWA assets and JavaScript syntax validated successfully.");
+          '
+
+  build_android:
+    name: Build, Test & Package Android APK/AAB
+    needs: validate_pwa
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare debug keystore for consistent app upgrades
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Run unit and Robolectric tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Run Android Lint
+        run: ./gradlew lintDebug --no-daemon
+
+      - name: Build Debug APK
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Debug APK artifact
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-notes-80mm-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Check Release signing secrets
+        id: check_release_secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_PASS" ]; then
+            echo "has_release_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_signing=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets (KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD) not set; skipping release build."
+          fi
+
+      - name: Decode Release keystore and build signed APK + AAB
+        if: ${{ steps.check_release_secrets.outputs.has_release_signing == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'debug') }}
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+          ./gradlew assembleRelease bundleRelease --no-daemon
+          rm -f "$KEYSTORE_PATH"
+
+      - name: Upload Release APK & AAB artifacts
+        if: ${{ steps.check_release_secrets.outputs.has_release_signing == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'debug') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-notes-80mm-release-artifacts
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub Release on version tag
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          fail_on_unmatched_files: false
+
+  deploy_pwa_pages:
+    name: Deploy PWA to GitHub Pages (Optional)
+    needs: validate_pwa
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && vars.ENABLE_PWA_PAGES == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload PWA assets for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/src/main/assets
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
