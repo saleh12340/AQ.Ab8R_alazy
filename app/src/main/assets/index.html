@@ -346,8 +346,14 @@
     .note-actions-grid {
       margin-top: 4px;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
+    }
+
+    @media (min-width: 560px) {
+      .note-actions-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
     }
 
     .action-btn {
@@ -389,6 +395,12 @@
       background: #eff6ff;
       border-color: #bfdbfe;
       color: #1d4ed8;
+    }
+
+    .action-btn-image {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
     }
 
     .action-btn-rename {
@@ -830,10 +842,47 @@
       color: #1d4ed8;
     }
 
+    .mini-action-btn.image {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
     .mini-action-btn.delete {
       background: var(--danger-bg);
       border-color: var(--danger-border);
       color: var(--danger-text);
+    }
+
+    /* نافذة معاينة صورة الإيصال HD */
+    .receipt-preview-body {
+      padding: 10px;
+      background: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+
+    .receipt-preview-img {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+      background: #ffffff;
+      display: block;
+    }
+
+    .receipt-preview-actions {
+      padding: 10px 12px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
     }
 
     /* اقتراحات كلمات خفيفة أثناء الكتابة */
@@ -1117,17 +1166,18 @@
       background: #f1f5f9;
     }
 
-    /* الطباعة الحرارية 80mm */
+    /* الطباعة الحرارية كإيصال صغير 80mm */
     @media print {
       @page {
         size: 80mm auto;
-        margin: 1.5mm 1.5mm;
+        margin: 1mm 1.5mm;
       }
-      body {
+      html, body {
         background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
         min-height: auto !important;
+        width: 77mm !important;
       }
       .no-print {
         display: none !important;
@@ -1135,68 +1185,88 @@
       .app-main {
         padding: 0 !important;
         margin: 0 !important;
+        width: 77mm !important;
         max-width: 77mm !important;
       }
       .thermal-sheet {
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        max-width: 77mm !important;
-        width: 77mm !important;
-        padding: 0 !important;
+        max-width: 76mm !important;
+        width: 76mm !important;
+        padding: 1mm 0.5mm !important;
         margin: 0 auto !important;
       }
       .print-note-banner {
-        display: flex !important;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 10.5px;
-        font-weight: 700;
-        color: #0f172a;
+        display: block !important;
+        text-align: center;
+        color: #000000;
         padding-bottom: 2px;
         margin-bottom: 2px;
-        border-bottom: 0.6px solid #cbd5e1;
+        border-bottom: 1px dashed #334155;
+      }
+      .print-store-name {
+        font-size: 10px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.1;
+      }
+      .print-note-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        margin-top: 1px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #000000;
       }
       .split-receipt-wrapper {
-        gap: 1.5mm !important;
+        gap: 1.2mm !important;
+      }
+      .split-receipt-wrapper.single-half-print {
+        grid-template-columns: 1fr !important;
+      }
+      .receipt-half.is-empty-print-half {
+        display: none !important;
       }
       .receipt-half {
-        border: 0.5px solid #cbd5e1 !important;
+        border: 0.7px solid #1e293b !important;
       }
       .receipt-table {
-        font-size: 11px !important;
-        line-height: 1.08 !important;
+        font-size: 10.5px !important;
+        line-height: 1.05 !important;
       }
       .receipt-table th,
       .receipt-table td {
-        border: 0.5px solid #e2e8f0 !important;
+        border: 0.5px solid #94a3b8 !important;
         padding: 0 !important;
       }
       .receipt-table th {
-        background-color: #ffffff !important;
-        color: #64748b !important;
-        font-weight: 400 !important;
-        font-size: 9.5px !important;
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        font-size: 9px !important;
         padding: 1px !important;
-        border-bottom: 0.6px solid #cbd5e1 !important;
+        border-bottom: 0.7px solid #1e293b !important;
       }
       .col-qty {
-        width: 22px !important;
+        width: 20px !important;
         background-color: #ffffff !important;
       }
       .qty-cell-input {
-        font-size: 11px !important;
+        font-size: 10.5px !important;
         font-weight: 700 !important;
-        line-height: 1.08 !important;
-        min-height: 14px !important;
+        line-height: 1.05 !important;
+        min-height: 13px !important;
         padding: 0.5px 1px !important;
         color: #000000 !important;
       }
       .name-cell-area {
-        font-size: 11px !important;
+        font-size: 10.5px !important;
         font-weight: 700 !important;
-        line-height: 1.08 !important;
-        min-height: 14px !important;
+        line-height: 1.05 !important;
+        min-height: 13px !important;
         padding: 0.5px 2px !important;
         color: #000000 !important;
       }
@@ -1212,25 +1282,26 @@
       }
       .note-freeform-box {
         background: #ffffff !important;
-        border: 0.5px solid #cbd5e1 !important;
+        border: 0.6px dashed #475569 !important;
         padding: 2px 3px !important;
         margin-top: 2px !important;
       }
       .note-freeform-label {
         font-size: 8.5px !important;
+        color: #0f172a !important;
       }
       .note-freeform-area {
-        font-size: 10px !important;
+        font-size: 9.5px !important;
         line-height: 1.15 !important;
         min-height: auto !important;
         color: #000000 !important;
       }
       .sheet-footer {
         margin-top: 2px !important;
-        padding-top: 1px !important;
-        border-top: 0.5px solid #cbd5e1 !important;
-        font-size: 9.5px !important;
-        color: #334155 !important;
+        padding-top: 2px !important;
+        border-top: 1px dashed #334155 !important;
+        font-size: 9px !important;
+        color: #000000 !important;
       }
     }
   </style>
@@ -1318,6 +1389,30 @@
     </div>
   </div>
 
+  <!-- نافذة معاينة وحفظ/مشاركة صورة الإيصال الصغير HD -->
+  <div id="receiptImageModalBackdrop" onclick="closeReceiptImageModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:410px;" role="dialog" aria-modal="true" aria-labelledby="receiptImageModalTitle">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <h3 id="receiptImageModalTitle" style="margin:0;font-size:15px;font-weight:700;">صورة إيصال صغير (HD)</h3>
+          <span id="receiptImageDimsBadge" style="font-size:10.5px;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:999px;font-weight:700;">HD</span>
+        </div>
+        <button type="button" onclick="closeReceiptImageModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="receipt-preview-body custom-scroll">
+        <img id="receiptImagePreviewImg" class="receipt-preview-img" alt="معاينة صورة الإيصال HD" />
+      </div>
+      <div class="receipt-preview-actions">
+        <button type="button" onclick="saveGeneratedReceiptImage()" class="btn-chip btn-chip-primary" style="min-height:38px;font-size:12.5px;">
+          حفظ الصورة
+        </button>
+        <button type="button" onclick="shareGeneratedReceiptImage()" class="btn-chip action-btn-share" style="min-height:38px;font-size:12.5px;">
+          مشاركة الصورة
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة تأكيد موحدة (لحذف ملاحظة أو تفريغ الإيصال) -->
   <div id="confirmModalBackdrop" onclick="closeConfirmModal()" class="no-print hidden modal-backdrop">
     <div onclick="event.stopPropagation()" id="confirmModalDialog" class="modal-dialog is-danger" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
@@ -1366,8 +1461,11 @@
           <button type="button" onclick="focusTitleRename()" class="action-btn action-btn-rename">
             تعديل الاسم
           </button>
+          <button type="button" onclick="openActiveNoteImagePreview()" class="action-btn action-btn-image">
+            صورة HD
+          </button>
           <button type="button" onclick="shareActiveNote()" class="action-btn action-btn-share">
-            مشاركة
+            مشاركة نص
           </button>
           <button type="button" onclick="requestDeleteActiveNote()" class="action-btn action-btn-delete">
             حذف
@@ -1392,13 +1490,16 @@
       <!-- منطقة الإيصال الحراري (شقّان مستقلان، 4 أعمدة فقط) -->
       <div class="thermal-sheet" id="printableReceipt">
         <div class="print-note-banner">
-          <span id="printNoteTitle">ملاحظة 1</span>
-          <span id="printNoteSerial">#1</span>
+          <div class="print-store-name">بقالة العزي • قائمة النواقص</div>
+          <div class="print-note-meta-row">
+            <span id="printNoteTitle">ملاحظة 1</span>
+            <span id="printNoteSerial">#1</span>
+          </div>
         </div>
 
-        <div class="split-receipt-wrapper">
+        <div id="splitReceiptWrapper" class="split-receipt-wrapper">
           <!-- الشق الأول (الأيمن) -->
-          <div class="receipt-half">
+          <div id="receiptHalfRight" class="receipt-half">
             <table class="receipt-table">
               <thead>
                 <tr>
@@ -1411,7 +1512,7 @@
           </div>
 
           <!-- الشق الثاني (الأيسر) -->
-          <div class="receipt-half">
+          <div id="receiptHalfLeft" class="receipt-half">
             <table class="receipt-table">
               <thead>
                 <tr>
@@ -2432,9 +2533,12 @@
         : sorted;
 
       if (summaryLabel) {
+        const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
+          ? ` • v${window.AndroidBridge.getAppVersion()}`
+          : " • v1.0.3";
         summaryLabel.textContent = normQuery
-          ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}`
-          : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)`;
+          ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
+          : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
       }
 
       container.innerHTML = "";
@@ -2486,6 +2590,7 @@
           <div class="history-card-footer">
             <span class="history-card-stats">${escapeHtml(statsText)}</span>
             <div class="history-card-btns">
+              <button type="button" class="mini-action-btn image" data-action="image">صورة</button>
               <button type="button" class="mini-action-btn share" data-action="share">مشاركة</button>
               <button type="button" class="mini-action-btn delete" data-action="delete">حذف</button>
             </div>
@@ -2497,7 +2602,8 @@
           if (btn) {
             e.stopPropagation();
             const action = btn.getAttribute("data-action");
-            if (action === "share") shareNoteObject(note);
+            if (action === "image") openNoteImagePreview(note);
+            else if (action === "share") shareNoteObject(note);
             else if (action === "delete") requestDeleteNoteById(note.id);
             return;
           }
@@ -2645,7 +2751,547 @@
       }
     }
 
-    /* ---------------- الطباعة ---------------- */
+    /* ---------------- صورة الإيصال الصغير (HD) وحفظها ومشاركتها ---------------- */
+
+    let currentGeneratedImageState = null;
+    const nativeImageCallbacks = new Map();
+
+    window.onAndroidImageResult = function (callbackId, success, message) {
+      const resolver = nativeImageCallbacks.get(callbackId);
+      if (resolver) {
+        nativeImageCallbacks.delete(callbackId);
+        resolver({ success: Boolean(success), message: String(message || "") });
+      } else if (message) {
+        showToast(message);
+      }
+    };
+
+    function waitNativeImageResult(callbackId, timeoutMs = 30000) {
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          nativeImageCallbacks.delete(callbackId);
+          resolve({ success: false, message: "انتهت مهلة تنفيذ العملية" });
+        }, timeoutMs);
+        nativeImageCallbacks.set(callbackId, (res) => {
+          clearTimeout(timer);
+          resolve(res);
+        });
+      });
+    }
+
+    async function openActiveNoteImagePreview() {
+      await flushSaveActiveNote();
+      const note = getActiveNote();
+      if (!note) {
+        showToast("افتح ملاحظة أولاً لتوليد صورة الإيصال");
+        return;
+      }
+      await openNoteImagePreview(note);
+    }
+
+    async function openNoteImagePreview(note) {
+      if (!note) return;
+      try {
+        const rendered = await generateHdReceiptPng(note);
+        currentGeneratedImageState = rendered;
+        const imgEl = document.getElementById("receiptImagePreviewImg");
+        const dimsEl = document.getElementById("receiptImageDimsBadge");
+        if (imgEl) imgEl.src = rendered.dataUrl;
+        if (dimsEl) dimsEl.textContent = `${rendered.width} × ${rendered.height} • HD`;
+        document.getElementById("receiptImageModalBackdrop").classList.remove("hidden");
+      } catch (err) {
+        console.error("Receipt HD image generation failed:", err);
+        showToast("تعذر توليد صورة الإيصال HD");
+      }
+    }
+
+    function closeReceiptImageModal() {
+      const backdrop = document.getElementById("receiptImageModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    function wrapCanvasArabicText(ctx, text, maxWidth) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [""];
+      const words = clean.split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      for (const word of words) {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          if (currentLine) {
+            lines.push(currentLine);
+            currentLine = "";
+          }
+          if (ctx.measureText(word).width <= maxWidth) {
+            currentLine = word;
+          } else {
+            // تقسيم الكلمة الطويلة جداً حرفاً بحرف
+            let chunk = "";
+            for (const ch of word) {
+              if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            currentLine = chunk;
+          }
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines.length > 0 ? lines : [""];
+    }
+
+    function drawDashedDivider(ctx, x1, x2, y, color = "#64748b") {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSerratedReceiptEdge(ctx, leftX, width, y, isTop) {
+      const toothWidth = 10;
+      const toothHeight = 5;
+      const count = Math.floor(width / toothWidth);
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(leftX, y);
+      for (let i = 0; i < count; i++) {
+        const xMid = leftX + i * toothWidth + toothWidth / 2;
+        const xEnd = leftX + (i + 1) * toothWidth;
+        const tipY = isTop ? (y - toothHeight) : (y + toothHeight);
+        ctx.lineTo(xMid, tipY);
+        ctx.lineTo(xEnd, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    async function generateHdReceiptPng(note) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
+      const HD_SCALE = 3; // 360 * 3 = 1080px HD crisp width
+      const OUTER_PAD = 12;
+      const PAPER_W = 336;
+      const LOGICAL_W = PAPER_W + OUTER_PAD * 2; // 360 logical px -> 1080px HD
+      const INNER_PAD = 10;
+      const CONTENT_W = PAPER_W - INNER_PAD * 2; // 316px
+      const FONT_FAMILY = "'Amiri', 'Noto Naskh Arabic', 'Tahoma', serif";
+
+      const measureCanvas = document.createElement("canvas");
+      const mCtx = measureCanvas.getContext("2d");
+      mCtx.direction = "rtl";
+
+      const rightFilled = (note.rightRows || []).filter(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
+      const leftFilled = (note.leftRows || []).filter(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
+      const bodyRaw = String(note.bodyText || "").trim();
+
+      const stats = getNoteItemStats(note);
+      const dateLabel = formatArabicDateTime(note.updatedAt);
+
+      // قياس التفاف العنوان
+      mCtx.font = `700 15.5px ${FONT_FAMILY}`;
+      const titleLines = wrapCanvasArabicText(mCtx, `#${note.serialNumber}  ${note.title}`, CONTENT_W - 8);
+
+      // تحديد وضع الشقّين أو الشق الواحد إذا كان الآخر فارغاً
+      const useTwoHalves = rightFilled.length > 0 && leftFilled.length > 0;
+      const singleSideRows = useTwoHalves ? [] : [...rightFilled, ...leftFilled];
+
+      const COL_GAP = 6;
+      const HALF_W = (CONTENT_W - COL_GAP) / 2; // 155px
+      const HALF_QTY_W = 28;
+      const HALF_NAME_W = HALF_W - HALF_QTY_W; // 127px
+
+      const FULL_QTY_W = 46;
+      const FULL_NAME_W = CONTENT_W - FULL_QTY_W; // 270px
+
+      function measureHalfRows(rows, nameColW, fontSize) {
+        mCtx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
+        const textMaxW = nameColW - 8;
+        const lineH = Math.round(fontSize * 1.28);
+        return rows.map(r => {
+          const lines = wrapCanvasArabicText(mCtx, r.name || "", textMaxW);
+          const rowH = Math.max(20, lines.length * lineH + 6);
+          return {
+            qty: String((r.qty || "1").trim() || "1"),
+            lines,
+            rowH,
+            lineH
+          };
+        });
+      }
+
+      let measuredRight = [];
+      let measuredLeft = [];
+      let measuredSingle = [];
+      let tableSectionH = 0;
+      const TABLE_HEAD_H = 19;
+
+      if (useTwoHalves) {
+        measuredRight = measureHalfRows(rightFilled, HALF_NAME_W, 12);
+        measuredLeft = measureHalfRows(leftFilled, HALF_NAME_W, 12);
+        const rH = TABLE_HEAD_H + measuredRight.reduce((s, x) => s + x.rowH, 0);
+        const lH = TABLE_HEAD_H + measuredLeft.reduce((s, x) => s + x.rowH, 0);
+        tableSectionH = Math.max(rH, lH);
+      } else if (singleSideRows.length > 0) {
+        measuredSingle = measureHalfRows(singleSideRows, FULL_NAME_W, 13.5);
+        tableSectionH = TABLE_HEAD_H + measuredSingle.reduce((s, x) => s + x.rowH, 0);
+      }
+
+      // قياس الملاحظة النصية الإضافية
+      let bodyParagraphLines = [];
+      let bodySectionH = 0;
+      const BODY_LINE_H = 17;
+      if (bodyRaw) {
+        mCtx.font = `700 12.5px ${FONT_FAMILY}`;
+        bodyRaw.split(/\r?\n/).forEach(para => {
+          if (!para.trim()) {
+            bodyParagraphLines.push("");
+          } else {
+            bodyParagraphLines.push(...wrapCanvasArabicText(mCtx, para, CONTENT_W - 14));
+          }
+        });
+        bodySectionH = 22 + bodyParagraphLines.length * BODY_LINE_H + 6;
+      }
+
+      const HEADER_H = 44 + titleLines.length * 19;
+      const FOOTER_H = 34;
+      const PAPER_H = Math.min(
+        2400,
+        14 + HEADER_H + (tableSectionH > 0 ? tableSectionH + 8 : 0) + (bodySectionH > 0 ? bodySectionH + 8 : 0) + FOOTER_H + 8
+      );
+      const LOGICAL_H = PAPER_H + OUTER_PAD * 2;
+      const SAFE_HD_SCALE = LOGICAL_H * HD_SCALE > 4096 ? Math.max(2, +(4096 / LOGICAL_H).toFixed(2)) : HD_SCALE;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(LOGICAL_W * SAFE_HD_SCALE);
+      canvas.height = Math.round(LOGICAL_H * SAFE_HD_SCALE);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(SAFE_HD_SCALE, SAFE_HD_SCALE);
+      ctx.direction = "rtl";
+
+      // خلفية استوديو ناعمة
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      const paperX = OUTER_PAD;
+      const paperY = OUTER_PAD;
+
+      // حواف الإيصال المسنّنة والورقة البيضاء
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(paperX, paperY, PAPER_W, PAPER_H);
+      ctx.restore();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(paperX, paperY, PAPER_W, PAPER_H);
+
+      drawSerratedReceiptEdge(ctx, paperX, PAPER_W, paperY, true);
+      drawSerratedReceiptEdge(ctx, paperX, PAPER_W, paperY + PAPER_H, false);
+
+      // شريط علوي أخضر رفيع
+      ctx.fillStyle = "#037959";
+      ctx.fillRect(paperX, paperY, PAPER_W, 4);
+
+      const leftEdge = paperX + INNER_PAD;
+      const rightEdge = paperX + PAPER_W - INNER_PAD;
+      const centerX = paperX + PAPER_W / 2;
+      let cursorY = paperY + 14;
+
+      // اسم المتجر
+      ctx.fillStyle = "#037959";
+      ctx.font = `700 13px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText("بقالة العزي • قائمة النواقص", centerX, cursorY);
+      cursorY += 18;
+
+      // عنوان الملاحظة ورقمها التسلسلي
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `700 15.5px ${FONT_FAMILY}`;
+      titleLines.forEach(line => {
+        ctx.fillText(line, centerX, cursorY);
+        cursorY += 19;
+      });
+
+      // تاريخ وتوقيت آخر تعديل
+      ctx.fillStyle = "#475569";
+      ctx.font = `700 11px ${FONT_FAMILY}`;
+      ctx.fillText(`التاريخ: ${dateLabel}`, centerX, cursorY);
+      cursorY += 17;
+
+      drawDashedDivider(ctx, leftEdge, rightEdge, cursorY, "#475569");
+      cursorY += 8;
+
+      function drawReceiptHalfTable(x, y, totalW, qtyW, measuredRows, fontSize) {
+        const nameW = totalW - qtyW;
+        // في RTL: عمود الكمية على اليمين، عمود الصنف على اليسار
+        const qtyRightX = x + totalW;
+        const splitX = qtyRightX - qtyW;
+        const nameLeftX = x;
+
+        // ترويسة الجدول
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(x, y, totalW, TABLE_HEAD_H);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = `700 10.5px ${FONT_FAMILY}`;
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.fillText("العدد", splitX + qtyW / 2, y + TABLE_HEAD_H / 2);
+        ctx.textAlign = "right";
+        ctx.fillText("الصنف", splitX - 5, y + TABLE_HEAD_H / 2);
+
+        let rowY = y + TABLE_HEAD_H;
+        measuredRows.forEach((row, idx) => {
+          if (idx % 2 === 1) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(x, rowY, totalW, row.rowH);
+          }
+          // خلفية خلية الكمية
+          ctx.fillStyle = idx % 2 === 1 ? "#f1f5f9" : "#fafafa";
+          ctx.fillRect(splitX, rowY, qtyW, row.rowH);
+
+          // رسم الكمية
+          ctx.fillStyle = "#0f172a";
+          ctx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(row.qty, splitX + qtyW / 2, rowY + row.rowH / 2);
+
+          // رسم اسم الصنف متعدد الأسطر
+          ctx.textAlign = "right";
+          ctx.textBaseline = "top";
+          const startTextY = rowY + Math.max(3, (row.rowH - row.lines.length * row.lineH) / 2);
+          row.lines.forEach((lineText, lineIdx) => {
+            ctx.fillText(lineText, splitX - 4, startTextY + lineIdx * row.lineH);
+          });
+
+          // حد أفقي بين الصفوف
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(x, rowY);
+          ctx.lineTo(x + totalW, rowY);
+          ctx.stroke();
+
+          rowY += row.rowH;
+        });
+
+        // الإطار الخارجي للجدول والخط الفاصل العمودي
+        const totalTableH = rowY - y;
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(x, y, totalW, totalTableH);
+        ctx.beginPath();
+        ctx.moveTo(splitX, y);
+        ctx.lineTo(splitX, y + totalTableH);
+        ctx.moveTo(x, y + TABLE_HEAD_H);
+        ctx.lineTo(x + totalW, y + TABLE_HEAD_H);
+        ctx.stroke();
+      }
+
+      if (useTwoHalves) {
+        const rightHalfX = rightEdge - HALF_W;
+        const leftHalfX = leftEdge;
+        drawReceiptHalfTable(rightHalfX, cursorY, HALF_W, HALF_QTY_W, measuredRight, 12);
+        drawReceiptHalfTable(leftHalfX, cursorY, HALF_W, HALF_QTY_W, measuredLeft, 12);
+        cursorY += tableSectionH + 8;
+      } else if (singleSideRows.length > 0) {
+        drawReceiptHalfTable(leftEdge, cursorY, CONTENT_W, FULL_QTY_W, measuredSingle, 13.5);
+        cursorY += tableSectionH + 8;
+      }
+
+      // صندوق الملاحظات النصية الإضافية
+      if (bodyRaw) {
+        ctx.save();
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(leftEdge, cursorY, CONTENT_W, bodySectionH);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(leftEdge, cursorY, CONTENT_W, bodySectionH);
+        ctx.restore();
+
+        ctx.fillStyle = "#037959";
+        ctx.font = `700 10.5px ${FONT_FAMILY}`;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.fillText("ملاحظات إضافية:", rightEdge - 6, cursorY + 4);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = `700 12.5px ${FONT_FAMILY}`;
+        let textY = cursorY + 20;
+        bodyParagraphLines.forEach(line => {
+          if (line) ctx.fillText(line, rightEdge - 6, textY);
+          textY += BODY_LINE_H;
+        });
+
+        cursorY += bodySectionH + 8;
+      }
+
+      // التذييل الختامي
+      drawDashedDivider(ctx, leftEdge, rightEdge, cursorY, "#475569");
+      cursorY += 8;
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `700 11.5px ${FONT_FAMILY}`;
+      ctx.textBaseline = "top";
+      ctx.textAlign = "right";
+      ctx.fillText(`الأصناف: ${stats.itemCount}`, rightEdge, cursorY);
+      ctx.textAlign = "center";
+      ctx.fillText(`الكمية: ${stats.totalQty}`, centerX, cursorY);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#037959";
+      ctx.fillText(`#${note.serialNumber}`, leftEdge, cursorY);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const fileName = `AlEzzi_Note_${note.serialNumber}.png`;
+      return {
+        dataUrl,
+        width: canvas.width,
+        height: canvas.height,
+        fileName,
+        title: `${note.title} (#${note.serialNumber})`
+      };
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    async function saveGeneratedReceiptImage() {
+      if (!currentGeneratedImageState) return;
+      const { dataUrl, fileName } = currentGeneratedImageState;
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveReceiptImage === "function") {
+        const callbackId = `save_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const resultPromise = waitNativeImageResult(callbackId);
+        const started = window.AndroidBridge.saveReceiptImage(dataUrl, fileName, callbackId);
+        if (started) {
+          const res = await resultPromise;
+          showToast(res.message || (res.success ? "تم حفظ صورة الإيصال" : "تعذر حفظ الصورة"));
+          return;
+        }
+        nativeImageCallbacks.delete(callbackId);
+      }
+
+      // المتصفح: تنزيل الصورة مباشرة بصيغة PNG HD
+      try {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("تم تنزيل صورة الإيصال HD");
+      } catch (err) {
+        console.error("Browser image download failed:", err);
+        showToast("تعذر حفظ صورة الإيصال");
+      }
+    }
+
+    async function shareGeneratedReceiptImage() {
+      if (!currentGeneratedImageState) return;
+      const { dataUrl, fileName, title } = currentGeneratedImageState;
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareReceiptImage === "function") {
+        const callbackId = `share_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const resultPromise = waitNativeImageResult(callbackId);
+        const started = window.AndroidBridge.shareReceiptImage(dataUrl, title, fileName, callbackId);
+        if (started) {
+          const res = await resultPromise;
+          if (!res.success && res.message) {
+            showToast(res.message);
+          }
+          return;
+        }
+        nativeImageCallbacks.delete(callbackId);
+      }
+
+      // Web Share API Level 2 (Files) في المتصفحات المدعومة
+      try {
+        const blob = dataUrlToBlob(dataUrl);
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === "function") {
+          await navigator.share({
+            title,
+            files: [file]
+          });
+          showToast("تمت مشاركة صورة الإيصال HD");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        console.warn("Web Share image failed, falling back to download:", err);
+      }
+
+      // بديل موثوق عند عدم دعم مشاركة الملفات في المتصفح
+      await saveGeneratedReceiptImage();
+    }
+
+    /* ---------------- الطباعة كإيصال صغير ---------------- */
+
+    function preparePrintReceiptLayout() {
+      const wrapper = document.getElementById("splitReceiptWrapper");
+      const rightHalf = document.getElementById("receiptHalfRight");
+      const leftHalf = document.getElementById("receiptHalfLeft");
+      const hasRight = rightRows.some(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
+      const hasLeft = leftRows.some(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
+
+      if (rightHalf) rightHalf.classList.toggle("is-empty-print-half", !hasRight && hasLeft);
+      if (leftHalf) leftHalf.classList.toggle("is-empty-print-half", !hasLeft && hasRight);
+      if (wrapper) wrapper.classList.toggle("single-half-print", (hasRight && !hasLeft) || (!hasRight && hasLeft));
+    }
+
+    function restorePrintReceiptLayout() {
+      const wrapper = document.getElementById("splitReceiptWrapper");
+      const rightHalf = document.getElementById("receiptHalfRight");
+      const leftHalf = document.getElementById("receiptHalfLeft");
+      if (rightHalf) rightHalf.classList.remove("is-empty-print-half");
+      if (leftHalf) leftHalf.classList.remove("is-empty-print-half");
+      if (wrapper) wrapper.classList.remove("single-half-print");
+    }
+
+    function estimateReceiptPrintHeightMm(note) {
+      const rCount = rightRows.filter(r => !isRowEmpty(r)).length;
+      const lCount = leftRows.filter(r => !isRowEmpty(r)).length;
+      const hasTwoHalves = rCount > 0 && lCount > 0;
+      const rowRows = hasTwoHalves ? Math.max(rCount, lCount) : (rCount + lCount);
+      const bodyLines = String(note?.bodyText || "").trim()
+        ? Math.max(2, String(note.bodyText).split(/\r?\n/).length + 1)
+        : 0;
+      return Math.min(420, Math.max(85, 34 + rowRows * 7 + bodyLines * 6));
+    }
+
+    window.addEventListener("beforeprint", preparePrintReceiptLayout);
+    window.addEventListener("afterprint", restorePrintReceiptLayout);
 
     function printCurrentNote() {
       const note = getActiveNote();
@@ -2654,14 +3300,30 @@
         return;
       }
       flushSaveActiveNote();
+      preparePrintReceiptLayout();
+      const estimatedMm = estimateReceiptPrintHeightMm(note);
+      if (window.AndroidBridge && typeof window.AndroidBridge.printReceiptWithSize === "function") {
+        try {
+          if (window.AndroidBridge.printReceiptWithSize(note.title, estimatedMm)) {
+            setTimeout(restorePrintReceiptLayout, 1500);
+            return;
+          }
+        } catch (err) {
+          console.warn("AndroidBridge printReceiptWithSize failed:", err);
+        }
+      }
       if (window.AndroidBridge && typeof window.AndroidBridge.printReceipt === "function") {
         try {
-          if (window.AndroidBridge.printReceipt()) return;
+          if (window.AndroidBridge.printReceipt()) {
+            setTimeout(restorePrintReceiptLayout, 1500);
+            return;
+          }
         } catch (err) {
           console.warn("AndroidBridge print failed:", err);
         }
       }
       window.print();
+      setTimeout(restorePrintReceiptLayout, 600);
     }
 
     /* ---------------- منطق الإيصال الحراري الذكي (محفوظ بالكامل من النسخة الأصلية) ---------------- */
@@ -3627,6 +4289,11 @@
     /* ---------------- دعم زر الرجوع في Android ---------------- */
 
     window.handleAndroidBack = function () {
+      const imageBackdrop = document.getElementById("receiptImageModalBackdrop");
+      if (imageBackdrop && !imageBackdrop.classList.contains("hidden")) {
+        closeReceiptImageModal();
+        return true;
+      }
       const confirmBackdrop = document.getElementById("confirmModalBackdrop");
       if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) {
         closeConfirmModal();
@@ -3661,6 +4328,7 @@
         closeVariantModal();
         hideSuggestionsBox();
         closeConfirmModal();
+        closeReceiptImageModal();
       }
     });
 

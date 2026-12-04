@@ -22,6 +22,16 @@ on:
           - both
           - debug
           - release
+      version_code:
+        description: "رقم النسخة التصاعدي (اختياري)"
+        required: false
+        default: ""
+        type: string
+      version_name:
+        description: "اسم النسخة مثل 1.0.3 (اختياري)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -94,6 +104,26 @@ jobs:
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve monotonic versionCode and versionName for upgrades
+        run: |
+          MANUAL_CODE="${{ github.event.inputs.version_code }}"
+          MANUAL_NAME="${{ github.event.inputs.version_name }}"
+          if [ -n "$MANUAL_CODE" ]; then
+            CODE="$MANUAL_CODE"
+          else
+            CODE=$((GITHUB_RUN_NUMBER + 10))
+          fi
+          if [ -n "$MANUAL_NAME" ]; then
+            NAME="$MANUAL_NAME"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            NAME="${GITHUB_REF_NAME#v}"
+          else
+            NAME="1.0.${CODE}"
+          fi
+          echo "APP_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "Building versionName=$NAME (versionCode=$CODE)"
 
       - name: Prepare debug keystore for consistent app upgrades
         run: |
