@@ -1326,6 +1326,15 @@
           تثبيت
         </button>
 
+        <button type="button" onclick="exportBackupJson()" class="btn-chip" title="نسخ احتياطي JSON">
+          تصدير
+        </button>
+
+        <button type="button" onclick="triggerRestoreJson()" class="btn-chip" title="استعادة النسخة الاحتياطية">
+          استعادة
+        </button>
+        <input type="file" id="restoreFilePicker" accept=".json,application/json" class="hidden" onchange="handleRestoreFileSelected(event)" />
+
         <button type="button" id="headerHistoryBtn" onclick="switchView('history')" class="btn-chip btn-chip-emerald">
           السجل (<span id="notesCountHeaderBadge">0</span>)
         </button>
@@ -3892,6 +3901,34 @@
       const isNameArea = colType === "name" && inputEl && inputEl.tagName === "TEXTAREA";
       const list = side === "right" ? rightRows : leftRows;
       const maxIdx = list.length - 1;
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+        hideInlineWordBar();
+        if (e.shiftKey) {
+          if (colType === "name") {
+            focusCell(side, rowIndex, "qty");
+          } else if (side === "left") {
+            focusCell("right", rowIndex, "name");
+          } else if (rowIndex > 0) {
+            focusCell("right", rowIndex - 1, "name");
+          }
+        } else {
+          if (colType === "qty") {
+            focusCell(side, rowIndex, "name");
+          } else if (side === "right") {
+            focusCell("left", rowIndex, "qty");
+          } else if (rowIndex < maxIdx) {
+            focusCell("right", rowIndex + 1, "qty");
+          } else {
+            list.push({ name: "", qty: "" });
+            if (side === "right") renderSide("right");
+            else renderSide("left");
+            focusCell(side, rowIndex + 1, "qty");
+          }
+        }
+        return;
+      }
 
       if (e.key === "ArrowDown") {
         if (isNameArea) {
