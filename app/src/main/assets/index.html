@@ -512,7 +512,9 @@
     }
 
     .col-qty {
-      width: clamp(28px, 10%, 40px);
+      width: 32px;
+      min-width: 26px;
+      max-width: 60px;
       font-weight: 700;
       padding: 0 !important;
       text-align: center;
@@ -523,6 +525,7 @@
     .qty-cell-input {
       display: block;
       width: 100%;
+      min-width: 26px;
       min-height: 23px;
       height: 100%;
       border: none;
@@ -533,7 +536,7 @@
       line-height: 1.12;
       color: #0f172a;
       outline: none;
-      padding: 1px;
+      padding: 1px 2px;
       box-sizing: border-box;
       cursor: pointer;
       scroll-margin-top: 64px;

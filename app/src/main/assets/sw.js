@@ -1,4 +1,4 @@
-const CACHE_VERSION = "smart-notes-80mm-v1.0.10";
+const CACHE_VERSION = "smart-notes-80mm-v1.0.11";
 const CORE_ASSETS = [
   "./",
   "./index.html",
