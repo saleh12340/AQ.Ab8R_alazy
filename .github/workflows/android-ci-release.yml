@@ -136,7 +136,7 @@ jobs:
           KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$DEBUG_KEYSTORE_B64" ]; then
-            echo "$DEBUG_KEYSTORE_B64" | base64 -d > debug.keystore
+            printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > debug.keystore
             echo "Decoded debug.keystore from GitHub secret DEBUG_KEYSTORE_BASE64."
           elif [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore

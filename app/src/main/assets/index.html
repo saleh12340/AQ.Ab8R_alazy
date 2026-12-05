@@ -76,6 +76,16 @@
       font-family: inherit;
     }
 
+    button, .btn-chip, .action-btn, .mini-action-btn, .cell-nav-btn, .nav-tab-btn {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, .copyable-text-box, .history-card-title, .history-card-snippet, .print-note-banner {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -346,13 +356,13 @@
     .note-actions-grid {
       margin-top: 4px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
     }
 
-    @media (min-width: 560px) {
+    @media (min-width: 640px) {
       .note-actions-grid {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(8, minmax(0, 1fr));
       }
     }
 
@@ -391,6 +401,12 @@
       color: var(--brand-dark);
     }
 
+    .action-btn-copy {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      color: #5b21b6;
+    }
+
     .action-btn-share {
       background: #eff6ff;
       border-color: #bfdbfe;
@@ -407,6 +423,12 @@
       background: #fffbeb;
       border-color: #fde68a;
       color: #92400e;
+    }
+
+    .action-btn-print {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
     }
 
     .action-btn-delete {
@@ -1214,6 +1236,55 @@
       outline: none;
     }
 
+    .copy-format-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .copy-format-tab {
+      min-height: 30px;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-format-tab.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .copyable-text-box {
+      width: 100%;
+      min-height: 140px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text);
+      direction: rtl;
+      text-align: right;
+      resize: vertical;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .copyable-text-box:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.14);
+    }
+
     /* شريط التنقل السفلي (مضغوط لإتاحة مساحة أكبر للمحتوى) */
     .bottom-nav {
       background: var(--surface);
@@ -1551,7 +1622,13 @@
           <button type="button" onclick="pickBackupFileForRestore()" class="btn-chip btn-chip-emerald" style="width:100%;min-height:36px;">
             اختيار ملف النسخة (.json) من الجهاز
           </button>
-          <textarea id="backupRestorePasteArea" class="backup-paste-area" placeholder="أو الصق نص النسخة الاحتياطية (JSON) هنا مباشرة..."></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;">
+            <span style="font-size:11.5px;font-weight:700;color:#475569;">أو الصق نص النسخة الاحتياطية:</span>
+            <button type="button" onclick="pasteBackupJsonFromClipboard()" class="btn-chip" style="min-height:28px;padding:2px 9px;">
+              لصق من الحافظة
+            </button>
+          </div>
+          <textarea id="backupRestorePasteArea" class="backup-paste-area" placeholder="الصق نص النسخة الاحتياطية (JSON) هنا مباشرة..."></textarea>
           <button type="button" onclick="restoreFromPastedJson()" class="btn-chip btn-chip-amber" style="width:100%;margin-top:6px;min-height:34px;">
             استعادة من النص الملصق
           </button>
@@ -1561,6 +1638,84 @@
           <div style="font-size:12px;font-weight:700;color:#065f46;margin-bottom:4px;">حالة التغليف وتوافق التحديث فوق النسخة السابقة</div>
           <div id="diagPackageRow" style="font-size:11px;color:#334155;line-height:1.5;direction:ltr;text-align:left;"></div>
           <div id="diagSigningHint" style="font-size:11px;color:#047857;margin-top:4px;line-height:1.4;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة النسخ واللصق في نص قابل للنسخ -->
+  <div id="copyPasteModalBackdrop" onclick="closeCopyPasteModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:440px;" role="dialog" aria-modal="true" aria-labelledby="copyPasteModalTitle">
+      <div class="modal-head">
+        <h3 id="copyPasteModalTitle" style="margin:0;font-size:15px;font-weight:700;">النسخ واللصق (نص قابل للنسخ)</h3>
+        <button type="button" onclick="closeCopyPasteModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll" style="max-height:80vh;overflow-y:auto;">
+        <div class="backup-section-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+            <span style="font-size:13px;font-weight:700;color:#0f172a;">نص الملاحظة القابل للتحديد والنسخ</span>
+            <span id="copyableModalNoteBadge" class="pill-badge">#1</span>
+          </div>
+
+          <div class="copy-format-tabs">
+            <button type="button" id="copyFormatBtn_full" onclick="setCopyableFormat('full')" class="copy-format-tab is-active">
+              كامل الملاحظة
+            </button>
+            <button type="button" id="copyFormatBtn_items" onclick="setCopyableFormat('items')" class="copy-format-tab">
+              الأصناف فقط
+            </button>
+            <button type="button" id="copyFormatBtn_bullets" onclick="setCopyableFormat('bullets')" class="copy-format-tab">
+              قائمة مرتبة
+            </button>
+          </div>
+
+          <textarea id="copyableNoteTextArea" class="copyable-text-box" readonly
+            aria-label="نص الملاحظة القابل للتحديد والنسخ"
+            placeholder="لا يوجد نص متاح للنسخ في هذه الملاحظة..."></textarea>
+
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;">
+            <button type="button" onclick="copyFromCopyableModal()" class="btn-chip btn-chip-primary" style="min-height:36px;">
+              نسخ الكل
+            </button>
+            <button type="button" onclick="selectAllInCopyableModal()" class="btn-chip btn-chip-emerald" style="min-height:36px;">
+              تحديد النص
+            </button>
+            <button type="button" onclick="shareFromCopyableModal()" class="btn-chip action-btn-share" style="min-height:36px;">
+              مشاركة
+            </button>
+          </div>
+        </div>
+
+        <div class="backup-section-box" style="margin-bottom:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+            <span style="font-size:13px;font-weight:700;color:#0f172a;">لصق قائمة أو نص إلى الملاحظة</span>
+            <button type="button" onclick="pasteIntoSmartPasteArea()" class="btn-chip btn-chip-amber" style="min-height:28px;padding:2px 9px;">
+              لصق من الحافظة
+            </button>
+          </div>
+
+          <textarea id="smartPasteInputArea" class="copyable-text-box" style="min-height:94px;"
+            oninput="updateSmartPastePreviewCount()"
+            placeholder="الصق الأصناف هنا (كل صنف في سطر)، مثال:&#10;2 × سكر&#10;حليب الموز صغير × 3&#10;دقيق"></textarea>
+
+          <div id="smartPasteCountHint" style="font-size:11.5px;font-weight:700;color:#475569;margin-top:5px;">
+            اضغط «لصق من الحافظة» أو الصق مطوّلاً داخل الصندوق لإضافة الأصناف دفعة واحدة.
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;">
+            <button type="button" onclick="applyPastedListToReceipt('split')" class="btn-chip btn-chip-primary" style="min-height:35px;">
+              توزيع على الشقين
+            </button>
+            <button type="button" onclick="applyPastedListToReceipt('right')" class="btn-chip btn-chip-emerald" style="min-height:35px;">
+              إضافة للأيمن
+            </button>
+            <button type="button" onclick="applyPastedListToReceipt('left')" class="btn-chip btn-chip-emerald" style="min-height:35px;">
+              إضافة للأيسر
+            </button>
+            <button type="button" onclick="appendPastedTextToFreeform()" class="btn-chip" style="min-height:35px;">
+              إضافة كملاحظة نصية
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1611,6 +1766,9 @@
           <button type="button" onclick="manualSaveActiveNote()" class="action-btn action-btn-save">
             حفظ
           </button>
+          <button type="button" onclick="openCopyPasteModal()" class="action-btn action-btn-copy">
+            نسخ/لصق
+          </button>
           <button type="button" onclick="focusTitleRename()" class="action-btn action-btn-rename">
             تعديل الاسم
           </button>
@@ -1619,6 +1777,9 @@
           </button>
           <button type="button" onclick="shareActiveNote()" class="action-btn action-btn-share">
             مشاركة نص
+          </button>
+          <button type="button" onclick="printCurrentNote()" class="action-btn action-btn-print">
+            طباعة
           </button>
           <button type="button" onclick="requestDeleteActiveNote()" class="action-btn action-btn-delete">
             حذف
@@ -2736,7 +2897,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.7";
+          : " • v1.0.8";
         summaryLabel.textContent = normQuery
           ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -2791,6 +2952,7 @@
           <div class="history-card-footer">
             <span class="history-card-stats">${escapeHtml(statsText)}</span>
             <div class="history-card-btns">
+              <button type="button" class="mini-action-btn" data-action="copy">نسخ</button>
               <button type="button" class="mini-action-btn image" data-action="image">صورة</button>
               <button type="button" class="mini-action-btn share" data-action="share">مشاركة</button>
               <button type="button" class="mini-action-btn delete" data-action="delete">حذف</button>
@@ -2803,7 +2965,8 @@
           if (btn) {
             e.stopPropagation();
             const action = btn.getAttribute("data-action");
-            if (action === "image") openNoteImagePreview(note);
+            if (action === "copy") openCopyPasteModal(note);
+            else if (action === "image") openNoteImagePreview(note);
             else if (action === "share") shareNoteObject(note);
             else if (action === "delete") requestDeleteNoteById(note.id);
             return;
@@ -2950,6 +3113,330 @@
         console.error("Fallback copy error:", err);
         return false;
       }
+    }
+
+    async function readTextFromClipboard() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.readFromClipboard === "function") {
+        try {
+          const nativeText = window.AndroidBridge.readFromClipboard();
+          if (typeof nativeText === "string" && nativeText.length > 0) {
+            return nativeText;
+          }
+        } catch (_) {}
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.readText) {
+          const webText = await navigator.clipboard.readText();
+          if (typeof webText === "string" && webText.length > 0) {
+            return webText;
+          }
+        }
+      } catch (err) {
+        console.warn("navigator.clipboard.readText failed:", err);
+      }
+
+      return "";
+    }
+
+    /* ---------------- نافذة النسخ واللصق في نص قابل للنسخ ---------------- */
+
+    let currentCopyModalNote = null;
+    let currentCopyFormatMode = "full";
+
+    function formatNoteForCopyMode(note, mode) {
+      if (!note) return "";
+      if (mode === "full") {
+        return formatNoteForShare(note);
+      }
+
+      const rightFilled = (note.rightRows || []).filter(r => (r.name || "").trim() !== "");
+      const leftFilled = (note.leftRows || []).filter(r => (r.name || "").trim() !== "");
+      const allItems = [...rightFilled, ...leftFilled];
+
+      if (mode === "items") {
+        const lines = allItems.map(r => {
+          const q = (r.qty || "1").trim() || "1";
+          return `${q} × ${r.name.trim()}`;
+        });
+        if (lines.length === 0 && String(note.bodyText || "").trim()) {
+          return String(note.bodyText || "").trim();
+        }
+        return lines.join("\n");
+      }
+
+      // bullets
+      const lines = [`${note.title} (#${note.serialNumber})`];
+      allItems.forEach(r => {
+        const q = (r.qty || "1").trim() || "1";
+        lines.push(`• ${r.name.trim()} (${q})`);
+      });
+      const textBody = String(note.bodyText || "").trim();
+      if (textBody) {
+        lines.push("");
+        lines.push(textBody);
+      }
+      return lines.join("\n");
+    }
+
+    async function openCopyPasteModal(targetNoteOpt = null) {
+      await flushSaveActiveNote();
+      const note = targetNoteOpt || getActiveNote();
+      if (!note) {
+        showToast("افتح ملاحظة أو أنشئ ملاحظة جديدة أولاً");
+        return;
+      }
+
+      currentCopyModalNote = note;
+      currentCopyFormatMode = "full";
+
+      const badgeEl = document.getElementById("copyableModalNoteBadge");
+      if (badgeEl) badgeEl.textContent = `#${note.serialNumber}`;
+
+      const pasteEl = document.getElementById("smartPasteInputArea");
+      if (pasteEl) pasteEl.value = "";
+      updateSmartPastePreviewCount();
+      setCopyableFormat("full");
+
+      const backdrop = document.getElementById("copyPasteModalBackdrop");
+      if (backdrop) backdrop.classList.remove("hidden");
+    }
+
+    function closeCopyPasteModal() {
+      const backdrop = document.getElementById("copyPasteModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    function setCopyableFormat(mode) {
+      currentCopyFormatMode = mode;
+      ["full", "items", "bullets"].forEach(m => {
+        const btn = document.getElementById(`copyFormatBtn_${m}`);
+        if (btn) btn.classList.toggle("is-active", m === mode);
+      });
+      const area = document.getElementById("copyableNoteTextArea");
+      if (area && currentCopyModalNote) {
+        area.value = formatNoteForCopyMode(currentCopyModalNote, mode);
+      }
+    }
+
+    async function copyFromCopyableModal() {
+      const area = document.getElementById("copyableNoteTextArea");
+      const text = area ? area.value.trim() : "";
+      if (!text) {
+        showToast("لا يوجد نص لنسخه");
+        return;
+      }
+      const copied = await copyTextToClipboard(text);
+      showToast(copied ? "تم نسخ النص إلى الحافظة بنجاح" : "تعذر النسخ التلقائي؛ استخدم «تحديد النص» ثم نسخ");
+    }
+
+    function selectAllInCopyableModal() {
+      const area = document.getElementById("copyableNoteTextArea");
+      if (!area || !area.value.trim()) {
+        showToast("لا يوجد نص لتحديده");
+        return;
+      }
+      area.focus();
+      area.select();
+      try {
+        area.setSelectionRange(0, area.value.length);
+      } catch (_) {}
+      showToast("تم تحديد النص — اختر «نسخ» أو انسخ الجزء المطلوب");
+    }
+
+    async function shareFromCopyableModal() {
+      const area = document.getElementById("copyableNoteTextArea");
+      const text = area ? area.value.trim() : "";
+      if (!text) {
+        showToast("لا يوجد نص للمشاركة");
+        return;
+      }
+      const title = currentCopyModalNote ? `${currentCopyModalNote.title} (#${currentCopyModalNote.serialNumber})` : "مشاركة ملاحظة";
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+        if (window.AndroidBridge.shareText(title, text)) {
+          showToast("تم فتح نافذة المشاركة");
+          return;
+        }
+      }
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title, text });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const copied = await copyTextToClipboard(text);
+      showToast(copied ? "تم نسخ النص للحافظة" : "تعذر المشاركة");
+    }
+
+    async function pasteIntoSmartPasteArea() {
+      const area = document.getElementById("smartPasteInputArea");
+      if (!area) return;
+      const clipText = await readTextFromClipboard();
+      if (!clipText || !clipText.trim()) {
+        area.focus();
+        showToast("الحافظة فارغة أو محجوبة؛ اضغط مطوّلاً داخل الصندوق واختر «لصق»");
+        return;
+      }
+      area.value = clipText;
+      updateSmartPastePreviewCount();
+      showToast("تم لصق النص من الحافظة");
+    }
+
+    function parsePastedItemsLines(rawText) {
+      const unitPrefixRe = /^(?:لتر|مل|ملل|كيلو|كجم|كغ|جم|جرام|رقم|مقاس)\b/;
+      const lines = String(rawText || "").split(/\r?\n/);
+      const parsed = [];
+
+      for (let line of lines) {
+        let trimmed = line.trim();
+        if (!trimmed) continue;
+        if (/^[-_=•*─]{3,}$/.test(trimmed)) continue;
+        if (/^(?:ملاحظة رقم\s+\d+|آخر تعديل:|الشق الأيمن:|الشق الأيسر:|التفاصيل:|\(ملاحظة فارغة\))/.test(trimmed)) continue;
+
+        trimmed = trimmed.replace(/^[-•▪▫‣▸►*]+\s*/, "").trim();
+        trimmed = trimmed.replace(/^[0-9٠-٩]+[.)\-]\s+/, "").trim();
+        if (!trimmed) continue;
+
+        let qty = "1";
+        let name = trimmed;
+
+        // 2 × سكر  أو  2x سكر  أو  2 * سكر
+        let m = trimmed.match(/^([0-9٠-٩]+)\s*[×xX*]\s*(.+)$/);
+        if (m) {
+          qty = normalizeDigits(m[1]).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "") || "1";
+          name = m[2].trim();
+        } else {
+          // سكر × 2  أو  حليب الموز (2)
+          m = trimmed.match(/^(.+?)\s*[×xX*]\s*([0-9٠-٩]+)$/);
+          if (m) {
+            name = m[1].trim();
+            qty = normalizeDigits(m[2]).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "") || "1";
+          } else {
+            m = trimmed.match(/^(.+?)\s*\(([0-9٠-٩]+)\)$/);
+            if (m) {
+              name = m[1].trim();
+              qty = normalizeDigits(m[2]).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "") || "1";
+            } else {
+              // 3 سكر (بدون كلمة وحدة في البداية مثل "4 لتر")
+              m = trimmed.match(/^([0-9٠-٩]+)\s+(.+)$/);
+              if (m && !unitPrefixRe.test(m[2].trim())) {
+                qty = normalizeDigits(m[1]).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "") || "1";
+                name = m[2].trim();
+              }
+            }
+          }
+        }
+
+        name = name.replace(/\s+/g, " ").trim();
+        if (name) {
+          parsed.push({ name, qty: qty.slice(0, 15) || "1" });
+        }
+      }
+      return parsed;
+    }
+
+    function updateSmartPastePreviewCount() {
+      const area = document.getElementById("smartPasteInputArea");
+      const hint = document.getElementById("smartPasteCountHint");
+      if (!area || !hint) return;
+      const raw = area.value.trim();
+      if (!raw) {
+        hint.textContent = "اضغط «لصق من الحافظة» أو الصق مطوّلاً داخل الصندوق لإضافة الأصناف دفعة واحدة.";
+        return;
+      }
+      const items = parsePastedItemsLines(raw);
+      hint.textContent = items.length > 0
+        ? `تم التعرف على ${items.length} صنف جاهز للإضافة إلى الإيصال.`
+        : "النص لا يحتوي على أصناف صالحة بعد.";
+    }
+
+    function insertItemIntoListWithMerge(targetSide, itemName, itemQty) {
+      const list = targetSide === "right" ? rightRows : leftRows;
+      const otherList = targetSide === "right" ? leftRows : rightRows;
+      const cleanName = String(itemName || "").trim().replace(/\s+/g, " ");
+      const qtyNum = parseInt(normalizeDigits(itemQty || "1"), 10) || 1;
+      if (!cleanName) return;
+
+      const norm = normalizeArabic(cleanName);
+      for (const arr of [list, otherList]) {
+        const existing = arr.find(r => r && r.name && normalizeArabic(r.name) === norm);
+        if (existing) {
+          const curQty = parseInt(normalizeDigits(existing.qty || "1"), 10) || 1;
+          existing.qty = String(curQty + qtyNum);
+          existing.name = cleanName;
+          return;
+        }
+      }
+
+      const lastIdx = list.length - 1;
+      if (lastIdx >= 0 && isRowEmpty(list[lastIdx])) {
+        list[lastIdx] = { name: cleanName, qty: String(qtyNum) };
+      } else {
+        list.push({ name: cleanName, qty: String(qtyNum) });
+      }
+      ensureTrailingEmptyRow(targetSide);
+      rememberItem(cleanName);
+    }
+
+    async function applyPastedListToReceipt(mode) {
+      if (!getActiveNote()) {
+        showToast("افتح ملاحظة أولاً لإضافة الأصناف إليها");
+        return;
+      }
+      const area = document.getElementById("smartPasteInputArea");
+      const raw = area ? area.value.trim() : "";
+      if (!raw) {
+        showToast("الصق النص أو الأصناف أولاً");
+        return;
+      }
+      const items = parsePastedItemsLines(raw);
+      if (items.length === 0) {
+        showToast("لم يتم العثور على أصناف صالحة في النص");
+        return;
+      }
+
+      if (currentView !== "editor") {
+        switchView("editor");
+      }
+
+      items.forEach((item, idx) => {
+        const targetSide = mode === "split"
+          ? (idx % 2 === 0 ? "right" : "left")
+          : (mode === "left" ? "left" : "right");
+        insertItemIntoListWithMerge(targetSide, item.name, item.qty);
+      });
+
+      markNoteDirty();
+      await flushSaveActiveNote();
+      renderBothSides();
+      closeCopyPasteModal();
+      showToast(`تم لصق وإضافة ${items.length} صنف بنجاح`);
+    }
+
+    async function appendPastedTextToFreeform() {
+      const note = getActiveNote();
+      if (!note) {
+        showToast("افتح ملاحظة أولاً");
+        return;
+      }
+      const area = document.getElementById("smartPasteInputArea");
+      const raw = area ? area.value.trim() : "";
+      if (!raw) {
+        showToast("الصق النص أولاً");
+        return;
+      }
+      const existing = String(note.bodyText || "").trim();
+      note.bodyText = existing ? `${existing}\n${raw}` : raw;
+      if (currentView !== "editor") {
+        switchView("editor");
+      }
+      renderFreeformNoteArea(note);
+      markNoteDirty();
+      await flushSaveActiveNote();
+      closeCopyPasteModal();
+      showToast("تمت إضافة النص إلى الملاحظات الإضافية");
     }
 
     /* ---------------- صورة الإيصال الصغير (HD) وحفظها ومشاركتها ---------------- */
@@ -4461,6 +4948,35 @@
         }
       });
 
+      nameInput.addEventListener("paste", function (e) {
+        const pasted = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
+        if (!pasted || (!pasted.includes("\n") && !pasted.includes("\r"))) {
+          return; // لصق سطر واحد يعمل بشكل طبيعي داخل الخانة
+        }
+        const items = parsePastedItemsLines(pasted);
+        if (items.length === 0) return;
+
+        e.preventDefault();
+        hideInlineWordBar();
+
+        const first = items[0];
+        if (isRowEmpty(list[rowIndex])) {
+          list[rowIndex] = { name: first.name, qty: first.qty };
+          rememberItem(first.name);
+        } else {
+          insertItemIntoListWithMerge(side, first.name, first.qty);
+        }
+        for (let i = 1; i < items.length; i++) {
+          insertItemIntoListWithMerge(side, items[i].name, items[i].qty);
+        }
+
+        ensureTrailingEmptyRow(side);
+        markNoteDirty();
+        flushSaveActiveNote();
+        renderBothSides();
+        showToast(`تم لصق ${items.length} صنف في الجدول`);
+      });
+
       nameInput.addEventListener("blur", function () {
         setTimeout(() => hideInlineWordBar(), 140);
         const clean = this.value.trim().replace(/\s+/g, " ");
@@ -4714,7 +5230,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.7)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.8)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -4849,6 +5365,19 @@
         console.error("Restore file read error:", err);
         showToast("تعذر قراءة ملف النسخة الاحتياطية");
       }
+    }
+
+    async function pasteBackupJsonFromClipboard() {
+      const pasteEl = document.getElementById("backupRestorePasteArea");
+      if (!pasteEl) return;
+      const clipText = await readTextFromClipboard();
+      if (!clipText || !clipText.trim()) {
+        pasteEl.focus();
+        showToast("الحافظة فارغة؛ اضغط مطوّلاً داخل الصندوق واختر «لصق»");
+        return;
+      }
+      pasteEl.value = clipText;
+      showToast("تم لصق نص النسخة الاحتياطية من الحافظة");
     }
 
     async function restoreFromPastedJson() {
@@ -5001,6 +5530,11 @@
     };
 
     window.handleAndroidBack = function () {
+      const copyPasteBackdrop = document.getElementById("copyPasteModalBackdrop");
+      if (copyPasteBackdrop && !copyPasteBackdrop.classList.contains("hidden")) {
+        closeCopyPasteModal();
+        return true;
+      }
       const backupBackdrop = document.getElementById("backupModalBackdrop");
       if (backupBackdrop && !backupBackdrop.classList.contains("hidden")) {
         closeBackupModal();
@@ -5047,6 +5581,7 @@
         closeConfirmModal();
         closeReceiptImageModal();
         closeBackupModal();
+        closeCopyPasteModal();
       }
     });
 

@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.provider.MediaStore
@@ -90,7 +92,11 @@ import com.example.ui.theme.SlateBackground
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONObject
 
 private const val LOCAL_APP_HOST = "appassets.androidplatform.net"
@@ -649,13 +655,69 @@ class AndroidAppBridge(
   fun copyToClipboard(text: String?): Boolean {
     val safeText = text.orEmpty()
     if (safeText.isEmpty()) return false
-    return try {
+    val writeAction = {
       val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        ?: return false
-      clipboard.setPrimaryClip(ClipData.newPlainText("SmartNotes80mm", safeText))
-      true
+      if (clipboard != null) {
+        clipboard.setPrimaryClip(ClipData.newPlainText("SmartNotes80mm", safeText))
+        true
+      } else {
+        false
+      }
+    }
+    return try {
+      if (Looper.myLooper() == Looper.getMainLooper()) {
+        writeAction()
+      } else {
+        val result = AtomicBoolean(false)
+        val latch = CountDownLatch(1)
+        Handler(Looper.getMainLooper()).post {
+          try {
+            result.set(writeAction())
+          } catch (_: Exception) {
+            result.set(false)
+          } finally {
+            latch.countDown()
+          }
+        }
+        latch.await(1500, TimeUnit.MILLISECONDS)
+        result.get()
+      }
     } catch (_: Exception) {
       false
+    }
+  }
+
+  @JavascriptInterface
+  fun readFromClipboard(): String {
+    val readAction = {
+      val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+      val clip = clipboard?.primaryClip
+      if (clip != null && clip.itemCount > 0) {
+        clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
+      } else {
+        ""
+      }
+    }
+    return try {
+      if (Looper.myLooper() == Looper.getMainLooper()) {
+        readAction()
+      } else {
+        val result = AtomicReference("")
+        val latch = CountDownLatch(1)
+        Handler(Looper.getMainLooper()).post {
+          try {
+            result.set(readAction())
+          } catch (_: Exception) {
+            result.set("")
+          } finally {
+            latch.countDown()
+          }
+        }
+        latch.await(1500, TimeUnit.MILLISECONDS)
+        result.get()
+      }
+    } catch (_: Exception) {
+      ""
     }
   }
 

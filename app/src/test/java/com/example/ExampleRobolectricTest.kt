@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.webkit.WebView
 import androidx.test.core.app.ApplicationProvider
 import androidx.webkit.WebViewAssetLoader
+import java.util.concurrent.Executors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -32,8 +34,32 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1100)
+    assertTrue(BuildConfig.VERSION_CODE >= 1101)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
+  }
+
+  @Test
+  fun `native clipboard bridge copies and reads Arabic text`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      val bridge =
+        AndroidAppBridge(
+          context = context,
+          webView = webView,
+          ioExecutor = executor,
+          onRequestLegacyCreateImage = { _, _, _ -> },
+          onRequestCreateBackup = { _, _, _ -> },
+          onRequestPickBackup = { _ -> },
+        )
+      val sampleText = "2 × سكر\n3 × حليب الموز"
+      assertTrue(bridge.copyToClipboard(sampleText))
+      assertEquals(sampleText, bridge.readFromClipboard())
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
   }
 
   @Test
