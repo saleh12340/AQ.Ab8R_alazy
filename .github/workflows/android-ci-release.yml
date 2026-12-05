@@ -109,10 +109,12 @@ jobs:
         run: |
           MANUAL_CODE="${{ github.event.inputs.version_code }}"
           MANUAL_NAME="${{ github.event.inputs.version_name }}"
+          BASE_CODE=$(grep -oE 'APP_VERSION_CODE[^0-9]*[0-9]+' app/build.gradle.kts | grep -oE '[0-9]+' | tail -n 1 || echo "1100")
+          BASE_CODE=${BASE_CODE:-1100}
           if [ -n "$MANUAL_CODE" ]; then
             CODE="$MANUAL_CODE"
           else
-            CODE=$((GITHUB_RUN_NUMBER + 1010))
+            CODE=$((BASE_CODE + GITHUB_RUN_NUMBER))
           fi
           if [ -n "$MANUAL_NAME" ]; then
             NAME="$MANUAL_NAME"
@@ -123,22 +125,20 @@ jobs:
           fi
           echo "APP_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
           echo "APP_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
-          echo "Building versionName=$NAME (versionCode=$CODE)"
+          echo "Building versionName=$NAME (versionCode=$CODE, base=$BASE_CODE)"
 
       - name: Prepare debug keystore for consistent app upgrades
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -f debug.keystore.base64 ]; then
+            echo "::error::debug.keystore.base64 is missing; cannot guarantee unified APK upgrade signing!"
+            exit 1
+          fi
+          base64 -d debug.keystore.base64 > debug.keystore
+          KEYSTORE_SHA1=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -i "SHA1:" | head -n 1 | tr -d '[:space:]:' | sed 's/.*SHA1//I' | tr '[:upper:]' '[:lower:]')
+          echo "Decoded debug.keystore SHA-1: $KEYSTORE_SHA1"
+          if [ "$KEYSTORE_SHA1" != "c8538acc65a72bc415a637df6907fcb131354466" ]; then
+            echo "::error::Unexpected debug keystore SHA-1 fingerprint ($KEYSTORE_SHA1)"
+            exit 1
           fi
 
       - name: Run unit and Robolectric tests
@@ -150,6 +150,20 @@ jobs:
       - name: Build Debug APK
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Verify Debug APK package ID, versionCode, and unified signature
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        run: |
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
+          APK_FILE=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          echo "Verifying $APK_FILE with $BUILD_TOOLS_DIR"
+          BADGING=$("$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_FILE" | head -n 3)
+          echo "$BADGING"
+          echo "$BADGING" | grep -q "name='com.aistudio.smartnotes80mm.qrxmzk'"
+          echo "$BADGING" | grep -q "versionCode='$APP_VERSION_CODE'"
+          CERT_INFO=$("$BUILD_TOOLS_DIR/apksigner" verify -v --print-certs "$APK_FILE")
+          echo "$CERT_INFO" | grep -E "Verifies|Verified using v2|SHA-1"
+          echo "$CERT_INFO" | grep -iq "c8538acc65a72bc415a637df6907fcb131354466"
 
       - name: Upload Debug APK artifact
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}

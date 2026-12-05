@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
@@ -17,8 +18,10 @@ import android.provider.MediaStore
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -30,36 +33,65 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
+import com.example.ui.theme.EmeraldDark
+import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.SlateBackground
 import java.io.File
 import java.io.IOException
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 import org.json.JSONObject
 
 private const val LOCAL_APP_HOST = "appassets.androidplatform.net"
 private const val LOCAL_APP_URL = "https://$LOCAL_APP_HOST/index.html"
+private const val WRAPPER_PREFS_NAME = "wrapper_upgrade_prefs"
+private const val KEY_LAST_VERSION_CODE = "last_launched_version_code"
+private const val UNIFIED_DEBUG_SHA1_HEX = "c8538acc65a72bc415a637df6907fcb131354466"
 
 class MainActivity : ComponentActivity() {
 
@@ -82,7 +114,15 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   val context = LocalContext.current
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var isPageReady by remember { mutableStateOf(false) }
+  var hasPageError by remember { mutableStateOf(false) }
+  var reloadGeneration by remember { mutableIntStateOf(0) }
   val ioExecutor = remember { Executors.newSingleThreadExecutor() }
+  val prefs = remember { context.getSharedPreferences(WRAPPER_PREFS_NAME, Context.MODE_PRIVATE) }
+  val upgradeFromVersionCode = remember {
+    val prev = prefs.getInt(KEY_LAST_VERSION_CODE, -1)
+    if (prev in 1 until BuildConfig.VERSION_CODE) prev else -1
+  }
+  var upgradeNotifiedThisSession by remember { mutableStateOf(false) }
 
   var pendingLegacyBytes by remember { mutableStateOf<ByteArray?>(null) }
   var pendingLegacyCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
@@ -215,35 +255,41 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
     modifier =
       Modifier
         .fillMaxSize()
-        .background(Color(0xFFF1F5F9))
+        .background(SlateBackground)
         .windowInsetsPadding(WindowInsets.safeDrawing)
   ) {
-    AndroidView(
-      modifier = Modifier.fillMaxSize(),
-      factory = { ctx ->
-        WebView(ctx).apply {
-          layoutParams =
-            ViewGroup.LayoutParams(
-              ViewGroup.LayoutParams.MATCH_PARENT,
-              ViewGroup.LayoutParams.MATCH_PARENT,
-            )
-          setBackgroundColor(AndroidColor.parseColor("#F1F5F9"))
+    androidx.compose.runtime.key(reloadGeneration) {
+      AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { ctx ->
+          WebView(ctx).apply {
+            layoutParams =
+              ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+              )
+            setBackgroundColor(AndroidColor.parseColor("#F1F5F9"))
 
-          @Suppress("DEPRECATION")
-          settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            allowFileAccess = false
-            allowContentAccess = true
-            useWideViewPort = true
-            loadWithOverviewMode = true
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            cacheMode = WebSettings.LOAD_DEFAULT
-            mediaPlaybackRequiresUserGesture = true
-          }
+            // Upon APK upgrade, flush stale HTTP disk cache ONLY (preserves IndexedDB & localStorage)
+            if (upgradeFromVersionCode > 0 && !upgradeNotifiedThisSession) {
+              runCatching { clearCache(false) }
+            }
+
+            @Suppress("DEPRECATION")
+            settings.apply {
+              javaScriptEnabled = true
+              domStorageEnabled = true
+              databaseEnabled = true
+              allowFileAccess = false
+              allowContentAccess = true
+              useWideViewPort = true
+              loadWithOverviewMode = true
+              setSupportZoom(false)
+              builtInZoomControls = false
+              displayZoomControls = false
+              cacheMode = WebSettings.LOAD_DEFAULT
+              mediaPlaybackRequiresUserGesture = true
+            }
 
           val bridge =
             AndroidAppBridge(
@@ -314,7 +360,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                     "UTF-8",
                     200,
                     "OK",
-                    mapOf("Cache-Control" to "no-cache"),
+                    mapOf("Cache-Control" to "no-store, no-cache, must-revalidate"),
                     stream,
                   )
                 } catch (_: IOException) {
@@ -329,33 +375,156 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 val uri = request.url ?: return false
                 if (uri.host == LOCAL_APP_HOST) return false
                 val scheme = uri.scheme?.lowercase()
-                if (scheme == "http" || scheme == "https") {
+                if (scheme == "http" || scheme == "https" || scheme == "tel" || scheme == "mailto") {
                   runCatching {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    val intentAction = if (scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW
+                    ctx.startActivity(Intent(intentAction, uri))
                   }
                 }
                 return true
               }
 
+              override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest,
+                error: WebResourceError,
+              ) {
+                super.onReceivedError(view, request, error)
+                if (request.isForMainFrame) {
+                  hasPageError = true
+                }
+              }
+
+              override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail,
+              ): Boolean {
+                hasPageError = true
+                isPageReady = false
+                return true
+              }
+
               override fun onPageFinished(view: WebView, url: String?) {
                 super.onPageFinished(view, url)
-                isPageReady = true
+                if (!hasPageError) {
+                  isPageReady = true
+                }
+                prefs.edit().putInt(KEY_LAST_VERSION_CODE, BuildConfig.VERSION_CODE).apply()
+                if (upgradeFromVersionCode > 0 && !upgradeNotifiedThisSession) {
+                  upgradeNotifiedThisSession = true
+                  val notifyJs =
+                    "window.onAppUpgraded && window.onAppUpgraded(" +
+                      "$upgradeFromVersionCode, ${BuildConfig.VERSION_CODE}, ${JSONObject.quote(BuildConfig.VERSION_NAME)});"
+                  view.post { view.evaluateJavascript(notifyJs, null) }
+                }
               }
             }
 
-          loadUrl(LOCAL_APP_URL)
-          webViewRef = this
-        }
-      },
-      update = { webView -> webViewRef = webView },
-    )
+            loadUrl(LOCAL_APP_URL)
+            webViewRef = this
+          }
+        },
+        update = { webView -> webViewRef = webView },
+      )
+    }
 
-    if (!isPageReady) {
+    AnimatedVisibility(
+      visible = !isPageReady && !hasPageError,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
       Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFFF1F5F9)),
+        modifier =
+          Modifier
+            .fillMaxSize()
+            .background(
+              Brush.verticalGradient(
+                colors = listOf(SlateBackground, EmeraldPrimary.copy(alpha = 0.08f))
+              )
+            ),
         contentAlignment = Alignment.Center,
       ) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+          modifier = Modifier.padding(24.dp),
+        ) {
+          Surface(
+            color = EmeraldPrimary,
+            shape = RoundedCornerShape(16.dp),
+            shadowElevation = 4.dp,
+          ) {
+            Text(
+              text = stringResource(R.string.wrapper_loading_title),
+              color = MaterialTheme.colorScheme.onPrimary,
+              fontSize = 20.sp,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+            )
+          }
+          Spacer(modifier = Modifier.height(16.dp))
+          CircularProgressIndicator(
+            color = EmeraldPrimary,
+            strokeWidth = 3.dp,
+            modifier = Modifier.size(34.dp),
+          )
+          Spacer(modifier = Modifier.height(12.dp))
+          Text(
+            text = stringResource(R.string.wrapper_loading_subtitle),
+            color = EmeraldDark,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+          )
+        }
+      }
+    }
+
+    AnimatedVisibility(
+      visible = hasPageError,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      Box(
+        modifier = Modifier.fillMaxSize().background(SlateBackground).padding(24.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Surface(
+          shape = RoundedCornerShape(16.dp),
+          tonalElevation = 2.dp,
+          modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp),
+        ) {
+          Column(
+            modifier = Modifier.padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+          ) {
+            Text(
+              text = stringResource(R.string.wrapper_error_title),
+              fontSize = 18.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
+              textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+              text = stringResource(R.string.wrapper_error_message),
+              fontSize = 14.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+              onClick = {
+                hasPageError = false
+                isPageReady = false
+                reloadGeneration += 1
+              },
+              colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+            ) {
+              Text(text = stringResource(R.string.wrapper_error_retry), fontWeight = FontWeight.Bold)
+            }
+          }
+        }
       }
     }
   }
@@ -391,6 +560,21 @@ class AndroidAppBridge(
 
   @JavascriptInterface
   fun getAppVersion(): String = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+
+  @JavascriptInterface
+  fun getAppDiagnosticInfo(): String {
+    val sha1Hex = readSigningCertSha1Hex(context)
+    val shortSha = if (sha1Hex.length >= 12) sha1Hex.take(12).uppercase() else "UNKNOWN"
+    val isUnifiedDebug = sha1Hex.equals(UNIFIED_DEBUG_SHA1_HEX, ignoreCase = true)
+    return JSONObject()
+      .put("applicationId", context.packageName)
+      .put("versionName", BuildConfig.VERSION_NAME)
+      .put("versionCode", BuildConfig.VERSION_CODE)
+      .put("signatureSha1", sha1Hex.uppercase())
+      .put("signatureShort", shortSha)
+      .put("signingType", if (isUnifiedDebug) "Debug Unified" else "Custom Keystore")
+      .toString()
+  }
 
   @JavascriptInterface
   fun shareText(title: String?, text: String?): Boolean {
@@ -700,5 +884,35 @@ class AndroidAppBridge(
       "window.onAndroidImageResult && window.onAndroidImageResult(" +
         "${JSONObject.quote(callbackId)}, $success, ${JSONObject.quote(message)});"
     webView.post { webView.evaluateJavascript(js, null) }
+  }
+}
+
+@Suppress("DEPRECATION")
+private fun readSigningCertSha1Hex(context: Context): String {
+  return try {
+    val pm = context.packageManager
+    val certBytes: ByteArray? =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val signingInfo = info.signingInfo
+        val sig =
+          if (signingInfo?.hasMultipleSigners() == true) {
+            signingInfo.apkContentsSigners?.firstOrNull()
+          } else {
+            signingInfo?.signingCertificateHistory?.firstOrNull()
+          }
+        sig?.toByteArray()
+      } else {
+        val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+        info.signatures?.firstOrNull()?.toByteArray()
+      }
+    if (certBytes == null) {
+      ""
+    } else {
+      val digest = MessageDigest.getInstance("SHA-1").digest(certBytes)
+      digest.joinToString("") { "%02x".format(it) }
+    }
+  } catch (_: Exception) {
+    ""
   }
 }

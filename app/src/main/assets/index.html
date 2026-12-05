@@ -1536,7 +1536,7 @@
           </button>
         </div>
 
-        <div class="backup-section-box" style="margin-bottom:0;">
+        <div class="backup-section-box" style="margin-bottom:10px;">
           <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">استعادة نسخة احتياطية سابقة</div>
           <div style="display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;color:#334155;margin-bottom:8px;">
             <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
@@ -1555,6 +1555,12 @@
           <button type="button" onclick="restoreFromPastedJson()" class="btn-chip btn-chip-amber" style="width:100%;margin-top:6px;min-height:34px;">
             استعادة من النص الملصق
           </button>
+        </div>
+
+        <div id="backupAppDiagnostics" class="backup-section-box" style="margin-bottom:0;background:#f0fdf4;border-color:#a7f3d0;">
+          <div style="font-size:12px;font-weight:700;color:#065f46;margin-bottom:4px;">حالة التغليف وتوافق التحديث فوق النسخة السابقة</div>
+          <div id="diagPackageRow" style="font-size:11px;color:#334155;line-height:1.5;direction:ltr;text-align:left;"></div>
+          <div id="diagSigningHint" style="font-size:11px;color:#047857;margin-top:4px;line-height:1.4;"></div>
         </div>
       </div>
     </div>
@@ -2730,7 +2736,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.6";
+          : " • v1.0.7";
         summaryLabel.textContent = normQuery
           ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -4693,6 +4699,25 @@
       };
     }
 
+    function renderAppDiagnosticsInModal() {
+      const pkgRow = document.getElementById("diagPackageRow");
+      const hintEl = document.getElementById("diagSigningHint");
+      if (!pkgRow || !hintEl) return;
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.getAppDiagnosticInfo === "function") {
+        try {
+          const info = JSON.parse(window.AndroidBridge.getAppDiagnosticInfo());
+          pkgRow.textContent =
+            `ID: ${info.applicationId} | Ver: v${info.versionName} (${info.versionCode}) | Key: ${info.signatureShort} (${info.signingType})`;
+          hintEl.textContent =
+            "هذه النسخة موقعة بالتوقيع الموحد وتقبل التحديث المباشر فوق أي إصدار أحدث يحمل نفس المعرّف والبصمة مع حفظ الملاحظات.";
+          return;
+        } catch (_) {}
+      }
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.7)";
+      hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
+    }
+
     function openBackupModal() {
       flushSaveActiveNote();
       const infoEl = document.getElementById("backupSummaryInfo");
@@ -4701,6 +4726,7 @@
       }
       const pasteEl = document.getElementById("backupRestorePasteArea");
       if (pasteEl) pasteEl.value = "";
+      renderAppDiagnosticsInModal();
       document.getElementById("backupModalBackdrop").classList.remove("hidden");
     }
 
@@ -4967,7 +4993,12 @@
       }
     }
 
-    /* ---------------- دعم زر الرجوع في Android ---------------- */
+    /* ---------------- دعم زر الرجوع وإشعار التحديث في Android ---------------- */
+
+    window.onAppUpgraded = function (prevCode, newCode, versionName) {
+      const label = versionName ? `v${versionName}` : `#${newCode}`;
+      showToast(`تم تحديث التطبيق بنجاح إلى ${label} مع حفظ جميع الملاحظات`);
+    };
 
     window.handleAndroidBack = function () {
       const backupBackdrop = document.getElementById("backupModalBackdrop");
