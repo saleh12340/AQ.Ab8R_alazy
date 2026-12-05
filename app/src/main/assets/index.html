@@ -101,21 +101,20 @@
     }
 
     .app-header-inner {
-      max-width: 100%;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 3px 6px;
+      padding: 4px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
       flex-shrink: 0;
     }
@@ -123,15 +122,16 @@
     .header-actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 4px;
-      flex-wrap: nowrap;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
     }
 
     .icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       border: none;
       background: var(--brand);
       color: #ffffff;
@@ -149,7 +149,7 @@
 
     .brand-title {
       font-weight: 700;
-      font-size: 12px;
+      font-size: clamp(12px, 3.2vw, 14px);
       color: var(--text);
       white-space: nowrap;
     }
@@ -158,9 +158,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 0 6px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: var(--brand-soft);
       color: var(--brand-dark);
@@ -172,17 +172,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       gap: 3px;
-      min-height: 28px;
-      padding: 2px 7px;
+      min-height: 30px;
+      padding: 3px 8px;
       border-radius: 7px;
-      font-size: 11px;
+      font-size: clamp(10.5px, 2.8vw, 12px);
       font-weight: 700;
+      line-height: 1.2;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -244,18 +247,18 @@
       color: #9f1239;
     }
 
-    /* المحتوى الرئيسي (استغلال أقصى عرض وارتفاع للشاشة) */
+    /* المحتوى الرئيسي (ملائم لجميع مقاسات الشاشات) */
     .app-main {
       flex: 1;
       width: 100%;
-      max-width: 1120px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 3px 3px 6px;
+      padding: 4px 5px 8px;
     }
 
     @media (min-width: 640px) {
       .app-main {
-        padding: 5px 8px 8px;
+        padding: 8px 14px 12px;
       }
     }
 
@@ -273,7 +276,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
 
     .serial-pill {
@@ -292,8 +295,8 @@
     }
 
     .note-title-input {
-      flex: 1;
-      min-width: 90px;
+      flex: 1 1 120px;
+      min-width: 0;
       height: 28px;
       padding: 2px 7px;
       border-radius: 7px;
@@ -302,6 +305,7 @@
       color: var(--text);
       font-size: 13px;
       font-weight: 700;
+      text-align: center;
       outline: none;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
@@ -354,35 +358,36 @@
     }
 
     .note-actions-grid {
-      margin-top: 4px;
+      margin-top: 5px;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
     }
 
-    @media (min-width: 640px) {
+    @media (min-width: 760px) {
       .note-actions-grid {
         grid-template-columns: repeat(8, minmax(0, 1fr));
       }
     }
 
     .action-btn {
-      min-height: 30px;
-      padding: 2px 3px;
+      min-height: 34px;
+      padding: 3px 4px;
       border-radius: 7px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: var(--text);
-      font-size: 11px;
+      font-size: clamp(10.5px, 2.7vw, 12px);
       font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .action-btn:active {
@@ -462,15 +467,17 @@
 
     .split-receipt-wrapper {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
       align-items: start;
       direction: rtl;
       width: 100%;
     }
 
     .receipt-half {
-      border: 1.1px solid #0f172a;
+      border: 1.2px solid #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
       background: #ffffff;
       width: 100%;
       min-width: 0;
@@ -480,15 +487,15 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 12.5px;
-      line-height: 1.1;
+      font-size: clamp(12px, 3.2vw, 14px);
+      line-height: 1.2;
       direction: rtl;
     }
 
     .receipt-table th,
     .receipt-table td {
       border: 1px solid #1e293b;
-      padding: 0;
+      padding: 2px;
       text-align: center;
       vertical-align: middle;
       white-space: normal;
@@ -500,36 +507,35 @@
       background-color: #f8fafc;
       font-weight: 700;
       color: #0f172a;
-      font-size: 10.5px;
-      padding: 1px;
-      border-bottom: 1.1px solid #0f172a;
+      font-size: clamp(10.5px, 2.9vw, 12.5px);
+      padding: 4px 2px;
+      border-bottom: 1.2px solid #0f172a;
     }
 
     .col-qty {
-      width: 28px;
+      width: clamp(32px, 11%, 48px);
       font-weight: 700;
-      padding: 0 !important;
+      padding: 1px !important;
+      text-align: center;
+      vertical-align: middle;
       background-color: #fafafa;
     }
 
-    @media (min-width: 480px) {
-      .col-qty {
-        width: 36px;
-      }
-    }
-
     .qty-cell-input {
+      display: block;
       width: 100%;
-      min-height: 23px;
+      min-height: 30px;
       height: 100%;
       border: none;
       background: transparent;
       text-align: center;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: clamp(12px, 3.2vw, 14px);
+      line-height: 1.2;
       color: #0f172a;
       outline: none;
-      padding: 1px;
+      padding: 3px 2px;
+      box-sizing: border-box;
       cursor: pointer;
       scroll-margin-top: 64px;
       scroll-margin-bottom: 100px;
@@ -543,30 +549,31 @@
 
     .col-name {
       font-weight: 700;
-      text-align: right;
-      padding: 0 !important;
-      font-size: 12.5px;
+      text-align: center;
+      vertical-align: middle;
+      padding: 2px 3px !important;
+      font-size: clamp(12px, 3.2vw, 14px);
     }
 
     .name-cell-area {
       display: block;
       width: 100%;
-      min-height: 23px;
+      min-height: 30px;
       border: none;
       background: transparent;
-      text-align: right;
+      text-align: center;
       font-weight: 700;
-      font-size: 12.5px;
-      line-height: 1.12;
+      font-size: clamp(12px, 3.2vw, 14px);
+      line-height: 1.25;
       color: #0f172a;
       outline: none;
-      padding: 1px 3px;
+      padding: 4px 4px;
+      box-sizing: border-box;
       resize: none;
       overflow: hidden;
       white-space: pre-wrap;
       word-break: break-word;
       overflow-wrap: anywhere;
-      field-sizing: content;
       scroll-margin-top: 64px;
       scroll-margin-bottom: 100px;
     }
@@ -574,8 +581,7 @@
     @media (min-width: 640px) {
       .name-cell-area,
       .qty-cell-input {
-        font-size: 13.5px;
-        min-height: 25px;
+        min-height: 32px;
       }
     }
 
@@ -588,7 +594,8 @@
     .qty-cell-input::placeholder {
       color: #94a3b8;
       font-weight: 400;
-      font-size: 10.5px;
+      font-size: clamp(10px, 2.6vw, 11.5px);
+      text-align: center;
     }
 
     tr.empty-auto-row {
@@ -621,12 +628,15 @@
     .note-freeform-area {
       width: 100%;
       min-height: 36px;
+      padding: 4px 6px;
+      box-sizing: border-box;
       border: none;
       background: transparent;
       resize: none;
       outline: none;
-      font-size: 12.5px;
+      font-size: clamp(11.5px, 3vw, 13px);
       line-height: 1.3;
+      text-align: center;
       color: var(--text);
       white-space: pre-wrap;
       word-break: break-word;
@@ -636,6 +646,7 @@
     .note-freeform-area::placeholder {
       color: #94a3b8;
       font-size: 11px;
+      text-align: center;
     }
 
     .sheet-footer {
@@ -676,7 +687,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       margin-bottom: 5px;
     }
 
@@ -729,23 +740,20 @@
 
     .history-list {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 5px;
-    }
-
-    @media (min-width: 640px) {
-      .history-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 7px;
     }
 
     .history-card {
       background: var(--surface);
       border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 6px 8px;
+      border-radius: 10px;
+      padding: 8px 10px;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -790,12 +798,12 @@
 
     .history-card-title {
       margin: 0;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text);
       word-break: break-word;
       overflow-wrap: anywhere;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
     .history-card-date {
@@ -806,10 +814,10 @@
     }
 
     .history-card-snippet {
-      margin: 4px 0 0;
+      margin: 5px 0 0;
       font-size: 12px;
       color: var(--text-muted);
-      line-height: 1.35;
+      line-height: 1.4;
       display: -webkit-box;
       -webkit-line-clamp: 4;
       -webkit-box-orient: vertical;
@@ -824,38 +832,40 @@
     }
 
     .history-card-footer {
-      margin-top: 4px;
-      padding-top: 4px;
+      margin-top: 6px;
+      padding-top: 6px;
       border-top: 1px solid #f1f5f9;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      flex-wrap: nowrap;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .history-card-stats {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--brand-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
     .history-card-btns {
       display: flex;
       align-items: center;
       gap: 4px;
-      flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .mini-action-btn {
-      min-height: 26px;
-      padding: 1px 8px;
+      min-height: 29px;
+      padding: 2px 9px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: var(--text);
@@ -888,7 +898,7 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      max-height: 62vh;
+      flex: 1;
       overflow-y: auto;
     }
 
@@ -977,8 +987,8 @@
     }
 
     .mini-center-box {
-      width: min(94vw, 560px);
-      max-height: 290px;
+      width: min(95vw, 580px);
+      max-height: min(75dvh, 360px);
       background: #ffffff;
       border: 2px solid #0d7a5f;
       border-radius: 12px;
@@ -1004,28 +1014,27 @@
       overflow-y: auto;
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+      gap: 7px;
       background: #ffffff;
       align-content: start;
-    }
-
-    @media (min-width: 560px) {
-      .suggestions-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
     }
 
     .suggestion-card {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 7px 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
-      min-height: 38px;
+      text-align: center;
+      min-height: 44px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .suggestion-card.has-variants {
@@ -1039,12 +1048,14 @@
     }
 
     .modal-dialog {
-      width: 100%;
-      max-width: 390px;
+      width: min(95vw, 450px);
+      max-height: 90dvh;
       background: #ffffff;
       border-radius: 14px;
       box-shadow: var(--shadow-lg);
       border: 2px solid var(--brand);
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
@@ -1059,6 +1070,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .modal-dialog.is-danger .modal-head {
@@ -1066,8 +1078,8 @@
     }
 
     .modal-close-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
       border: none;
       background: rgba(255, 255, 255, 0.2);
@@ -1077,24 +1089,33 @@
     }
 
     .modal-body {
-      padding: 14px;
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
     }
 
     .variant-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
       gap: 8px;
     }
 
     .variant-option-btn {
-      padding: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
       border-radius: 10px;
       border: 2px solid #e2e8f0;
       background: #f8fafc;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
+      text-align: center;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
       color: var(--text);
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .variant-option-btn:hover {
@@ -1177,14 +1198,18 @@
 
     .cell-nav-btn {
       min-height: 32px;
-      min-width: 38px;
-      padding: 2px 8px;
+      min-width: 36px;
+      padding: 2px 6px;
       border-radius: 7px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #ffffff;
-      font-size: 13px;
+      font-size: clamp(11px, 3vw, 13px);
       font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1296,29 +1321,32 @@
     }
 
     .bottom-nav-inner {
-      max-width: 1120px;
+      max-width: 1040px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 3px;
+      gap: 4px;
     }
 
     .nav-tab-btn {
-      min-height: 36px;
-      padding: 2px 3px;
+      min-height: 40px;
+      padding: 3px 4px;
       border-radius: 8px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: clamp(10.5px, 2.8vw, 12px);
       font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 1px;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .nav-tab-btn.is-active {
@@ -1404,34 +1432,38 @@
       .receipt-table th,
       .receipt-table td {
         border: 0.5px solid #94a3b8 !important;
-        padding: 0 !important;
+        padding: 1px !important;
+        text-align: center !important;
+        vertical-align: middle !important;
       }
       .receipt-table th {
         background-color: #f8fafc !important;
         color: #0f172a !important;
         font-weight: 700 !important;
         font-size: 9px !important;
-        padding: 1px !important;
+        padding: 1.5px 1px !important;
         border-bottom: 0.7px solid #1e293b !important;
       }
       .col-qty {
-        width: 20px !important;
+        width: 24px !important;
         background-color: #ffffff !important;
       }
       .qty-cell-input {
         font-size: 10.5px !important;
         font-weight: 700 !important;
-        line-height: 1.05 !important;
-        min-height: 13px !important;
-        padding: 0.5px 1px !important;
+        line-height: 1.15 !important;
+        min-height: 15px !important;
+        padding: 1px !important;
+        text-align: center !important;
         color: #000000 !important;
       }
       .name-cell-area {
         font-size: 10.5px !important;
         font-weight: 700 !important;
-        line-height: 1.05 !important;
-        min-height: 13px !important;
-        padding: 0.5px 2px !important;
+        line-height: 1.15 !important;
+        min-height: 15px !important;
+        padding: 1px 2px !important;
+        text-align: center !important;
         color: #000000 !important;
       }
       .name-cell-area::placeholder,
@@ -1589,7 +1621,7 @@
         <h3 id="backupModalTitle" style="margin:0;font-size:15px;font-weight:700;">النسخ الاحتياطي والاستعادة</h3>
         <button type="button" onclick="closeBackupModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
       </div>
-      <div class="modal-body custom-scroll" style="max-height:76vh;overflow-y:auto;">
+      <div class="modal-body custom-scroll">
         <p id="backupSummaryInfo" style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;"></p>
 
         <div class="backup-section-box">
@@ -1650,7 +1682,7 @@
         <h3 id="copyPasteModalTitle" style="margin:0;font-size:15px;font-weight:700;">النسخ واللصق (نص قابل للنسخ)</h3>
         <button type="button" onclick="closeCopyPasteModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
       </div>
-      <div class="modal-body custom-scroll" style="max-height:80vh;overflow-y:auto;">
+      <div class="modal-body custom-scroll">
         <div class="backup-section-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
             <span style="font-size:13px;font-weight:700;color:#0f172a;">نص الملاحظة القابل للتحديد والنسخ</span>
@@ -2808,6 +2840,9 @@
         navEditor.classList.add("is-active");
         navHistory.classList.remove("is-active");
         renderCurrentNoteIntoEditor();
+        requestAnimationFrame(() => {
+          if (typeof recomputeAllCellHeights === "function") recomputeAllCellHeights();
+        });
       } else {
         editorEl.classList.add("hidden");
         historyEl.classList.remove("hidden");
@@ -2897,7 +2932,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.8";
+          : " • v1.0.9";
         summaryLabel.textContent = normQuery
           ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -3612,11 +3647,11 @@
 
       function measureHalfRows(rows, nameColW, fontSize) {
         mCtx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
-        const textMaxW = nameColW - 8;
-        const lineH = Math.round(fontSize * 1.28);
+        const textMaxW = nameColW - 10;
+        const lineH = Math.round(fontSize * 1.32);
         return rows.map(r => {
           const lines = wrapCanvasArabicText(mCtx, r.name || "", textMaxW);
-          const rowH = Math.max(20, lines.length * lineH + 6);
+          const rowH = Math.max(24, lines.length * lineH + 8);
           return {
             qty: String((r.qty || "1").trim() || "1"),
             lines,
@@ -3747,8 +3782,7 @@
         ctx.textBaseline = "middle";
         ctx.textAlign = "center";
         ctx.fillText("العدد", splitX + qtyW / 2, y + TABLE_HEAD_H / 2);
-        ctx.textAlign = "right";
-        ctx.fillText("الصنف", splitX - 5, y + TABLE_HEAD_H / 2);
+        ctx.fillText("الصنف", nameLeftX + nameW / 2, y + TABLE_HEAD_H / 2);
 
         let rowY = y + TABLE_HEAD_H;
         measuredRows.forEach((row, idx) => {
@@ -3760,19 +3794,20 @@
           ctx.fillStyle = idx % 2 === 1 ? "#f1f5f9" : "#fafafa";
           ctx.fillRect(splitX, rowY, qtyW, row.rowH);
 
-          // رسم الكمية
+          // رسم الكمية متوسطة داخل الخلية
           ctx.fillStyle = "#0f172a";
           ctx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(row.qty, splitX + qtyW / 2, rowY + row.rowH / 2);
 
-          // رسم اسم الصنف متعدد الأسطر
-          ctx.textAlign = "right";
-          ctx.textBaseline = "top";
-          const startTextY = rowY + Math.max(3, (row.rowH - row.lines.length * row.lineH) / 2);
+          // رسم اسم الصنف متوسطاً أفقياً وعمودياً داخل الخلية
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const totalTextH = row.lines.length * row.lineH;
+          const firstLineCenterY = rowY + (row.rowH - totalTextH) / 2 + row.lineH / 2;
           row.lines.forEach((lineText, lineIdx) => {
-            ctx.fillText(lineText, splitX - 4, startTextY + lineIdx * row.lineH);
+            ctx.fillText(lineText, nameLeftX + nameW / 2, firstLineCenterY + lineIdx * row.lineH);
           });
 
           // حد أفقي بين الصفوف
@@ -4360,11 +4395,11 @@
         if (hasMultiple) {
           const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v)).join(" / ");
           card.innerHTML = `
-            <div style="font-weight:700;color:#0f172a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(group.baseTitle)}</div>
-            <div style="font-weight:700;color:#92400e;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(labels)}</div>
+            <div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${escapeHtml(group.baseTitle)}</div>
+            <div style="font-weight:700;color:#92400e;font-size:11px;text-align:center;overflow-wrap:anywhere;margin-top:2px;">${escapeHtml(labels)}</div>
           `;
         } else {
-          card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(group.variants[0])}</div>`;
+          card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${escapeHtml(group.variants[0])}</div>`;
         }
 
         if (manageMode) {
@@ -4520,8 +4555,13 @@
     function autoResizeTextarea(textarea) {
       if (!textarea) return;
       textarea.style.height = "auto";
-      const minH = window.innerWidth >= 640 ? 25 : 23;
+      const minH = window.innerWidth >= 640 ? 32 : 30;
       textarea.style.height = `${Math.max(minH, textarea.scrollHeight)}px`;
+    }
+
+    function recomputeAllCellHeights() {
+      document.querySelectorAll(".name-cell-area").forEach(area => autoResizeTextarea(area));
+      autoResizeFreeformArea(document.getElementById("noteBodyTextarea"));
     }
 
     function renderBothSides() {
@@ -5230,7 +5270,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.8)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.9)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -5585,10 +5625,11 @@
       }
     });
 
-    window.addEventListener("resize", () => {
-      document.querySelectorAll(".name-cell-area").forEach(area => autoResizeTextarea(area));
-      autoResizeFreeformArea(document.getElementById("noteBodyTextarea"));
-    });
+    window.addEventListener("resize", recomputeAllCellHeights);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(recomputeAllCellHeights).catch(() => {});
+    }
 
     window.addEventListener("DOMContentLoaded", initApp);
   </script>

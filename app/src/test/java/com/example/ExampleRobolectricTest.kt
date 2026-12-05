@@ -34,8 +34,18 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1101)
+    assertTrue(BuildConfig.VERSION_CODE >= 1102)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
+  }
+
+  @Test
+  fun `index html enforces centered contained cells and responsive grids`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    assertTrue(html.contains(".name-cell-area"))
+    assertTrue(html.contains("text-align: center;"))
+    assertTrue(html.contains("vertical-align: middle;"))
+    assertTrue(html.contains("overflow-wrap: anywhere;"))
   }
 
   @Test

@@ -568,10 +568,16 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
           Text(
             text = stringResource(R.string.exit_confirm_title),
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
           )
         },
         text = {
-          Text(text = stringResource(R.string.exit_confirm_message))
+          Text(
+            text = stringResource(R.string.exit_confirm_message),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+          )
         },
         confirmButton = {
           Button(
