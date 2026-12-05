@@ -5,4 +5,8 @@
     <string name="wrapper_error_title">تعذر عرض الصفحة المحلية</string>
     <string name="wrapper_error_message">حدث انقطاع مؤقت في محرك العرض. بياناتك وملاحظاتك محفوظة بأمان.</string>
     <string name="wrapper_error_retry">إعادة تحميل الصفحة</string>
+    <string name="exit_confirm_title">الخروج من التطبيق</string>
+    <string name="exit_confirm_message">تم حفظ جميع ملاحظاتك تلقائياً. هل تريد إغلاق تطبيق نواقص بقالة العزي؟</string>
+    <string name="exit_confirm_stay">البقاء</string>
+    <string name="exit_confirm_leave">خروج</string>
 </resources>

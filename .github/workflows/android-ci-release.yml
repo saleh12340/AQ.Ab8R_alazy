@@ -128,18 +128,36 @@ jobs:
           echo "Building versionName=$NAME (versionCode=$CODE, base=$BASE_CODE)"
 
       - name: Prepare debug keystore for consistent app upgrades
+        id: prepare_debug_keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ ! -f debug.keystore.base64 ]; then
-            echo "::error::debug.keystore.base64 is missing; cannot guarantee unified APK upgrade signing!"
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > debug.keystore
+            echo "Decoded debug.keystore from GitHub secret DEBUG_KEYSTORE_BASE64."
+          elif [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+            echo "Decoded debug.keystore from repository debug.keystore.base64."
+          else
+            echo "has_debug_signing=false" >> "$GITHUB_OUTPUT"
+            if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_PASS" ]; then
+              echo "::warning::Unified debug keystore missing in GitHub (AI Studio sync omits debug.keystore.base64). Skipping Debug APK and continuing with Release signing."
+              exit 0
+            fi
+            echo "::error::Missing unified debug keystore (set GitHub Secret DEBUG_KEYSTORE_BASE64 or commit debug.keystore.base64) and no release signing secrets found. Refusing to generate a throwaway certificate because that breaks in-place updates."
             exit 1
           fi
-          base64 -d debug.keystore.base64 > debug.keystore
+
           KEYSTORE_SHA1=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -i "SHA1:" | head -n 1 | tr -d '[:space:]:' | sed 's/.*SHA1//I' | tr '[:upper:]' '[:lower:]')
           echo "Decoded debug.keystore SHA-1: $KEYSTORE_SHA1"
           if [ "$KEYSTORE_SHA1" != "c8538acc65a72bc415a637df6907fcb131354466" ]; then
-            echo "::error::Unexpected debug keystore SHA-1 fingerprint ($KEYSTORE_SHA1)"
+            echo "::error::Unexpected debug keystore SHA-1 fingerprint ($KEYSTORE_SHA1); expected c8538acc65a72bc415a637df6907fcb131354466"
             exit 1
           fi
+          echo "has_debug_signing=true" >> "$GITHUB_OUTPUT"
 
       - name: Run unit and Robolectric tests
         run: ./gradlew testDebugUnitTest --no-daemon
@@ -148,11 +166,11 @@ jobs:
         run: ./gradlew lintDebug --no-daemon
 
       - name: Build Debug APK
-        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        if: ${{ steps.prepare_debug_keystore.outputs.has_debug_signing == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release') }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Verify Debug APK package ID, versionCode, and unified signature
-        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        if: ${{ steps.prepare_debug_keystore.outputs.has_debug_signing == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release') }}
         run: |
           BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
           APK_FILE=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
@@ -166,7 +184,7 @@ jobs:
           echo "$CERT_INFO" | grep -iq "c8538acc65a72bc415a637df6907fcb131354466"
 
       - name: Upload Debug APK artifact
-        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        if: ${{ steps.prepare_debug_keystore.outputs.has_debug_signing == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release') }}
         uses: actions/upload-artifact@v4
         with:
           name: smart-notes-80mm-debug-apk

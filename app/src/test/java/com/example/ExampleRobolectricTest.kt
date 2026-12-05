@@ -1,9 +1,13 @@
 package com.example
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import androidx.webkit.WebViewAssetLoader
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,6 +24,8 @@ class ExampleRobolectricTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
     assertEquals("نواقص بقالة العزي", appName)
+    assertTrue(context.getString(R.string.exit_confirm_title).isNotBlank())
+    assertTrue(context.getString(R.string.exit_confirm_message).isNotBlank())
   }
 
   @Test
@@ -31,12 +37,33 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `wrapped offline web assets and file provider are configured`() {
+  fun `wrapped offline web assets, WebViewAssetLoader, and file provider are configured`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val assets = context.assets.list("")?.toSet().orEmpty()
     assertTrue("index.html missing", assets.contains("index.html"))
     assertTrue("sw.js missing", assets.contains("sw.js"))
     assertTrue("manifest.webmanifest missing", assets.contains("manifest.webmanifest"))
+
+    val assetLoader =
+      WebViewAssetLoader.Builder()
+        .setDomain("appassets.androidplatform.net")
+        .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(context))
+        .build()
+
+    val htmlResponse =
+      assetLoader.shouldInterceptRequest(Uri.parse("https://appassets.androidplatform.net/index.html"))
+    assertNotNull("WebViewAssetLoader must serve index.html", htmlResponse)
+    assertNotNull("WebViewAssetLoader response data missing", htmlResponse?.data)
+
+    val swResponse =
+      assetLoader.shouldInterceptRequest(Uri.parse("https://appassets.androidplatform.net/sw.js"))
+    assertNotNull("WebViewAssetLoader must serve sw.js", swResponse)
+
+    val appInfo = context.applicationInfo
+    assertFalse(
+      "Cleartext HTTP traffic must be disabled",
+      (appInfo.flags and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC) != 0,
+    )
 
     val providerInfo =
       context.packageManager.resolveContentProvider(

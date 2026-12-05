@@ -51,12 +51,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,12 +79,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.webkit.WebViewAssetLoader
 import com.example.ui.theme.EmeraldDark
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.SlateBackground
 import java.io.File
-import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.concurrent.Executors
@@ -112,9 +118,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var isPageReady by remember { mutableStateOf(false) }
   var hasPageError by remember { mutableStateOf(false) }
+  var showExitConfirmDialog by remember { mutableStateOf(false) }
   var reloadGeneration by remember { mutableIntStateOf(0) }
   val ioExecutor = remember { Executors.newSingleThreadExecutor() }
   val prefs = remember { context.getSharedPreferences(WRAPPER_PREFS_NAME, Context.MODE_PRIVATE) }
@@ -226,20 +234,33 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
     }
 
   BackHandler(enabled = true) {
+    if (showExitConfirmDialog) {
+      showExitConfirmDialog = false
+      return@BackHandler
+    }
     val wv = webViewRef
     if (wv == null) {
-      onExitRequested()
+      showExitConfirmDialog = true
       return@BackHandler
     }
     wv.evaluateJavascript("(function(){return window.handleAndroidBack ? window.handleAndroidBack() : false;})()") { result ->
       if (result != "true") {
-        onExitRequested()
+        showExitConfirmDialog = true
       }
     }
   }
 
-  DisposableEffect(Unit) {
+  DisposableEffect(lifecycleOwner) {
+    val observer = LifecycleEventObserver { _, event ->
+      when (event) {
+        Lifecycle.Event.ON_RESUME -> webViewRef?.onResume()
+        Lifecycle.Event.ON_PAUSE -> webViewRef?.onPause()
+        else -> Unit
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
     onDispose {
+      lifecycleOwner.lifecycle.removeObserver(observer)
       pendingWebFileChooserCallback?.onReceiveValue(null)
       pendingWebFileChooserCallback = null
       webViewRef?.apply {
@@ -281,7 +302,10 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
               domStorageEnabled = true
               databaseEnabled = true
               allowFileAccess = false
-              allowContentAccess = true
+              allowContentAccess = false
+              allowFileAccessFromFileURLs = false
+              allowUniversalAccessFromFileURLs = false
+              mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
               useWideViewPort = true
               loadWithOverviewMode = true
               setSupportZoom(false)
@@ -291,55 +315,61 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
               mediaPlaybackRequiresUserGesture = true
             }
 
-          val bridge =
-            AndroidAppBridge(
-              context = ctx,
-              webView = this,
-              ioExecutor = ioExecutor,
-              onRequestLegacyCreateImage = { bytes, suggestedName, cb ->
-                post {
-                  pendingLegacyBytes = bytes
-                  pendingLegacyCallback = cb
-                  createImageLauncher.launch(suggestedName)
-                }
-              },
-              onRequestCreateBackup = { bytes, suggestedName, cb ->
-                post {
-                  pendingBackupBytes = bytes
-                  pendingBackupSaveCallback = cb
-                  createBackupLauncher.launch(suggestedName)
-                }
-              },
-              onRequestPickBackup = { cb ->
-                post {
-                  pendingBackupPickCallback = cb
-                  pickBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                }
-              },
-            )
-          addJavascriptInterface(bridge, "AndroidBridge")
+            val bridge =
+              AndroidAppBridge(
+                context = ctx,
+                webView = this,
+                ioExecutor = ioExecutor,
+                onRequestLegacyCreateImage = { bytes, suggestedName, cb ->
+                  post {
+                    pendingLegacyBytes = bytes
+                    pendingLegacyCallback = cb
+                    createImageLauncher.launch(suggestedName)
+                  }
+                },
+                onRequestCreateBackup = { bytes, suggestedName, cb ->
+                  post {
+                    pendingBackupBytes = bytes
+                    pendingBackupSaveCallback = cb
+                    createBackupLauncher.launch(suggestedName)
+                  }
+                },
+                onRequestPickBackup = { cb ->
+                  post {
+                    pendingBackupPickCallback = cb
+                    pickBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                  }
+                },
+              )
+            addJavascriptInterface(bridge, "AndroidBridge")
 
-          webChromeClient =
-            object : WebChromeClient() {
-              override fun onShowFileChooser(
-                webView: WebView?,
-                filePathCallback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?,
-              ): Boolean {
-                if (filePathCallback == null) return false
-                pendingWebFileChooserCallback?.onReceiveValue(null)
-                pendingWebFileChooserCallback = filePathCallback
-                return try {
-                  webFileChooserLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                  true
-                } catch (_: Exception) {
-                  pendingWebFileChooserCallback = null
-                  filePathCallback.onReceiveValue(null)
-                  false
+            webChromeClient =
+              object : WebChromeClient() {
+                override fun onShowFileChooser(
+                  webView: WebView?,
+                  filePathCallback: ValueCallback<Array<Uri>>?,
+                  fileChooserParams: FileChooserParams?,
+                ): Boolean {
+                  if (filePathCallback == null) return false
+                  pendingWebFileChooserCallback?.onReceiveValue(null)
+                  pendingWebFileChooserCallback = filePathCallback
+                  return try {
+                    webFileChooserLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    true
+                  } catch (_: Exception) {
+                    pendingWebFileChooserCallback = null
+                    filePathCallback.onReceiveValue(null)
+                    false
+                  }
                 }
               }
-            }
-          webViewClient =
+            val assetLoader =
+              WebViewAssetLoader.Builder()
+                .setDomain(LOCAL_APP_HOST)
+                .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(ctx))
+                .build()
+
+            webViewClient =
             object : WebViewClient() {
               override fun shouldInterceptRequest(
                 view: WebView,
@@ -349,23 +379,19 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 if (url.host != LOCAL_APP_HOST) return null
 
                 val rawPath = (url.encodedPath ?: "").trimStart('/')
-                val assetPath = if (rawPath.isEmpty()) "index.html" else rawPath
-                if (assetPath.contains("..")) return null
+                val targetUri =
+                  if (rawPath.isEmpty()) Uri.parse(LOCAL_APP_URL) else url
 
-                return try {
-                  val stream = ctx.assets.open(assetPath)
-                  val mimeType = resolveMimeType(assetPath)
-                  WebResourceResponse(
-                    mimeType,
-                    "UTF-8",
-                    200,
-                    "OK",
-                    mapOf("Cache-Control" to "no-store, no-cache, must-revalidate"),
-                    stream,
-                  )
-                } catch (_: IOException) {
-                  null
+                val response = assetLoader.shouldInterceptRequest(targetUri) ?: return null
+                if (rawPath.lowercase().endsWith(".webmanifest")) {
+                  response.mimeType = "application/manifest+json"
                 }
+                val mergedHeaders =
+                  (response.responseHeaders?.toMutableMap() ?: mutableMapOf()).apply {
+                    put("Cache-Control", "no-store, no-cache, must-revalidate")
+                  }
+                response.responseHeaders = mergedHeaders
+                return response
               }
 
               override fun shouldOverrideUrlLoading(
@@ -520,6 +546,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 reloadGeneration += 1
               },
               colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+              modifier = Modifier.testTag("error_retry_button"),
             ) {
               Text(text = stringResource(R.string.wrapper_error_retry), fontWeight = FontWeight.Bold)
             }
@@ -527,23 +554,41 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
         }
       }
     }
-  }
-}
 
-private fun resolveMimeType(path: String): String {
-  val lower = path.lowercase()
-  return when {
-    lower.endsWith(".html") || lower.endsWith(".htm") -> "text/html"
-    lower.endsWith(".js") || lower.endsWith(".mjs") -> "application/javascript"
-    lower.endsWith(".webmanifest") || lower.endsWith(".json") -> "application/manifest+json"
-    lower.endsWith(".css") -> "text/css"
-    lower.endsWith(".png") -> "image/png"
-    lower.endsWith(".jpg") || lower.endsWith(".jpeg") -> "image/jpeg"
-    lower.endsWith(".svg") -> "image/svg+xml"
-    lower.endsWith(".ttf") -> "font/ttf"
-    lower.endsWith(".woff2") -> "font/woff2"
-    lower.endsWith(".ico") -> "image/x-icon"
-    else -> "application/octet-stream"
+    if (showExitConfirmDialog) {
+      AlertDialog(
+        onDismissRequest = { showExitConfirmDialog = false },
+        title = {
+          Text(
+            text = stringResource(R.string.exit_confirm_title),
+            fontWeight = FontWeight.Bold,
+          )
+        },
+        text = {
+          Text(text = stringResource(R.string.exit_confirm_message))
+        },
+        confirmButton = {
+          Button(
+            onClick = {
+              showExitConfirmDialog = false
+              onExitRequested()
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+            modifier = Modifier.testTag("exit_confirm_button"),
+          ) {
+            Text(text = stringResource(R.string.exit_confirm_leave), fontWeight = FontWeight.Bold)
+          }
+        },
+        dismissButton = {
+          TextButton(
+            onClick = { showExitConfirmDialog = false },
+            modifier = Modifier.testTag("exit_stay_button"),
+          ) {
+            Text(text = stringResource(R.string.exit_confirm_stay), fontWeight = FontWeight.Bold)
+          }
+        },
+      )
+    }
   }
 }
 
