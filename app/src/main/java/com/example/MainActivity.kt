@@ -17,6 +17,7 @@ import android.provider.MediaStore
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -53,6 +54,7 @@ import androidx.core.view.WindowCompat
 import com.example.ui.theme.MyApplicationTheme
 import java.io.File
 import java.io.IOException
+import java.nio.charset.StandardCharsets
 import java.util.concurrent.Executors
 import org.json.JSONObject
 
@@ -85,6 +87,12 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   var pendingLegacyBytes by remember { mutableStateOf<ByteArray?>(null) }
   var pendingLegacyCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
 
+  var pendingBackupBytes by remember { mutableStateOf<ByteArray?>(null) }
+  var pendingBackupSaveCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
+
+  var pendingBackupPickCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
+  var pendingWebFileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+
   val createImageLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri: Uri? ->
       val bytes = pendingLegacyBytes
@@ -114,6 +122,69 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
       }
     }
 
+  val createBackupLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+      val bytes = pendingBackupBytes
+      val callback = pendingBackupSaveCallback
+      pendingBackupBytes = null
+      pendingBackupSaveCallback = null
+      if (uri == null || bytes == null) {
+        callback?.invoke(false, "تم إلغاء حفظ النسخة الاحتياطية")
+        return@rememberLauncherForActivityResult
+      }
+      ioExecutor.execute {
+        val saved =
+          try {
+            context.contentResolver.openOutputStream(uri)?.use { stream ->
+              stream.write(bytes)
+              stream.flush()
+              true
+            } ?: false
+          } catch (_: Exception) {
+            false
+          }
+        if (saved) {
+          callback?.invoke(true, "تم حفظ ملف النسخ الاحتياطي (JSON) بنجاح")
+        } else {
+          callback?.invoke(false, "تعذر كتابة ملف النسخ الاحتياطي")
+        }
+      }
+    }
+
+  val pickBackupLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+      val callback = pendingBackupPickCallback
+      pendingBackupPickCallback = null
+      if (uri == null) {
+        callback?.invoke(false, "تم إلغاء اختيار الملف")
+        return@rememberLauncherForActivityResult
+      }
+      ioExecutor.execute {
+        try {
+          val text =
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+              stream.readBytes().toString(StandardCharsets.UTF_8)
+            }
+          if (text.isNullOrBlank()) {
+            callback?.invoke(false, "الملف المحدد فارغ")
+          } else {
+            callback?.invoke(true, text)
+          }
+        } catch (_: Exception) {
+          callback?.invoke(false, "تعذر قراءة ملف النسخة الاحتياطية")
+        }
+      }
+    }
+
+  val webFileChooserLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+      val callback = pendingWebFileChooserCallback
+      pendingWebFileChooserCallback = null
+      if (callback != null) {
+        callback.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+      }
+    }
+
   BackHandler(enabled = true) {
     val wv = webViewRef
     if (wv == null) {
@@ -129,6 +200,8 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
 
   DisposableEffect(Unit) {
     onDispose {
+      pendingWebFileChooserCallback?.onReceiveValue(null)
+      pendingWebFileChooserCallback = null
       webViewRef?.apply {
         removeJavascriptInterface("AndroidBridge")
         destroy()
@@ -162,7 +235,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
             domStorageEnabled = true
             databaseEnabled = true
             allowFileAccess = false
-            allowContentAccess = false
+            allowContentAccess = true
             useWideViewPort = true
             loadWithOverviewMode = true
             setSupportZoom(false)
@@ -184,10 +257,42 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                   createImageLauncher.launch(suggestedName)
                 }
               },
+              onRequestCreateBackup = { bytes, suggestedName, cb ->
+                post {
+                  pendingBackupBytes = bytes
+                  pendingBackupSaveCallback = cb
+                  createBackupLauncher.launch(suggestedName)
+                }
+              },
+              onRequestPickBackup = { cb ->
+                post {
+                  pendingBackupPickCallback = cb
+                  pickBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                }
+              },
             )
           addJavascriptInterface(bridge, "AndroidBridge")
 
-          webChromeClient = WebChromeClient()
+          webChromeClient =
+            object : WebChromeClient() {
+              override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?,
+              ): Boolean {
+                if (filePathCallback == null) return false
+                pendingWebFileChooserCallback?.onReceiveValue(null)
+                pendingWebFileChooserCallback = filePathCallback
+                return try {
+                  webFileChooserLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                  true
+                } catch (_: Exception) {
+                  pendingWebFileChooserCallback = null
+                  filePathCallback.onReceiveValue(null)
+                  false
+                }
+              }
+            }
           webViewClient =
             object : WebViewClient() {
               override fun shouldInterceptRequest(
@@ -278,6 +383,8 @@ class AndroidAppBridge(
   private val webView: WebView,
   private val ioExecutor: java.util.concurrent.ExecutorService,
   private val onRequestLegacyCreateImage: (ByteArray, String, (Boolean, String) -> Unit) -> Unit,
+  private val onRequestCreateBackup: (ByteArray, String, (Boolean, String) -> Unit) -> Unit,
+  private val onRequestPickBackup: ((Boolean, String) -> Unit) -> Unit,
 ) {
   @JavascriptInterface
   fun isWrappedAndroidApp(): Boolean = true
@@ -479,6 +586,80 @@ class AndroidAppBridge(
     return true
   }
 
+  @JavascriptInterface
+  fun saveBackupFile(jsonContent: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = jsonContent.orEmpty()
+    if (content.isBlank()) {
+      notifyImageResult(callbackId, false, "لا توجد بيانات صالحة للنسخ الاحتياطي")
+      return false
+    }
+    val bytes = content.toByteArray(StandardCharsets.UTF_8)
+    val safeName = sanitizeExtensionFileName(fileName, "json", "AlEzzi_Notes_Backup")
+    onRequestCreateBackup(bytes, safeName) { ok, msg ->
+      notifyImageResult(callbackId, ok, msg)
+    }
+    return true
+  }
+
+  @JavascriptInterface
+  fun shareBackupFile(jsonContent: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = jsonContent.orEmpty()
+    if (content.isBlank()) {
+      notifyImageResult(callbackId, false, "لا توجد بيانات صالحة للمشاركة")
+      return false
+    }
+    val bytes = content.toByteArray(StandardCharsets.UTF_8)
+    val safeName = sanitizeExtensionFileName(fileName, "json", "AlEzzi_Notes_Backup")
+
+    ioExecutor.execute {
+      try {
+        val receiptsDir = File(context.cacheDir, "receipts").apply { mkdirs() }
+        val backupFile = File(receiptsDir, safeName)
+        backupFile.outputStream().use { out ->
+          out.write(bytes)
+          out.flush()
+        }
+        val uri =
+          FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            backupFile,
+          )
+        webView.post {
+          try {
+            val shareIntent =
+              Intent(Intent.ACTION_SEND).apply {
+                type = "application/json"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية - ملاحظات بقالة العزي")
+                clipData = ClipData.newUri(context.contentResolver, safeName, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+              }
+            val chooser =
+              Intent.createChooser(shareIntent, "مشاركة ملف النسخ الاحتياطي").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+              }
+            context.startActivity(chooser)
+            notifyImageResult(callbackId, true, "تم فتح مشاركة ملف النسخ الاحتياطي")
+          } catch (_: Exception) {
+            notifyImageResult(callbackId, false, "تعذر فتح نافذة مشاركة الملف")
+          }
+        }
+      } catch (_: Exception) {
+        notifyImageResult(callbackId, false, "تعذر تجهيز ملف النسخ الاحتياطي")
+      }
+    }
+    return true
+  }
+
+  @JavascriptInterface
+  fun pickBackupFile(callbackId: String?): Boolean {
+    onRequestPickBackup { ok, dataOrMessage ->
+      notifyImageResult(callbackId, ok, dataOrMessage)
+    }
+    return true
+  }
+
   private fun decodePngDataUrl(base64DataUrl: String?): ByteArray? {
     val raw = base64DataUrl?.trim().orEmpty()
     if (raw.isEmpty()) return null
@@ -492,16 +673,25 @@ class AndroidAppBridge(
     }
   }
 
-  private fun sanitizePngFileName(fileName: String?): String {
+  private fun sanitizePngFileName(fileName: String?): String =
+    sanitizeExtensionFileName(fileName, "png", "receipt_hd_${System.currentTimeMillis()}")
+
+  private fun sanitizeExtensionFileName(fileName: String?, ext: String, fallbackPrefix: String): String {
     val base =
       fileName
         ?.trim()
         .orEmpty()
         .replace(Regex("[\\\\/:*?\"<>|\\s]+"), "_")
         .trim('_')
-        .ifEmpty { "receipt_hd_${System.currentTimeMillis()}" }
-    val withoutExt = base.removeSuffix(".png").removeSuffix(".PNG").take(64)
-    return "${withoutExt}.png"
+        .ifEmpty { fallbackPrefix }
+    val cleanExt = ext.lowercase()
+    val withoutExt =
+      if (base.lowercase().endsWith(".$cleanExt")) {
+        base.dropLast(cleanExt.length + 1)
+      } else {
+        base
+      }
+    return "${withoutExt.take(64)}.$cleanExt"
   }
 
   private fun notifyImageResult(callbackId: String?, success: Boolean, message: String) {

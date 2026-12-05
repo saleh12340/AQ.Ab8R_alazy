@@ -112,7 +112,7 @@ jobs:
           if [ -n "$MANUAL_CODE" ]; then
             CODE="$MANUAL_CODE"
           else
-            CODE=$((GITHUB_RUN_NUMBER + 10))
+            CODE=$((GITHUB_RUN_NUMBER + 1010))
           fi
           if [ -n "$MANUAL_NAME" ]; then
             NAME="$MANUAL_NAME"

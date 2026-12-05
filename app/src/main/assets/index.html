@@ -509,6 +509,8 @@
       outline: none;
       padding: 1px;
       cursor: pointer;
+      scroll-margin-top: 64px;
+      scroll-margin-bottom: 100px;
     }
 
     .qty-cell-input:focus {
@@ -543,6 +545,8 @@
       word-break: break-word;
       overflow-wrap: anywhere;
       field-sizing: content;
+      scroll-margin-top: 64px;
+      scroll-margin-bottom: 100px;
     }
 
     @media (min-width: 640px) {
@@ -1121,6 +1125,95 @@
       opacity: 1;
     }
 
+    /* شريط أسهم التنقل السريع فوق الكيبورد */
+    .cell-nav-bar {
+      position: sticky;
+      bottom: calc(40px + env(safe-area-inset-bottom));
+      z-index: 28;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 4px 6px;
+      border-top: 1px solid #334155;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    .cell-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cell-nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .cell-nav-btn {
+      min-height: 32px;
+      min-width: 38px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .cell-nav-btn:active {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .cell-nav-btn-next {
+      background: var(--brand);
+      border-color: var(--brand);
+      flex: 1.4;
+      font-size: 12px;
+    }
+
+    .cell-nav-btn-done {
+      background: #334155;
+      border-color: #475569;
+      flex: 0.9;
+      font-size: 11.5px;
+    }
+
+    .backup-section-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .backup-paste-area {
+      width: 100%;
+      min-height: 68px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 11.5px;
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      outline: none;
+    }
+
     /* شريط التنقل السفلي (مضغوط لإتاحة مساحة أكبر للمحتوى) */
     .bottom-nav {
       background: var(--surface);
@@ -1326,14 +1419,10 @@
           تثبيت
         </button>
 
-        <button type="button" onclick="exportBackupJson()" class="btn-chip" title="نسخ احتياطي JSON">
-          تصدير
+        <button type="button" id="headerBackupBtn" onclick="openBackupModal()" class="btn-chip" title="النسخ الاحتياطي والاستعادة">
+          نسخ احتياطي
         </button>
-
-        <button type="button" onclick="triggerRestoreJson()" class="btn-chip" title="استعادة النسخة الاحتياطية">
-          استعادة
-        </button>
-        <input type="file" id="restoreFilePicker" accept=".json,application/json" class="hidden" onchange="handleRestoreFileSelected(event)" />
+        <input type="file" id="restoreFilePicker" accept=".json,application/json,text/plain" class="hidden" onchange="handleRestoreFileSelected(event)" />
 
         <button type="button" id="headerHistoryBtn" onclick="switchView('history')" class="btn-chip btn-chip-emerald">
           السجل (<span id="notesCountHeaderBadge">0</span>)
@@ -1418,6 +1507,55 @@
         <button type="button" onclick="shareGeneratedReceiptImage()" class="btn-chip action-btn-share" style="min-height:38px;font-size:12.5px;">
           مشاركة الصورة
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة النسخ الاحتياطي والاستعادة -->
+  <div id="backupModalBackdrop" onclick="closeBackupModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:420px;" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+      <div class="modal-head">
+        <h3 id="backupModalTitle" style="margin:0;font-size:15px;font-weight:700;">النسخ الاحتياطي والاستعادة</h3>
+        <button type="button" onclick="closeBackupModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll" style="max-height:76vh;overflow-y:auto;">
+        <p id="backupSummaryInfo" style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;"></p>
+
+        <div class="backup-section-box">
+          <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">تصدير نسخة احتياطية كاملة (JSON)</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+            <button type="button" onclick="saveBackupToDevice()" class="btn-chip btn-chip-primary" style="min-height:36px;">
+              حفظ ملف JSON
+            </button>
+            <button type="button" onclick="shareBackupFileAction()" class="btn-chip action-btn-share" style="min-height:36px;">
+              مشاركة الملف
+            </button>
+          </div>
+          <button type="button" onclick="copyBackupJsonText()" class="btn-chip" style="width:100%;margin-top:6px;min-height:32px;">
+            نسخ بيانات النسخة الاحتياطية للحافظة
+          </button>
+        </div>
+
+        <div class="backup-section-box" style="margin-bottom:0;">
+          <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">استعادة نسخة احتياطية سابقة</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;color:#334155;margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="radio" name="restoreMode" value="merge" checked />
+              دمج مع الحالية
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="radio" name="restoreMode" value="replace" />
+              استبدال الكل
+            </label>
+          </div>
+          <button type="button" onclick="pickBackupFileForRestore()" class="btn-chip btn-chip-emerald" style="width:100%;min-height:36px;">
+            اختيار ملف النسخة (.json) من الجهاز
+          </button>
+          <textarea id="backupRestorePasteArea" class="backup-paste-area" placeholder="أو الصق نص النسخة الاحتياطية (JSON) هنا مباشرة..."></textarea>
+          <button type="button" onclick="restoreFromPastedJson()" class="btn-chip btn-chip-amber" style="width:100%;margin-top:6px;min-height:34px;">
+            استعادة من النص الملصق
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1599,6 +1737,32 @@
     </section>
 
   </main>
+
+  <!-- شريط التنقل السريع بأسهم الكيبورد فوق الكيبورد -->
+  <div id="cellNavBar" class="no-print hidden cell-nav-bar" role="toolbar" aria-label="أزرار التنقل بين الخانات">
+    <div class="cell-nav-inner">
+      <div class="cell-nav-arrows">
+        <button type="button" class="cell-nav-btn" aria-label="أعلى"
+                onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
+                onclick="navigateActiveCellDirection('up')">▲</button>
+        <button type="button" class="cell-nav-btn" aria-label="أسفل"
+                onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
+                onclick="navigateActiveCellDirection('down')">▼</button>
+        <button type="button" class="cell-nav-btn" aria-label="يمين"
+                onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
+                onclick="navigateActiveCellDirection('right')">▶</button>
+        <button type="button" class="cell-nav-btn" aria-label="يسار"
+                onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
+                onclick="navigateActiveCellDirection('left')">◀</button>
+        <button type="button" class="cell-nav-btn cell-nav-btn-next"
+                onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
+                onclick="navigateActiveCellDirection('next')">التالي ↵</button>
+        <button type="button" class="cell-nav-btn cell-nav-btn-done"
+                onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
+                onclick="blurActiveCell()">إخفاء ⌄</button>
+      </div>
+    </div>
+  </div>
 
   <!-- شريط التنقل السفلي -->
   <nav class="no-print bottom-nav" aria-label="التنقل الرئيسي">
@@ -2192,6 +2356,28 @@
       window.addEventListener("pagehide", () => {
         flushSaveActiveNote();
       });
+
+      const receiptEl = document.getElementById("printableReceipt");
+      if (receiptEl) {
+        receiptEl.addEventListener("focusin", (e) => {
+          const target = e.target;
+          if (target && target.matches && target.matches("[data-side][data-row-qty], [data-side][data-row-name]")) {
+            const side = target.getAttribute("data-side");
+            const isQty = target.hasAttribute("data-row-qty");
+            const idx = parseInt(target.getAttribute(isQty ? "data-row-qty" : "data-row-name"), 10) || 0;
+            activeTarget = { side, index: idx, colType: isQty ? "qty" : "name" };
+            showCellNavBar();
+          }
+        });
+        receiptEl.addEventListener("focusout", () => {
+          setTimeout(() => {
+            const active = document.activeElement;
+            if (!active || !active.matches || !active.matches("[data-side][data-row-qty], [data-side][data-row-name]")) {
+              hideCellNavBar();
+            }
+          }, 120);
+        });
+      }
     }
 
     function resolveNonEmptyTitle(rawTitle, serialNumber) {
@@ -2544,7 +2730,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.3";
+          : " • v1.0.6";
         summaryLabel.textContent = normQuery
           ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -3881,7 +4067,7 @@
       const targetEl = document.querySelector(selector);
       if (!targetEl) return;
 
-      activeTarget = { side, index: clampedIdx };
+      activeTarget = { side, index: clampedIdx, colType };
       if (colType === "name" && targetEl.tagName === "TEXTAREA") {
         autoResizeTextarea(targetEl);
       }
@@ -3895,6 +4081,122 @@
         }
       }
       targetEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function moveNextFromCell(side, rowIndex, colType) {
+      hideInlineWordBar();
+      const list = side === "right" ? rightRows : leftRows;
+      if (colType === "qty") {
+        focusCell(side, rowIndex, "name");
+        return;
+      }
+
+      // في خانة الصنف: إذا كان السطر الأخير يحتوي نصاً نضيف سطراً جديداً وننتقل إليه
+      const row = list[rowIndex];
+      const hasData = row && !isRowEmpty(row);
+      if (rowIndex === list.length - 1 && hasData) {
+        list.push({ name: "", qty: "" });
+        markNoteDirty();
+        appendEmptyRowDom(side);
+        focusCell(side, rowIndex + 1, "name");
+        return;
+      }
+
+      if (rowIndex + 1 < list.length) {
+        focusCell(side, rowIndex + 1, "name");
+        return;
+      }
+
+      // إذا كان السطر الأخير فارغاً: انتقل إلى الشق الآخر
+      const otherSide = side === "right" ? "left" : "right";
+      const otherList = otherSide === "right" ? rightRows : leftRows;
+      focusCell(otherSide, Math.max(0, otherList.length - 1), "name");
+    }
+
+    function showCellNavBar() {
+      const bar = document.getElementById("cellNavBar");
+      if (bar) bar.classList.remove("hidden");
+    }
+
+    function hideCellNavBar() {
+      const bar = document.getElementById("cellNavBar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    function blurActiveCell() {
+      hideInlineWordBar();
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      hideCellNavBar();
+      flushSaveActiveNote();
+    }
+
+    function navigateActiveCellDirection(direction) {
+      const activeEl = document.activeElement;
+      let side = activeTarget.side || "right";
+      let rowIndex = Number(activeTarget.index) || 0;
+      let colType = activeTarget.colType || "name";
+
+      if (activeEl && activeEl.hasAttribute && activeEl.hasAttribute("data-side")) {
+        side = activeEl.getAttribute("data-side") || side;
+        if (activeEl.hasAttribute("data-row-qty")) {
+          colType = "qty";
+          rowIndex = parseInt(activeEl.getAttribute("data-row-qty"), 10) || 0;
+        } else if (activeEl.hasAttribute("data-row-name")) {
+          colType = "name";
+          rowIndex = parseInt(activeEl.getAttribute("data-row-name"), 10) || 0;
+        }
+      }
+
+      hideInlineWordBar();
+      const list = side === "right" ? rightRows : leftRows;
+      const maxIdx = Math.max(0, list.length - 1);
+
+      if (direction === "next") {
+        moveNextFromCell(side, rowIndex, colType);
+        return;
+      }
+
+      if (direction === "down") {
+        if (rowIndex < maxIdx) {
+          focusCell(side, rowIndex + 1, colType);
+        } else if (!isRowEmpty(list[rowIndex])) {
+          list.push({ name: "", qty: "" });
+          markNoteDirty();
+          appendEmptyRowDom(side);
+          focusCell(side, rowIndex + 1, colType);
+        } else {
+          focusCell(side, 0, colType);
+        }
+        return;
+      }
+
+      if (direction === "up") {
+        focusCell(side, rowIndex > 0 ? rowIndex - 1 : maxIdx, colType);
+        return;
+      }
+
+      if (direction === "left") {
+        if (side === "right") {
+          if (colType === "qty") focusCell("right", rowIndex, "name");
+          else focusCell("left", rowIndex, "qty");
+        } else {
+          if (colType === "qty") focusCell("left", rowIndex, "name");
+          else focusCell("right", rowIndex, "qty");
+        }
+        return;
+      }
+
+      if (direction === "right") {
+        if (side === "right") {
+          if (colType === "name") focusCell("right", rowIndex, "qty");
+          else focusCell("left", rowIndex, "name");
+        } else {
+          if (colType === "name") focusCell("left", rowIndex, "qty");
+          else focusCell("right", rowIndex, "name");
+        }
+      }
     }
 
     function handleGridArrowNavigation(e, side, rowIndex, colType, inputEl) {
@@ -3922,8 +4224,7 @@
             focusCell("right", rowIndex + 1, "qty");
           } else {
             list.push({ name: "", qty: "" });
-            if (side === "right") renderSide("right");
-            else renderSide("left");
+            appendEmptyRowDom(side);
             focusCell(side, rowIndex + 1, "qty");
           }
         }
@@ -3994,6 +4295,7 @@
       const qtyInput = document.createElement("input");
       qtyInput.type = "tel";
       qtyInput.setAttribute("inputmode", "numeric");
+      qtyInput.setAttribute("enterkeyhint", "next");
       qtyInput.setAttribute("pattern", "[0-9]*");
       qtyInput.setAttribute("data-side", side);
       qtyInput.setAttribute("data-row-qty", rowIndex);
@@ -4003,14 +4305,27 @@
       qtyInput.value = row.qty || "";
 
       qtyInput.addEventListener("focus", function () {
-        activeTarget = { side, index: rowIndex };
+        activeTarget = { side, index: rowIndex, colType: "qty" };
         if (this.value) this.select();
       });
 
-      qtyInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
+      qtyInput.addEventListener("beforeinput", function (e) {
+        if (
+          e.inputType === "insertLineBreak" ||
+          e.inputType === "insertParagraph" ||
+          (e.inputType === "insertText" && (e.data === "\n" || e.data === "\r"))
+        ) {
           e.preventDefault();
-          focusCell(side, rowIndex, "name");
+          list[rowIndex].qty = normalizeDigits(this.value).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15);
+          moveNextFromCell(side, rowIndex, "qty");
+        }
+      });
+
+      qtyInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.keyCode === 13 || e.key === "Next") {
+          e.preventDefault();
+          list[rowIndex].qty = normalizeDigits(this.value).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15);
+          moveNextFromCell(side, rowIndex, "qty");
           return;
         }
         handleGridArrowNavigation(e, side, rowIndex, "qty", this);
@@ -4044,6 +4359,7 @@
       const nameInput = document.createElement("textarea");
       nameInput.rows = 1;
       nameInput.setAttribute("autocomplete", "off");
+      nameInput.setAttribute("enterkeyhint", "next");
       nameInput.setAttribute("data-side", side);
       nameInput.setAttribute("data-row-name", rowIndex);
       nameInput.setAttribute("aria-label", "الصنف");
@@ -4052,29 +4368,59 @@
       nameInput.value = row.name || "";
 
       nameInput.addEventListener("focus", function () {
-        activeTarget = { side, index: rowIndex };
+        activeTarget = { side, index: rowIndex, colType: "name" };
         autoResizeTextarea(this);
       });
 
-      nameInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
+      nameInput.addEventListener("beforeinput", function (e) {
+        if (
+          e.inputType === "insertLineBreak" ||
+          e.inputType === "insertParagraph" ||
+          (e.inputType === "insertText" && (e.data === "\n" || e.data === "\r"))
+        ) {
           e.preventDefault();
-          hideInlineWordBar();
-          const nextRow = rowIndex + 1 < list.length ? rowIndex + 1 : 0;
-          focusCell(side, nextRow, "name");
+          const synced = this.value.replace(/[\r\n]+/g, " ");
+          this.value = synced;
+          list[rowIndex].name = synced;
+          if (synced.trim() && !list[rowIndex].qty) {
+            list[rowIndex].qty = "1";
+            qtyInput.value = "1";
+          }
+          moveNextFromCell(side, rowIndex, "name");
+        }
+      });
+
+      nameInput.addEventListener("keydown", function (e) {
+        if ((e.key === "Enter" || e.keyCode === 13 || e.key === "Next") && !e.shiftKey) {
+          e.preventDefault();
+          const synced = this.value.replace(/[\r\n]+/g, " ");
+          this.value = synced;
+          list[rowIndex].name = synced;
+          if (synced.trim() && !list[rowIndex].qty) {
+            list[rowIndex].qty = "1";
+            qtyInput.value = "1";
+          }
+          moveNextFromCell(side, rowIndex, "name");
           return;
         }
         handleGridArrowNavigation(e, side, rowIndex, "name", this);
       });
 
       nameInput.addEventListener("input", function () {
+        let val = this.value;
+        let pressedEnterInIme = false;
+        if (val.includes("\n") || val.includes("\r")) {
+          pressedEnterInIme = true;
+          val = val.replace(/[\r\n]+/g, " ");
+          this.value = val;
+        }
+
         autoResizeTextarea(this);
-        const val = this.value;
         list[rowIndex].name = val;
-        activeTarget = { side, index: rowIndex };
+        activeTarget = { side, index: rowIndex, colType: "name" };
 
         const trimmed = val.trim();
-        if (trimmed.length >= 2) {
+        if (!pressedEnterInIme && trimmed.length >= 2) {
           showInlineWordBar(this, trimmed, side, rowIndex);
         } else {
           hideInlineWordBar();
@@ -4104,6 +4450,9 @@
         }
 
         updateTotals();
+        if (pressedEnterInIme) {
+          moveNextFromCell(side, rowIndex, "name");
+        }
       });
 
       nameInput.addEventListener("blur", function () {
@@ -4323,9 +4672,309 @@
       document.getElementById("pwaUpdateBanner").classList.add("hidden");
     }
 
+    /* ---------------- النسخ الاحتياطي والاستعادة (JSON Backup & Restore) ---------------- */
+
+    async function buildBackupPayloadJson() {
+      await flushSaveActiveNote();
+      const notes = await idbGetAllNotes();
+      const savedItemsMeta = (await idbGetMeta("savedItems")) || savedItems;
+      const payload = {
+        app: "SmartNotes80mm",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        lastSerialNumber: lastSerialNumber,
+        savedItems: savedItemsMeta,
+        notes: notes.length > 0 ? notes : allNotes
+      };
+      return {
+        jsonStr: JSON.stringify(payload, null, 2),
+        fileName: `AlEzzi_Notes_Backup_${new Date().toISOString().slice(0, 10)}.json`,
+        notesCount: payload.notes.length
+      };
+    }
+
+    function openBackupModal() {
+      flushSaveActiveNote();
+      const infoEl = document.getElementById("backupSummaryInfo");
+      if (infoEl) {
+        infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${savedItems.length} صنف محفوظ`;
+      }
+      const pasteEl = document.getElementById("backupRestorePasteArea");
+      if (pasteEl) pasteEl.value = "";
+      document.getElementById("backupModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeBackupModal() {
+      const backdrop = document.getElementById("backupModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    function getSelectedRestoreMode() {
+      const checked = document.querySelector('input[name="restoreMode"]:checked');
+      return checked && checked.value === "replace" ? "replace" : "merge";
+    }
+
+    async function saveBackupToDevice() {
+      try {
+        const { jsonStr, fileName } = await buildBackupPayloadJson();
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === "function") {
+          const callbackId = `bkp_save_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const resultPromise = waitNativeImageResult(callbackId, 60000);
+          const started = window.AndroidBridge.saveBackupFile(jsonStr, fileName, callbackId);
+          if (started) {
+            const res = await resultPromise;
+            showToast(res.message || (res.success ? "تم حفظ النسخة الاحتياطية" : "تعذر الحفظ"));
+            return;
+          }
+          nativeImageCallbacks.delete(callbackId);
+        }
+
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("تم تنزيل ملف النسخ الاحتياطي (JSON)");
+      } catch (err) {
+        console.error("saveBackupToDevice error:", err);
+        showToast("تعذر حفظ النسخة الاحتياطية");
+      }
+    }
+
+    async function shareBackupFileAction() {
+      try {
+        const { jsonStr, fileName } = await buildBackupPayloadJson();
+        if (window.AndroidBridge && typeof window.AndroidBridge.shareBackupFile === "function") {
+          const callbackId = `bkp_share_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const resultPromise = waitNativeImageResult(callbackId, 30000);
+          const started = window.AndroidBridge.shareBackupFile(jsonStr, fileName, callbackId);
+          if (started) {
+            const res = await resultPromise;
+            if (!res.success && res.message) showToast(res.message);
+            return;
+          }
+          nativeImageCallbacks.delete(callbackId);
+        }
+
+        try {
+          const blob = new Blob([jsonStr], { type: "application/json" });
+          const file = new File([blob], fileName, { type: "application/json" });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === "function") {
+            await navigator.share({ title: "نسخة احتياطية - نواقص العزي", files: [file] });
+            showToast("تمت مشاركة ملف النسخ الاحتياطي");
+            return;
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") return;
+        }
+        await saveBackupToDevice();
+      } catch (err) {
+        console.error("shareBackupFileAction error:", err);
+        showToast("تعذر مشاركة النسخة الاحتياطية");
+      }
+    }
+
+    async function copyBackupJsonText() {
+      try {
+        const { jsonStr } = await buildBackupPayloadJson();
+        const copied = await copyTextToClipboard(jsonStr);
+        showToast(copied ? "تم نسخ نص النسخة الاحتياطية للحافظة" : "تعذر النسخ للحافظة");
+      } catch (err) {
+        console.error("copyBackupJsonText error:", err);
+        showToast("تعذر تجهيز بيانات النسخ الاحتياطي");
+      }
+    }
+
+    async function pickBackupFileForRestore() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.pickBackupFile === "function") {
+        const callbackId = `bkp_pick_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const resultPromise = waitNativeImageResult(callbackId, 120000);
+        const started = window.AndroidBridge.pickBackupFile(callbackId);
+        if (started) {
+          const res = await resultPromise;
+          if (!res.success) {
+            if (res.message) showToast(res.message);
+            return;
+          }
+          await parseAndConfirmBackupText(res.message);
+          return;
+        }
+        nativeImageCallbacks.delete(callbackId);
+      }
+
+      const picker = document.getElementById("restoreFilePicker");
+      if (picker) {
+        picker.value = "";
+        picker.click();
+      }
+    }
+
+    async function handleRestoreFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        await parseAndConfirmBackupText(text);
+      } catch (err) {
+        console.error("Restore file read error:", err);
+        showToast("تعذر قراءة ملف النسخة الاحتياطية");
+      }
+    }
+
+    async function restoreFromPastedJson() {
+      const pasteEl = document.getElementById("backupRestorePasteArea");
+      const raw = pasteEl ? pasteEl.value.trim() : "";
+      if (!raw) {
+        showToast("الصق نص النسخة الاحتياطية (JSON) أولاً");
+        return;
+      }
+      await parseAndConfirmBackupText(raw);
+    }
+
+    async function parseAndConfirmBackupText(rawText) {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(rawText || "").trim());
+      } catch (_) {
+        showToast("تنسيق ملف النسخ الاحتياطي غير صالح (JSON غير صحيح)");
+        return;
+      }
+
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.notes)) {
+        showToast("الملف لا يحتوي على قائمة ملاحظات صالحة");
+        return;
+      }
+
+      const mode = getSelectedRestoreMode();
+      const modeLabel = mode === "replace"
+        ? `سيتم استبدال جميع الملاحظات الحالية بـ ${parsed.notes.length} ملاحظة من النسخة الاحتياطية.`
+        : `سيتم دمج ${parsed.notes.length} ملاحظة من النسخة الاحتياطية مع ملاحظاتك الحالية دون حذفها.`;
+
+      openConfirmModal({
+        title: "تأكيد استعادة النسخة الاحتياطية",
+        message: modeLabel,
+        approveText: mode === "replace" ? "استبدال الكل" : "دمج واستعادة",
+        isDanger: mode === "replace",
+        onConfirm: async () => {
+          await applyRestoredBackupPayload(parsed, mode);
+        }
+      });
+    }
+
+    async function applyRestoredBackupPayload(parsed, mode) {
+      try {
+        const incomingNotes = parsed.notes.map(normalizeLoadedNote);
+        const incomingItems = Array.isArray(parsed.savedItems)
+          ? parsed.savedItems.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 300))
+          : [];
+
+        let finalNotes = [];
+        let finalSerial = 0;
+
+        if (mode === "replace") {
+          finalNotes = incomingNotes;
+          const maxIncoming = finalNotes.reduce((m, n) => Math.max(m, n.serialNumber), 0);
+          finalSerial = Math.max(Number(parsed.lastSerialNumber) || 0, maxIncoming);
+        } else {
+          const existingMap = new Map(allNotes.map(n => [n.id, n]));
+          const usedSerials = new Set(allNotes.map(n => n.serialNumber));
+          let maxSerial = Math.max(lastSerialNumber, Number(parsed.lastSerialNumber) || 0, ...Array.from(usedSerials, s => s || 0));
+
+          for (const imp of incomingNotes) {
+            if (existingMap.has(imp.id)) {
+              const cur = existingMap.get(imp.id);
+              if (imp.updatedAt > cur.updatedAt) {
+                existingMap.set(imp.id, { ...imp, serialNumber: cur.serialNumber });
+              }
+            } else {
+              let assignedSerial = imp.serialNumber;
+              if (usedSerials.has(assignedSerial)) {
+                maxSerial += 1;
+                assignedSerial = maxSerial;
+              }
+              usedSerials.add(assignedSerial);
+              maxSerial = Math.max(maxSerial, assignedSerial);
+              existingMap.set(imp.id, { ...imp, serialNumber: assignedSerial });
+            }
+          }
+          finalNotes = Array.from(existingMap.values());
+          finalSerial = maxSerial;
+        }
+
+        // دمج الاقتراحات المحفوظة
+        const seenNorm = new Set();
+        const mergedSaved = [];
+        const candidates = mode === "replace" && incomingItems.length > 0
+          ? incomingItems
+          : [...incomingItems, ...savedItems];
+        for (const item of candidates) {
+          const n = normalizeArabic(item);
+          if (n && !seenNorm.has(n)) {
+            seenNorm.add(n);
+            mergedSaved.push(item);
+          }
+        }
+        savedItems = mergedSaved.length > 0 ? mergedSaved : [...DEFAULT_SAVED_ITEMS];
+
+        const nextActiveId = finalNotes.length > 0
+          ? [...finalNotes].sort((a, b) => b.updatedAt - a.updatedAt)[0].id
+          : null;
+
+        if (useLocalFallback) {
+          const state = readFallbackState();
+          state.notes = finalNotes;
+          state.meta.lastSerialNumber = finalSerial;
+          state.meta.activeNoteId = nextActiveId || "";
+          state.meta.savedItems = savedItems;
+          state.meta.initializedOnce = true;
+          if (!writeFallbackState(state)) throw new Error("Fallback write failed");
+        } else {
+          await new Promise((resolve, reject) => {
+            const tx = dbInstance.transaction([STORE_NOTES, STORE_META], "readwrite");
+            const notesStore = tx.objectStore(STORE_NOTES);
+            const metaStore = tx.objectStore(STORE_META);
+            notesStore.clear();
+            finalNotes.forEach(n => notesStore.put(n));
+            metaStore.put({ key: "lastSerialNumber", value: finalSerial });
+            metaStore.put({ key: "activeNoteId", value: nextActiveId || "" });
+            metaStore.put({ key: "savedItems", value: savedItems });
+            metaStore.put({ key: "initializedOnce", value: true });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error("Restore aborted"));
+          });
+        }
+
+        try { localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems)); } catch (_) {}
+
+        lastSerialNumber = finalSerial;
+        allNotes = finalNotes;
+        activeNoteId = nextActiveId;
+
+        updateSavedCountBadge();
+        updateNotesCountBadges();
+        renderCurrentNoteIntoEditor();
+        renderHistoryList();
+        closeBackupModal();
+        showToast(`تمت استعادة ${finalNotes.length} ملاحظة بنجاح`);
+      } catch (err) {
+        console.error("applyRestoredBackupPayload error:", err);
+        showToast("تعذر حفظ البيانات المستعادة");
+      }
+    }
+
     /* ---------------- دعم زر الرجوع في Android ---------------- */
 
     window.handleAndroidBack = function () {
+      const backupBackdrop = document.getElementById("backupModalBackdrop");
+      if (backupBackdrop && !backupBackdrop.classList.contains("hidden")) {
+        closeBackupModal();
+        return true;
+      }
       const imageBackdrop = document.getElementById("receiptImageModalBackdrop");
       if (imageBackdrop && !imageBackdrop.classList.contains("hidden")) {
         closeReceiptImageModal();
@@ -4366,6 +5015,7 @@
         hideSuggestionsBox();
         closeConfirmModal();
         closeReceiptImageModal();
+        closeBackupModal();
       }
     });
 
