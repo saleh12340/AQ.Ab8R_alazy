@@ -34,7 +34,7 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1102)
+    assertTrue(BuildConfig.VERSION_CODE >= 1103)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
