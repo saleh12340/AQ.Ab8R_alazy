@@ -1353,7 +1353,207 @@
       background: #f1f5f9;
     }
 
-    /* الطباعة الحرارية الدقيقة 58mm (عالية الوضوح، دون فراغات أو تذييل فارغ) */
+    /* البحث الذكي وتمييز النتائج */
+    .smart-hit {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .suggestions-search-bar {
+      padding: 6px 8px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .suggestions-search-input {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .suggestions-search-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+    }
+
+    .smart-search-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .smart-search-tab {
+      min-height: 30px;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .smart-search-tab.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .smart-search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .smart-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      padding: 2px 2px 0;
+    }
+
+    .smart-item-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .smart-item-pick-row:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .smart-result-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .smart-result-card:hover {
+      border-color: var(--brand);
+    }
+
+    .smart-match-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .smart-match-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* أزرار التبديل بين مقاس 58mm و 80mm */
+    .paper-switch-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .paper-switch-btn {
+      min-height: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .paper-switch-btn.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .print-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .print-choice-card {
+      min-height: 78px;
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .print-choice-card.is-preferred {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .print-choice-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .print-choice-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.2;
+    }
+
+    /* الطباعة الحرارية الدقيقة 58mm و 80mm (عالية الوضوح، دون فراغات أو تذييل فارغ) */
     .print-only-sheet {
       display: none;
     }
@@ -1375,6 +1575,9 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+      body.print-paper-80mm {
+        width: 80mm !important;
+      }
       body > *:not(#printOnlyReceipt) {
         display: none !important;
       }
@@ -1388,6 +1591,11 @@
         color: #000000 !important;
         direction: rtl;
         font-family: 'Noto Sans Arabic', 'Tahoma', 'Arial', 'Amiri', sans-serif !important;
+      }
+      body.print-paper-80mm #printOnlyReceipt {
+        width: 76mm !important;
+        max-width: 76mm !important;
+        padding: 1mm 0.6mm 0 !important;
       }
       #printOnlyReceipt *,
       #printOnlyReceipt *::before,
@@ -1541,16 +1749,17 @@
       color: #000000;
     }
   </style>
+  <style id="dynamicPrintPageStyle"></style>
 </head>
 <body>
-  <!-- نسخة الطباعة الحرارية الدقيقة 58mm (معزولة للطباعة فقط) -->
+  <!-- نسخة الطباعة الحرارية الدقيقة 58mm / 80mm (معزولة للطباعة فقط) -->
   <div id="printOnlyReceipt" class="print-only-sheet" aria-hidden="true"></div>
 
   <!-- شريط علوي مضغوط -->
   <header class="no-print app-header">
     <div class="app-header-inner">
       <div class="brand-group">
-        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 58mm" class="icon-btn" aria-label="طباعة">
+        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 58mm / 80mm" class="icon-btn" aria-label="طباعة">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z"/>
           </svg>
@@ -1562,6 +1771,10 @@
       <div class="header-actions">
         <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" class="btn-chip btn-chip-primary hidden">
           تثبيت
+        </button>
+
+        <button type="button" id="headerSmartSearchBtn" onclick="openSmartSearchModal()" class="btn-chip btn-chip-primary" title="البحث الذكي في جميع الملاحظات والأصناف">
+          بحث ذكي
         </button>
 
         <button type="button" id="headerBackupBtn" onclick="openBackupModal()" class="btn-chip" title="النسخ الاحتياطي والاستعادة">
@@ -1614,7 +1827,52 @@
           <button type="button" onclick="hideSuggestionsBox()" class="mini-action-btn" aria-label="إغلاق">✕</button>
         </div>
       </div>
+      <div class="suggestions-search-bar">
+        <input type="search" id="suggestionsSearchInput" class="suggestions-search-input"
+               oninput="renderSuggestionsBoxGrid()"
+               placeholder="بحث ذكي داخل الأصناف المحفوظة..." aria-label="بحث في الاقتراحات المحفوظة" />
+        <button type="button" id="clearSuggestionsSearchBtn" onclick="clearSuggestionsBoxSearch()" class="mini-action-btn hidden" aria-label="مسح البحث">✕</button>
+      </div>
       <div id="suggestionsBoxGrid" class="suggestions-grid custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- نافذة البحث الذكي الشاملة -->
+  <div id="smartSearchModalBackdrop" onclick="closeSmartSearchModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="smartSearchModalTitle">
+      <div class="modal-head">
+        <h3 id="smartSearchModalTitle" style="margin:0;font-size:15px;font-weight:700;">البحث الذكي</h3>
+        <button type="button" onclick="closeSmartSearchModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll" style="background:#f8fafc;">
+        <div class="history-search-wrap">
+          <span class="search-icon-right" aria-hidden="true">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </span>
+          <input type="search" id="smartSearchInput" class="history-search-input"
+                 oninput="handleSmartSearchInput()"
+                 placeholder="ابحث بالصنف، الكمية، اسم الملاحظة، #الرقم أو التاريخ..." aria-label="البحث الذكي" />
+          <button type="button" id="smartSearchClearBtn" onclick="clearSmartSearchInput()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
+        </div>
+
+        <div class="smart-search-tabs" role="tablist" aria-label="نطاق البحث الذكي">
+          <button type="button" id="smartTab_all" onclick="setSmartSearchScope('all')" class="smart-search-tab is-active">
+            الكل
+          </button>
+          <button type="button" id="smartTab_notes" onclick="setSmartSearchScope('notes')" class="smart-search-tab">
+            الملاحظات
+          </button>
+          <button type="button" id="smartTab_items" onclick="setSmartSearchScope('items')" class="smart-search-tab">
+            الأصناف المحفوظة
+          </button>
+        </div>
+
+        <div id="smartSearchSummary" style="margin-top:6px;font-size:11px;font-weight:700;color:#475569;"></div>
+        <div id="smartSearchResultsList" class="smart-search-results"></div>
+      </div>
     </div>
   </div>
 
@@ -1632,22 +1890,55 @@
     </div>
   </div>
 
-  <!-- نافذة معاينة وحفظ/مشاركة صورة الإيصال الصغير HD -->
+  <!-- نافذة اختيار مقاس الطباعة الحرارية (58mm أو 80mm) -->
+  <div id="printSizeModalBackdrop" onclick="closePrintSizeModal()" class="no-print hidden modal-backdrop">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:390px;" role="dialog" aria-modal="true" aria-labelledby="printSizeModalTitle">
+      <div class="modal-head">
+        <h3 id="printSizeModalTitle" style="margin:0;font-size:15px;font-weight:700;">اختر مقاس الطباعة الحرارية</h3>
+        <button type="button" onclick="closePrintSizeModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:#475569;text-align:center;">
+          اختر عرض ورق الطابعة الحرارية المتصلة:
+        </p>
+        <div class="print-choice-grid">
+          <button type="button" id="printChoiceBtn_58" onclick="executePrintCurrentNote(58)" class="print-choice-card is-preferred">
+            <span class="print-choice-title">طباعة 58mm</span>
+            <span class="print-choice-sub">عرض صغير • 58 ملم</span>
+          </button>
+          <button type="button" id="printChoiceBtn_80" onclick="executePrintCurrentNote(80)" class="print-choice-card">
+            <span class="print-choice-title">طباعة 80mm</span>
+            <span class="print-choice-sub">عرض قياسي • 80 ملم</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة وحفظ/مشاركة صورة الإيصال HD (58mm أو 80mm) -->
   <div id="receiptImageModalBackdrop" onclick="closeReceiptImageModal()" class="no-print hidden modal-backdrop">
-    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:410px;" role="dialog" aria-modal="true" aria-labelledby="receiptImageModalTitle">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:420px;" role="dialog" aria-modal="true" aria-labelledby="receiptImageModalTitle">
       <div class="modal-head">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-          <h3 id="receiptImageModalTitle" style="margin:0;font-size:15px;font-weight:700;">صورة إيصال حراري (58mm HD)</h3>
-          <span id="receiptImageDimsBadge" style="font-size:10.5px;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:999px;font-weight:700;">58mm</span>
+          <h3 id="receiptImageModalTitle" style="margin:0;font-size:15px;font-weight:700;">صورة الإيصال HD</h3>
+          <span id="receiptImageDimsBadge" style="font-size:10.5px;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:999px;font-weight:700;">58mm HD</span>
         </div>
         <button type="button" onclick="closeReceiptImageModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="paper-switch-bar" role="tablist" aria-label="مقاس صورة الإيصال">
+        <button type="button" id="imgPaperBtn_58" onclick="switchImagePreviewPaperWidth(58)" class="paper-switch-btn is-active">
+          58mm HD
+        </button>
+        <button type="button" id="imgPaperBtn_80" onclick="switchImagePreviewPaperWidth(80)" class="paper-switch-btn">
+          80mm HD
+        </button>
       </div>
       <div class="receipt-preview-body custom-scroll">
         <img id="receiptImagePreviewImg" class="receipt-preview-img" alt="معاينة صورة الإيصال HD" />
       </div>
       <div class="receipt-preview-actions">
         <button type="button" onclick="saveGeneratedReceiptImage()" class="btn-chip btn-chip-primary" style="min-height:38px;font-size:12.5px;">
-          حفظ الصورة
+          حفظ الصورة HD
         </button>
         <button type="button" onclick="shareGeneratedReceiptImage()" class="btn-chip action-btn-share" style="min-height:38px;font-size:12.5px;">
           مشاركة الصورة
@@ -1957,7 +2248,7 @@
             </svg>
           </span>
           <input type="search" id="historySearchInput" class="history-search-input"
-                 placeholder="ابحث باسم الملاحظة أو محتواها أو رقمها..." aria-label="بحث في سجل الملاحظات" />
+                 placeholder="بحث ذكي بالاسم، الصنف، الكمية، #الرقم أو التاريخ..." aria-label="بحث ذكي في سجل الملاحظات" />
           <button type="button" id="clearSearchBtn" onclick="clearHistorySearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
         </div>
       </div>
@@ -2018,7 +2309,7 @@
         <span>الصندوق</span>
       </button>
       <button type="button" onclick="printCurrentNote()" class="nav-tab-btn">
-        <span>طباعة 58mm</span>
+        <span>طباعة 58/80</span>
       </button>
     </div>
   </nav>
@@ -2903,13 +3194,115 @@
       if (nBadge) nBadge.textContent = countStr;
     }
 
-    function clearHistorySearch() {
-      const input = document.getElementById("historySearchInput");
-      if (!input) return;
-      input.value = "";
-      document.getElementById("clearSearchBtn").classList.add("hidden");
-      renderHistoryList();
-      input.focus();
+    /* ---------------- محرك البحث الذكي العربي (دون اتصال) ---------------- */
+
+    let smartSearchScope = "all";
+
+    function stripArabicDefinite(token) {
+      if (!token || token.length <= 3) return token;
+      if (token.startsWith("ال") && token.length > 3) return token.slice(2);
+      if (token.startsWith("وال") && token.length > 4) return token.slice(3);
+      if (token.startsWith("بال") && token.length > 4) return token.slice(3);
+      if (token.startsWith("كال") && token.length > 4) return token.slice(3);
+      if (token.startsWith("لل") && token.length > 3) return token.slice(2);
+      return token;
+    }
+
+    function boundedEditDistance(a, b, maxDist) {
+      if (a === b) return 0;
+      const lenA = a.length;
+      const lenB = b.length;
+      if (Math.abs(lenA - lenB) > maxDist) return maxDist + 1;
+      if (lenA === 0) return lenB;
+      if (lenB === 0) return lenA;
+
+      let prev = new Array(lenB + 1);
+      let curr = new Array(lenB + 1);
+      for (let j = 0; j <= lenB; j++) prev[j] = j;
+
+      for (let i = 1; i <= lenA; i++) {
+        curr[0] = i;
+        let rowMin = curr[0];
+        const chA = a.charCodeAt(i - 1);
+        for (let j = 1; j <= lenB; j++) {
+          const cost = chA === b.charCodeAt(j - 1) ? 0 : 1;
+          const del = prev[j] + 1;
+          const ins = curr[j - 1] + 1;
+          const sub = prev[j - 1] + cost;
+          const val = Math.min(del, ins, sub);
+          curr[j] = val;
+          if (val < rowMin) rowMin = val;
+        }
+        if (rowMin > maxDist) return maxDist + 1;
+        const tmp = prev;
+        prev = curr;
+        curr = tmp;
+      }
+      return prev[lenB];
+    }
+
+    function tokenizeSmartArabic(str) {
+      return normalizeArabic(str)
+        .replace(/[^\u0600-\u06FF0-9a-zA-Z#\s]/g, " ")
+        .split(/\s+/)
+        .map(t => t.replace(/^#+/, "").trim())
+        .filter(Boolean);
+    }
+
+    function scoreSingleTokenMatch(qToken, fieldNorm, fieldTokens) {
+      if (!qToken || !fieldNorm) return 0;
+      const qNoAl = stripArabicDefinite(qToken);
+
+      if (fieldTokens.some(ft => ft === qToken || stripArabicDefinite(ft) === qNoAl)) {
+        return 30;
+      }
+      if (fieldNorm.includes(qToken) || (qNoAl.length >= 2 && fieldNorm.includes(qNoAl))) {
+        return 22;
+      }
+      const qSing = singularizeArabicToken(qNoAl);
+      if (qSing.length >= 2 && fieldTokens.some(ft => {
+        const ftSing = singularizeArabicToken(stripArabicDefinite(ft));
+        return ftSing === qSing || ftSing.startsWith(qSing) || qSing.startsWith(ftSing);
+      })) {
+        return 17;
+      }
+
+      if (qNoAl.length >= 4) {
+        const maxDist = qNoAl.length >= 7 ? 2 : 1;
+        for (const ft of fieldTokens) {
+          const ftNoAl = stripArabicDefinite(ft);
+          if (ftNoAl.length < 3) continue;
+          const dist = boundedEditDistance(qNoAl, ftNoAl, maxDist);
+          if (dist <= maxDist) {
+            return dist === 1 ? 14 : 10;
+          }
+        }
+      }
+      return 0;
+    }
+
+    function scoreTextSmartMatch(text, rawQuery) {
+      const normQuery = normalizeArabic(rawQuery);
+      if (!normQuery) return { matched: true, score: 1 };
+      const qTokens = tokenizeSmartArabic(rawQuery);
+      if (qTokens.length === 0) return { matched: true, score: 1 };
+
+      const fieldNorm = normalizeArabic(text);
+      const fieldTokens = tokenizeSmartArabic(text);
+      if (!fieldNorm) return { matched: false, score: 0 };
+
+      let totalScore = 0;
+      for (const qt of qTokens) {
+        const s = scoreSingleTokenMatch(qt, fieldNorm, fieldTokens);
+        if (s <= 0) return { matched: false, score: 0 };
+        totalScore += s;
+      }
+
+      if (fieldNorm === normQuery) totalScore += 60;
+      else if (fieldNorm.startsWith(normQuery)) totalScore += 35;
+      else if (fieldNorm.includes(normQuery)) totalScore += 20;
+
+      return { matched: true, score: totalScore };
     }
 
     function buildNoteSearchText(note) {
@@ -2917,11 +3310,411 @@
         `#${note.serialNumber}`,
         String(note.serialNumber),
         note.title || "",
-        note.bodyText || ""
+        note.bodyText || "",
+        formatArabicDateTime(note.updatedAt),
+        formatShortThermalDate(note.updatedAt)
       ];
-      (note.rightRows || []).forEach(r => { if (r.name) parts.push(r.name); });
-      (note.leftRows || []).forEach(r => { if (r.name) parts.push(r.name); });
+      (note.rightRows || []).forEach(r => {
+        if (r && (r.name || r.qty)) {
+          parts.push(`${r.qty || ""} ${r.name || ""}`);
+        }
+      });
+      (note.leftRows || []).forEach(r => {
+        if (r && (r.name || r.qty)) {
+          parts.push(`${r.qty || ""} ${r.name || ""}`);
+        }
+      });
       return normalizeArabic(parts.join(" "));
+    }
+
+    function scoreNoteSmartSearch(note, rawQuery) {
+      const normQuery = normalizeArabic(rawQuery);
+      if (!normQuery) {
+        return { matched: true, score: 0, matchedItems: [] };
+      }
+
+      const qTokens = tokenizeSmartArabic(rawQuery);
+      if (qTokens.length === 0) {
+        return { matched: true, score: 0, matchedItems: [] };
+      }
+
+      const serialStr = String(note.serialNumber || "");
+      const titleStr = String(note.title || "");
+      const bodyStr = String(note.bodyText || "");
+      const dateStr = `${formatArabicDateTime(note.updatedAt)} ${formatShortThermalDate(note.updatedAt)}`;
+      const allRows = [...(note.rightRows || []), ...(note.leftRows || [])]
+        .filter(r => r && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""));
+
+      const titleNorm = normalizeArabic(titleStr);
+      const titleTokens = tokenizeSmartArabic(titleStr);
+      const bodyNorm = normalizeArabic(bodyStr);
+      const bodyTokens = tokenizeSmartArabic(bodyStr);
+      const dateNorm = normalizeArabic(dateStr);
+      const dateTokens = tokenizeSmartArabic(dateStr);
+      const fullNorm = buildNoteSearchText(note);
+      const fullTokens = tokenizeSmartArabic(fullNorm);
+
+      let score = 0;
+      for (const qt of qTokens) {
+        const bestTokenScore = scoreSingleTokenMatch(qt, fullNorm, fullTokens);
+        if (bestTokenScore <= 0) {
+          return { matched: false, score: 0, matchedItems: [] };
+        }
+        score += bestTokenScore;
+      }
+
+      const queryDigits = normQuery.replace(/^#+/, "");
+      if (queryDigits && serialStr === queryDigits) {
+        score += 140;
+      } else if (queryDigits && serialStr.includes(queryDigits) && /^\d+$/.test(queryDigits)) {
+        score += 65;
+      }
+
+      const titleMatch = scoreTextSmartMatch(titleStr, rawQuery);
+      if (titleMatch.matched) {
+        score += 80 + titleMatch.score;
+      } else {
+        for (const qt of qTokens) {
+          if (scoreSingleTokenMatch(qt, titleNorm, titleTokens) > 0) score += 25;
+        }
+      }
+
+      const matchedItems = [];
+      allRows.forEach(r => {
+        const rowQty = String((r.qty || "1").trim() || "1");
+        const rowName = String((r.name || "").trim());
+        const combined = `${rowQty} ${rowName}`;
+        const cNorm = normalizeArabic(combined);
+        const cTokens = tokenizeSmartArabic(combined);
+
+        let hitCount = 0;
+        let rowScore = 0;
+        for (const qt of qTokens) {
+          const ts = scoreSingleTokenMatch(qt, cNorm, cTokens);
+          if (ts > 0) {
+            hitCount += 1;
+            rowScore += ts;
+          }
+        }
+        if (hitCount > 0) {
+          if (hitCount === qTokens.length) rowScore += 55;
+          score += rowScore;
+          if (rowName) {
+            matchedItems.push({ qty: rowQty, name: rowName, score: rowScore });
+          }
+        }
+      });
+
+      for (const qt of qTokens) {
+        if (bodyNorm && scoreSingleTokenMatch(qt, bodyNorm, bodyTokens) > 0) score += 18;
+        if (dateNorm && scoreSingleTokenMatch(qt, dateNorm, dateTokens) > 0) score += 14;
+      }
+
+      matchedItems.sort((a, b) => b.score - a.score);
+      return {
+        matched: true,
+        score,
+        matchedItems
+      };
+    }
+
+    function buildNormalizedCharMap(rawStr) {
+      const raw = String(rawStr || "");
+      let normChars = "";
+      const indexMap = [];
+      const charMap = {
+        "أ": "ا", "إ": "ا", "آ": "ا",
+        "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي",
+        "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+        "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+        "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+        "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9"
+      };
+
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (/[\u064B-\u065F\u0670]/.test(ch)) continue;
+        const mapped = (charMap[ch] || ch).toLowerCase();
+        normChars += mapped;
+        indexMap.push(i);
+      }
+      return { raw, normChars, indexMap };
+    }
+
+    function highlightSmartMatches(rawText, rawQuery) {
+      const text = String(rawText || "");
+      const qTokens = tokenizeSmartArabic(rawQuery);
+      if (!text || qTokens.length === 0) return escapeHtml(text);
+
+      const { raw, normChars, indexMap } = buildNormalizedCharMap(text);
+      if (!normChars) return escapeHtml(text);
+
+      const ranges = [];
+      const searchTerms = [];
+      qTokens.forEach(qt => {
+        if (qt.length >= 1) searchTerms.push(qt);
+        const noAl = stripArabicDefinite(qt);
+        if (noAl && noAl !== qt && noAl.length >= 2) searchTerms.push(noAl);
+      });
+
+      searchTerms.forEach(term => {
+        let fromIdx = 0;
+        while (fromIdx < normChars.length) {
+          const foundAt = normChars.indexOf(term, fromIdx);
+          if (foundAt === -1) break;
+          const origStart = indexMap[foundAt];
+          const lastNormIdx = foundAt + term.length - 1;
+          const origEnd = (lastNormIdx + 1 < indexMap.length)
+            ? indexMap[lastNormIdx + 1]
+            : raw.length;
+          ranges.push([origStart, origEnd]);
+          fromIdx = foundAt + Math.max(1, term.length);
+        }
+      });
+
+      if (ranges.length === 0) return escapeHtml(text);
+      ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const merged = [ranges[0]];
+      for (let i = 1; i < ranges.length; i++) {
+        const prev = merged[merged.length - 1];
+        const curr = ranges[i];
+        if (curr[0] <= prev[1]) {
+          prev[1] = Math.max(prev[1], curr[1]);
+        } else {
+          merged.push(curr);
+        }
+      }
+
+      let out = "";
+      let cursor = 0;
+      merged.forEach(([start, end]) => {
+        if (start > cursor) out += escapeHtml(raw.slice(cursor, start));
+        out += `<mark class="smart-hit">${escapeHtml(raw.slice(start, end))}</mark>`;
+        cursor = end;
+      });
+      if (cursor < raw.length) out += escapeHtml(raw.slice(cursor));
+      return out;
+    }
+
+    function openSmartSearchModal(initialScope = null) {
+      flushSaveActiveNote();
+      if (initialScope === "notes" || initialScope === "items" || initialScope === "all") {
+        smartSearchScope = initialScope;
+      }
+      updateSmartSearchTabs();
+      document.getElementById("smartSearchModalBackdrop").classList.remove("hidden");
+      renderSmartSearchResults();
+      const input = document.getElementById("smartSearchInput");
+      if (input) {
+        setTimeout(() => {
+          input.focus();
+          if (input.value) input.select();
+        }, 40);
+      }
+    }
+
+    function closeSmartSearchModal() {
+      const backdrop = document.getElementById("smartSearchModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    function setSmartSearchScope(scope) {
+      smartSearchScope = scope;
+      updateSmartSearchTabs();
+      renderSmartSearchResults();
+    }
+
+    function updateSmartSearchTabs() {
+      ["all", "notes", "items"].forEach(s => {
+        const btn = document.getElementById(`smartTab_${s}`);
+        if (btn) btn.classList.toggle("is-active", smartSearchScope === s);
+      });
+    }
+
+    function handleSmartSearchInput() {
+      const input = document.getElementById("smartSearchInput");
+      const clearBtn = document.getElementById("smartSearchClearBtn");
+      if (clearBtn && input) {
+        clearBtn.classList.toggle("hidden", input.value.trim() === "");
+      }
+      renderSmartSearchResults();
+    }
+
+    function clearSmartSearchInput() {
+      const input = document.getElementById("smartSearchInput");
+      if (!input) return;
+      input.value = "";
+      handleSmartSearchInput();
+      input.focus();
+    }
+
+    function pickItemFromSmartSearch(itemName, matchedGroup) {
+      closeSmartSearchModal();
+      if (!getActiveNote()) {
+        createNewNoteAndOpen();
+      } else if (currentView !== "editor") {
+        switchView("editor");
+      }
+      if (matchedGroup && matchedGroup.variants && matchedGroup.variants.length > 1) {
+        openVariantModal(matchedGroup);
+      } else {
+        applyNameToRow(itemName);
+      }
+    }
+
+    function renderSmartSearchResults() {
+      const input = document.getElementById("smartSearchInput");
+      const summaryEl = document.getElementById("smartSearchSummary");
+      const listEl = document.getElementById("smartSearchResultsList");
+      if (!listEl || !summaryEl) return;
+
+      const rawQuery = input ? input.value.trim() : "";
+      const hasQuery = normalizeArabic(rawQuery) !== "";
+      const sortedNotes = getSortedNotes();
+      const groups = buildSmartGroups(savedItems);
+
+      let matchedNotes = [];
+      if (smartSearchScope === "all" || smartSearchScope === "notes") {
+        if (hasQuery) {
+          matchedNotes = sortedNotes
+            .map(n => ({ note: n, meta: scoreNoteSmartSearch(n, rawQuery) }))
+            .filter(entry => entry.meta.matched)
+            .sort((a, b) => (b.meta.score - a.meta.score) || (b.note.updatedAt - a.note.updatedAt));
+        } else {
+          matchedNotes = sortedNotes.slice(0, 6).map(n => ({ note: n, meta: { matched: true, score: 0, matchedItems: [] } }));
+        }
+      }
+
+      let matchedGroups = [];
+      if (smartSearchScope === "all" || smartSearchScope === "items") {
+        if (hasQuery) {
+          matchedGroups = groups
+            .map(g => {
+              const titleRes = scoreTextSmartMatch(g.baseTitle, rawQuery);
+              let bestScore = titleRes.matched ? titleRes.score : 0;
+              g.variants.forEach(v => {
+                const vr = scoreTextSmartMatch(v, rawQuery);
+                if (vr.matched) bestScore = Math.max(bestScore, vr.score);
+              });
+              return { group: g, score: bestScore };
+            })
+            .filter(entry => entry.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 12);
+        } else {
+          matchedGroups = groups.slice(0, 8).map(g => ({ group: g, score: 1 }));
+        }
+      }
+
+      if (hasQuery) {
+        const parts = [];
+        if (smartSearchScope !== "items") parts.push(`${matchedNotes.length} ملاحظة`);
+        if (smartSearchScope !== "notes") parts.push(`${matchedGroups.length} صنف`);
+        summaryEl.textContent = `نتائج البحث الذكي عن «${rawQuery}»: ${parts.join(" • ")}`;
+      } else {
+        summaryEl.textContent = "اكتب اسم الصنف، الكمية، اسم الملاحظة، #الرقم أو التاريخ — يدعم البحث الذكي الأخطاء الإملائية وتجاهل (ال).";
+      }
+
+      listEl.innerHTML = "";
+
+      if (hasQuery && matchedNotes.length === 0 && matchedGroups.length === 0) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "empty-editor-state";
+        emptyDiv.style.padding = "18px 12px";
+        emptyDiv.innerHTML = `
+          <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#0f172a;">لا توجد نتائج مطابقة لـ «${escapeHtml(rawQuery)}»</p>
+          <p style="margin:0;font-size:12px;color:#64748b;">جرّب كلمة أقصر أو رقم الملاحظة مثل #1</p>
+        `;
+        listEl.appendChild(emptyDiv);
+        return;
+      }
+
+      if (matchedGroups.length > 0 && (smartSearchScope === "all" || smartSearchScope === "items")) {
+        const lbl = document.createElement("div");
+        lbl.className = "smart-section-label";
+        lbl.textContent = hasQuery ? "الأصناف المحفوظة المطابقة (اضغط للإضافة للملاحظة الحالية)" : "أصناف سريعة للإضافة";
+        listEl.appendChild(lbl);
+
+        matchedGroups.slice(0, smartSearchScope === "items" ? 18 : 5).forEach(({ group }) => {
+          const row = document.createElement("div");
+          row.className = "smart-item-pick-row";
+          const hasMultiple = group.variants.length > 1;
+          const displayTitle = hasMultiple
+            ? `${highlightSmartMatches(group.baseTitle, rawQuery)} <span style="font-size:11px;color:#92400e;">(${group.variants.map(v => escapeHtml(getVariantLabel(group.baseTitle, v))).join(" / ")})</span>`
+            : highlightSmartMatches(group.variants[0], rawQuery);
+
+          row.innerHTML = `
+            <div style="font-size:12.5px;font-weight:700;color:#0f172a;min-width:0;overflow-wrap:anywhere;">${displayTitle}</div>
+            <span class="pill-badge" style="flex-shrink:0;">+ إضافة</span>
+          `;
+          row.onclick = () => pickItemFromSmartSearch(group.variants[0], group);
+          listEl.appendChild(row);
+        });
+      }
+
+      if (matchedNotes.length > 0 && (smartSearchScope === "all" || smartSearchScope === "notes")) {
+        const lbl = document.createElement("div");
+        lbl.className = "smart-section-label";
+        lbl.textContent = hasQuery ? "الملاحظات المطابقة (مرتّبة حسب الصلة)" : "أحدث الملاحظات";
+        listEl.appendChild(lbl);
+
+        matchedNotes.slice(0, 25).forEach(({ note, meta }) => {
+          const card = document.createElement("div");
+          card.className = "smart-result-card";
+          const snippet = buildNoteSnippet(note);
+          const matchedBadgesHtml = meta.matchedItems && meta.matchedItems.length > 0
+            ? `<div class="smart-match-badges">${meta.matchedItems.slice(0, 4).map(it =>
+                `<span class="smart-match-badge">${escapeHtml(it.qty)} × ${highlightSmartMatches(it.name, rawQuery)}</span>`
+              ).join("")}</div>`
+            : "";
+
+          card.innerHTML = `
+            <div class="history-card-top">
+              <div class="history-card-title-wrap">
+                <span class="history-serial">#${note.serialNumber}</span>
+                <h4 class="history-card-title">${hasQuery ? highlightSmartMatches(note.title, rawQuery) : escapeHtml(note.title)}</h4>
+              </div>
+              <span class="history-card-date">${escapeHtml(formatArabicDateTime(note.updatedAt))}</span>
+            </div>
+            ${matchedBadgesHtml}
+            <p class="history-card-snippet ${snippet ? "" : "is-empty"}" style="-webkit-line-clamp:2;">
+              ${snippet ? (hasQuery ? highlightSmartMatches(snippet, rawQuery) : escapeHtml(snippet)) : "ملاحظة فارغة"}
+            </p>
+            <div class="history-card-footer" style="margin-top:4px;padding-top:4px;">
+              <span class="history-card-stats">${getNoteItemStats(note).itemCount} صنف</span>
+              <div class="history-card-btns">
+                <button type="button" class="mini-action-btn" data-smart-act="copy">نسخ</button>
+                <button type="button" class="mini-action-btn image" data-smart-act="image">صورة HD</button>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener("click", (e) => {
+            const actBtn = e.target.closest("[data-smart-act]");
+            if (actBtn) {
+              e.stopPropagation();
+              const act = actBtn.getAttribute("data-smart-act");
+              closeSmartSearchModal();
+              if (act === "copy") openCopyPasteModal(note);
+              else if (act === "image") openNoteImagePreview(note);
+              return;
+            }
+            closeSmartSearchModal();
+            openNoteById(note.id);
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+    }
+
+    function clearHistorySearch() {
+      const input = document.getElementById("historySearchInput");
+      if (!input) return;
+      input.value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderHistoryList();
+      input.focus();
     }
 
     function buildNoteSnippet(note) {
@@ -2966,17 +3759,21 @@
       const sorted = getSortedNotes();
       const rawQuery = searchInput ? searchInput.value.trim() : "";
       const normQuery = normalizeArabic(rawQuery);
+      const hasQuery = normQuery !== "";
 
-      const filtered = normQuery
-        ? sorted.filter(n => buildNoteSearchText(n).includes(normQuery))
-        : sorted;
+      const scoredEntries = hasQuery
+        ? sorted
+            .map(n => ({ note: n, meta: scoreNoteSmartSearch(n, rawQuery) }))
+            .filter(entry => entry.meta.matched)
+            .sort((a, b) => (b.meta.score - a.meta.score) || (b.note.updatedAt - a.note.updatedAt))
+        : sorted.map(n => ({ note: n, meta: { matched: true, score: 0, matchedItems: [] } }));
 
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.13";
-        summaryLabel.textContent = normQuery
-          ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
+          : " • v1.0.15";
+        summaryLabel.textContent = hasQuery
+          ? `نتائج البحث الذكي: ${scoredEntries.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
       }
 
@@ -2991,7 +3788,7 @@
         return;
       }
 
-      if (filtered.length === 0) {
+      if (scoredEntries.length === 0) {
         emptyBox.classList.remove("hidden");
         emptyTitle.textContent = "لا توجد ملاحظات مطابقة للبحث";
         emptySub.textContent = `لم يتم العثور على نتائج لـ «${rawQuery}».`;
@@ -3002,7 +3799,7 @@
 
       emptyBox.classList.add("hidden");
 
-      filtered.forEach(note => {
+      scoredEntries.forEach(({ note, meta }) => {
         const card = document.createElement("article");
         card.className = "history-card" + (note.id === activeNoteId ? " is-active" : "");
         card.setAttribute("tabindex", "0");
@@ -3015,16 +3812,23 @@
           ? `${stats.itemCount} صنف • إجمالي الكمية ${stats.totalQty}`
           : (String(note.bodyText || "").trim() ? "ملاحظة نصية" : "فارغة");
 
+        const matchedItemsHtml = hasQuery && meta.matchedItems && meta.matchedItems.length > 0
+          ? `<div class="smart-match-badges">${meta.matchedItems.slice(0, 4).map(it =>
+              `<span class="smart-match-badge">${escapeHtml(it.qty)} × ${highlightSmartMatches(it.name, rawQuery)}</span>`
+            ).join("")}</div>`
+          : "";
+
         card.innerHTML = `
           <div class="history-card-top">
             <div class="history-card-title-wrap">
               <span class="history-serial">#${note.serialNumber}</span>
-              <h2 class="history-card-title">${escapeHtml(note.title)}</h2>
+              <h2 class="history-card-title">${hasQuery ? highlightSmartMatches(note.title, rawQuery) : escapeHtml(note.title)}</h2>
             </div>
             <span class="history-card-date">${escapeHtml(formatArabicDateTime(note.updatedAt))}</span>
           </div>
+          ${matchedItemsHtml}
           <p class="history-card-snippet ${snippet ? "" : "is-empty"}">
-            ${snippet ? escapeHtml(snippet) : "ملاحظة فارغة — اضغط للكتابة والتعديل"}
+            ${snippet ? (hasQuery ? highlightSmartMatches(snippet, rawQuery) : escapeHtml(snippet)) : "ملاحظة فارغة — اضغط للكتابة والتعديل"}
           </p>
           <div class="history-card-footer">
             <span class="history-card-stats">${escapeHtml(statsText)}</span>
@@ -3516,10 +4320,30 @@
       showToast("تمت إضافة النص إلى الملاحظات الإضافية");
     }
 
-    /* ---------------- صورة الإيصال الصغير (HD) وحفظها ومشاركتها ---------------- */
+    /* ---------------- صورة الإيصال HD (58mm / 80mm) وحفظها ومشاركتها ---------------- */
 
+    const PAPER_WIDTH_STORAGE_KEY = "smart_notes_paper_width_v1";
     let currentGeneratedImageState = null;
+    let currentPreviewNoteObject = null;
+    let currentPreviewPaperMm = 58;
     const nativeImageCallbacks = new Map();
+
+    function getPreferredPaperWidthMm() {
+      try {
+        const saved = Number(localStorage.getItem(PAPER_WIDTH_STORAGE_KEY));
+        return saved === 80 ? 80 : 58;
+      } catch (_) {
+        return 58;
+      }
+    }
+
+    function setPreferredPaperWidthMm(paperMm) {
+      const normalized = Number(paperMm) >= 70 ? 80 : 58;
+      try {
+        localStorage.setItem(PAPER_WIDTH_STORAGE_KEY, String(normalized));
+      } catch (_) {}
+      return normalized;
+    }
 
     window.onAndroidImageResult = function (callbackId, success, message) {
       const resolver = nativeImageCallbacks.get(callbackId);
@@ -3551,23 +4375,41 @@
         showToast("افتح ملاحظة أولاً لتوليد صورة الإيصال");
         return;
       }
-      await openNoteImagePreview(note);
+      await openNoteImagePreview(note, getPreferredPaperWidthMm());
     }
 
-    async function openNoteImagePreview(note) {
+    function updateImagePaperSwitchButtons(paperMm) {
+      const btn58 = document.getElementById("imgPaperBtn_58");
+      const btn80 = document.getElementById("imgPaperBtn_80");
+      if (btn58) btn58.classList.toggle("is-active", paperMm !== 80);
+      if (btn80) btn80.classList.toggle("is-active", paperMm === 80);
+    }
+
+    async function openNoteImagePreview(note, requestedPaperMm) {
       if (!note) return;
+      const paperMm = (requestedPaperMm === 58 || requestedPaperMm === 80)
+        ? setPreferredPaperWidthMm(requestedPaperMm)
+        : getPreferredPaperWidthMm();
+      currentPreviewNoteObject = note;
+      currentPreviewPaperMm = paperMm;
+      updateImagePaperSwitchButtons(paperMm);
       try {
-        const rendered = await generateHdReceiptPng(note);
+        const rendered = await generateHdReceiptPng(note, paperMm);
         currentGeneratedImageState = rendered;
         const imgEl = document.getElementById("receiptImagePreviewImg");
         const dimsEl = document.getElementById("receiptImageDimsBadge");
         if (imgEl) imgEl.src = rendered.dataUrl;
-        if (dimsEl) dimsEl.textContent = `${rendered.width} × ${rendered.height} • HD`;
+        if (dimsEl) dimsEl.textContent = `${paperMm}mm • ${rendered.width}×${rendered.height} HD`;
         document.getElementById("receiptImageModalBackdrop").classList.remove("hidden");
       } catch (err) {
         console.error("Receipt HD image generation failed:", err);
         showToast("تعذر توليد صورة الإيصال HD");
       }
+    }
+
+    async function switchImagePreviewPaperWidth(paperMm) {
+      if (!currentPreviewNoteObject) return;
+      await openNoteImagePreview(currentPreviewNoteObject, paperMm);
     }
 
     function closeReceiptImageModal() {
@@ -3647,18 +4489,20 @@
       ctx.restore();
     }
 
-    async function generateHdReceiptPng(note) {
+    async function generateHdReceiptPng(note, requestedPaperMm = 58) {
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (_) {}
       }
 
-      // 384px = العرض القياسي لرأس الطابعة الحرارية 58mm (بمضاعف 2x = 768px HD حاد دون إهدار)
+      const paperMm = Number(requestedPaperMm) >= 70 ? 80 : 58;
+      const is80 = paperMm === 80;
+      // 58mm HD = 384*2 (768px)، 80mm HD = 540*2 (1080px Full HD) حاد بالأسود الصافي دون فراغات
       const HD_SCALE = 2;
-      const LOGICAL_W = 384;
-      const SIDE_PAD = 8;
-      const TOP_PAD = 6;
-      const BOTTOM_PAD = 6;
-      const CONTENT_W = LOGICAL_W - SIDE_PAD * 2; // 368px
+      const LOGICAL_W = is80 ? 540 : 384;
+      const SIDE_PAD = is80 ? 12 : 8;
+      const TOP_PAD = is80 ? 8 : 6;
+      const BOTTOM_PAD = is80 ? 8 : 6;
+      const CONTENT_W = LOGICAL_W - SIDE_PAD * 2;
       const FONT_FAMILY = "'Noto Sans Arabic', 'Tahoma', 'Arial', 'Amiri', sans-serif";
 
       const measureCanvas = document.createElement("canvas");
@@ -3674,23 +4518,26 @@
 
       // قياس صف الرأس الواحد (العنوان + اسم الملاحظة + التاريخ في صف واحد)
       const storeLabel = "بقالة العزي";
-      mCtx.font = `700 13.5px ${FONT_FAMILY}`;
-      const storeBoxW = Math.ceil(mCtx.measureText(storeLabel).width) + 14;
-      mCtx.font = `700 13px ${FONT_FAMILY}`;
+      const storeFontSize = is80 ? 16 : 13.5;
+      const dateFontSize = is80 ? 15 : 13;
+      const titleFontSize = is80 ? 18 : 15;
+      mCtx.font = `700 ${storeFontSize}px ${FONT_FAMILY}`;
+      const storeBoxW = Math.ceil(mCtx.measureText(storeLabel).width) + (is80 ? 18 : 14);
+      mCtx.font = `700 ${dateFontSize}px ${FONT_FAMILY}`;
       const dateW = dateStr ? Math.ceil(mCtx.measureText(dateStr).width) : 0;
 
-      const middleMaxW = Math.max(84, CONTENT_W - storeBoxW - dateW - 12);
-      mCtx.font = `700 15px ${FONT_FAMILY}`;
+      const middleMaxW = Math.max(84, CONTENT_W - storeBoxW - dateW - 14);
+      mCtx.font = `700 ${titleFontSize}px ${FONT_FAMILY}`;
       const titleLines = wrapCanvasArabicText(mCtx, `#${note.serialNumber} ${note.title}`, middleMaxW);
-      const HEADER_LINE_H = 19;
-      const HEADER_H = Math.max(24, titleLines.length * HEADER_LINE_H + 4);
+      const HEADER_LINE_H = is80 ? 22 : 19;
+      const HEADER_H = Math.max(is80 ? 28 : 24, titleLines.length * HEADER_LINE_H + 4);
 
       const useTwoHalves = rightFilled.length > 0 && leftFilled.length > 0;
       const singleSideRows = useTwoHalves ? [] : [...rightFilled, ...leftFilled];
 
       function measureThermalHalf(rows, totalHalfW, isSingle) {
-        const fontSize = isSingle ? 17.5 : 15.5;
-        const headSize = isSingle ? 14 : 13;
+        const fontSize = isSingle ? (is80 ? 21 : 17.5) : (is80 ? 18.5 : 15.5);
+        const headSize = isSingle ? (is80 ? 16.5 : 14) : (is80 ? 15 : 13);
         mCtx.font = `700 ${headSize}px ${FONT_FAMILY}`;
         const headQtyW = mCtx.measureText("العدد").width;
 
@@ -3700,11 +4547,13 @@
           name: String((r.name || "").trim())
         }));
         const maxQtyTextW = normalizedRows.reduce((mx, r) => Math.max(mx, mCtx.measureText(r.qty).width), headQtyW);
-        const qtyW = Math.min(isSingle ? 86 : 68, Math.max(isSingle ? 40 : 34, Math.ceil(maxQtyTextW) + 12));
-        const nameW = Math.max(48, totalHalfW - qtyW);
+        const minQ = isSingle ? (is80 ? 52 : 40) : (is80 ? 44 : 34);
+        const maxQ = isSingle ? (is80 ? 112 : 86) : (is80 ? 88 : 68);
+        const qtyW = Math.min(maxQ, Math.max(minQ, Math.ceil(maxQtyTextW) + 12));
+        const nameW = Math.max(52, totalHalfW - qtyW);
         const textMaxW = nameW - 8;
         const lineH = Math.round(fontSize * 1.18);
-        const minRowH = isSingle ? 24 : 22;
+        const minRowH = isSingle ? (is80 ? 29 : 24) : (is80 ? 26 : 22);
 
         const measured = normalizedRows.map(r => {
           const lines = wrapCanvasArabicText(mCtx, r.name || " ", textMaxW);
@@ -3712,12 +4561,12 @@
           return { qty: r.qty, lines, rowH, lineH };
         });
 
-        const headH = isSingle ? 22 : 20;
+        const headH = isSingle ? (is80 ? 26 : 22) : (is80 ? 24 : 20);
         const tableH = headH + measured.reduce((s, x) => s + x.rowH, 0);
         return { qtyW, nameW, headH, headSize, fontSize, rows: measured, tableH };
       }
 
-      const COL_GAP = 6;
+      const COL_GAP = is80 ? 8 : 6;
       const HALF_W = (CONTENT_W - COL_GAP) / 2;
       let rightHalfMeta = null;
       let leftHalfMeta = null;
@@ -3732,35 +4581,36 @@
         singleHalfMeta = measureThermalHalf(singleSideRows, CONTENT_W, true);
         tableSectionH = singleHalfMeta.tableH;
       } else if (!bodyRaw) {
-        tableSectionH = 24;
+        tableSectionH = is80 ? 28 : 24;
       }
 
       let bodyParagraphLines = [];
       let bodySectionH = 0;
-      const BODY_LINE_H = 19;
+      const bodyFontSize = is80 ? 17 : 14.5;
+      const BODY_LINE_H = is80 ? 22 : 19;
       if (bodyRaw) {
-        mCtx.font = `700 14.5px ${FONT_FAMILY}`;
+        mCtx.font = `700 ${bodyFontSize}px ${FONT_FAMILY}`;
         bodyRaw.split(/\r?\n/).forEach(para => {
           if (!para.trim()) {
             bodyParagraphLines.push("");
           } else {
-            bodyParagraphLines.push(...wrapCanvasArabicText(mCtx, para, CONTENT_W - 14));
+            bodyParagraphLines.push(...wrapCanvasArabicText(mCtx, para, CONTENT_W - 16));
           }
         });
         bodySectionH = bodyParagraphLines.length * BODY_LINE_H + 10;
       }
 
       const showFooter = stats.itemCount > 0;
-      const FOOTER_H = showFooter ? 20 : 0;
+      const FOOTER_H = showFooter ? (is80 ? 24 : 20) : 0;
 
       let LOGICAL_H = TOP_PAD + HEADER_H + 6;
       if (tableSectionH > 0) LOGICAL_H += tableSectionH + 5;
       if (bodySectionH > 0) LOGICAL_H += bodySectionH + 5;
       if (showFooter) LOGICAL_H += FOOTER_H + 4;
       LOGICAL_H += BOTTOM_PAD;
-      LOGICAL_H = Math.min(2000, LOGICAL_H);
+      LOGICAL_H = Math.min(2400, LOGICAL_H);
 
-      const SAFE_HD_SCALE = LOGICAL_H * HD_SCALE > 4096 ? Math.max(1.5, +(4096 / LOGICAL_H).toFixed(2)) : HD_SCALE;
+      const SAFE_HD_SCALE = LOGICAL_H * HD_SCALE > 4800 ? Math.max(1.5, +(4800 / LOGICAL_H).toFixed(2)) : HD_SCALE;
 
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(LOGICAL_W * SAFE_HD_SCALE);
@@ -3778,19 +4628,19 @@
       let cursorY = TOP_PAD;
 
       // صف الرأس الواحد: العنوان (يمين) + اسم الملاحظة (وسط) + التاريخ (يسار)
-      const badgeH = 20;
+      const badgeH = is80 ? 24 : 20;
       const badgeTop = cursorY + (HEADER_H - badgeH) / 2;
       ctx.fillStyle = "#000000";
       ctx.fillRect(rightEdge - storeBoxW, badgeTop, storeBoxW, badgeH);
       ctx.fillStyle = "#ffffff";
-      ctx.font = `700 13.5px ${FONT_FAMILY}`;
+      ctx.font = `700 ${storeFontSize}px ${FONT_FAMILY}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(storeLabel, rightEdge - storeBoxW / 2, badgeTop + badgeH / 2);
 
       if (dateStr) {
         ctx.fillStyle = "#000000";
-        ctx.font = `700 13px ${FONT_FAMILY}`;
+        ctx.font = `700 ${dateFontSize}px ${FONT_FAMILY}`;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillText(dateStr, leftEdge, cursorY + HEADER_H / 2);
@@ -3798,7 +4648,7 @@
 
       const middleCenterX = leftEdge + dateW + (rightEdge - storeBoxW - (leftEdge + dateW)) / 2;
       ctx.fillStyle = "#000000";
-      ctx.font = `700 15px ${FONT_FAMILY}`;
+      ctx.font = `700 ${titleFontSize}px ${FONT_FAMILY}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const totalTitleH = titleLines.length * HEADER_LINE_H;
@@ -3809,7 +4659,7 @@
 
       cursorY += HEADER_H + 2;
       ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = is80 ? 2.2 : 2;
       ctx.beginPath();
       ctx.moveTo(leftEdge, cursorY);
       ctx.lineTo(rightEdge, cursorY);
@@ -3829,14 +4679,14 @@
 
         let rowY = y + meta.headH;
         ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = is80 ? 2.0 : 1.8;
         ctx.beginPath();
         ctx.moveTo(x, rowY);
         ctx.lineTo(x + totalW, rowY);
         ctx.stroke();
 
         ctx.font = `700 ${meta.fontSize}px ${FONT_FAMILY}`;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = is80 ? 1.4 : 1.2;
         meta.rows.forEach(row => {
           ctx.fillStyle = "#000000";
           ctx.textAlign = "center";
@@ -3856,7 +4706,7 @@
           ctx.stroke();
         });
 
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = is80 ? 1.6 : 1.4;
         ctx.strokeRect(x, y, totalW, meta.tableH);
         ctx.beginPath();
         ctx.moveTo(splitX, y);
@@ -3873,7 +4723,7 @@
         cursorY += tableSectionH + 5;
       } else if (!bodyRaw) {
         ctx.fillStyle = "#000000";
-        ctx.font = `700 15px ${FONT_FAMILY}`;
+        ctx.font = `700 ${bodyFontSize}px ${FONT_FAMILY}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("لا توجد أصناف مدخلة", LOGICAL_W / 2, cursorY + 12);
@@ -3882,11 +4732,11 @@
 
       if (bodyRaw) {
         ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = is80 ? 1.5 : 1.3;
         ctx.strokeRect(leftEdge, cursorY, CONTENT_W, bodySectionH);
 
         ctx.fillStyle = "#000000";
-        ctx.font = `700 14.5px ${FONT_FAMILY}`;
+        ctx.font = `700 ${bodyFontSize}px ${FONT_FAMILY}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         let textY = cursorY + 5;
@@ -3900,7 +4750,7 @@
       // عدم طباعة تذييل فارغ
       if (showFooter) {
         ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = is80 ? 2.0 : 1.8;
         ctx.beginPath();
         ctx.moveTo(leftEdge, cursorY);
         ctx.lineTo(rightEdge, cursorY);
@@ -3908,7 +4758,7 @@
         cursorY += 3;
 
         ctx.fillStyle = "#000000";
-        ctx.font = `700 13.5px ${FONT_FAMILY}`;
+        ctx.font = `700 ${is80 ? 15.5 : 13.5}px ${FONT_FAMILY}`;
         ctx.textBaseline = "top";
         ctx.textAlign = "right";
         ctx.fillText(`الأصناف: ${stats.itemCount}`, rightEdge, cursorY);
@@ -3917,11 +4767,12 @@
       }
 
       const dataUrl = canvas.toDataURL("image/png");
-      const fileName = `AlEzzi_58mm_Note_${note.serialNumber}.png`;
+      const fileName = `AlEzzi_${paperMm}mm_HD_Note_${note.serialNumber}.png`;
       return {
         dataUrl,
         width: canvas.width,
         height: canvas.height,
+        paperMm,
         fileName,
         title: `${note.title} (#${note.serialNumber})`
       };
@@ -4054,9 +4905,24 @@
         </div>`;
     }
 
-    function preparePrintReceiptLayout() {
+    function applyPrintPageStyle(paperMm) {
+      const normalized = Number(paperMm) >= 70 ? 80 : 58;
+      const styleEl = document.getElementById("dynamicPrintPageStyle");
+      if (styleEl) {
+        styleEl.textContent = `@media print { @page { size: ${normalized}mm auto; margin: 0mm; } }`;
+      }
+      if (document.body) {
+        document.body.classList.toggle("print-paper-80mm", normalized === 80);
+      }
+      return normalized;
+    }
+
+    function preparePrintReceiptLayout(requestedPaperMm) {
       const printRoot = document.getElementById("printOnlyReceipt");
       if (!printRoot) return 60;
+
+      const paperMm = applyPrintPageStyle(requestedPaperMm || getPreferredPaperWidthMm());
+      const sheetWidthCss = paperMm === 80 ? "76mm" : "55.5mm";
 
       const note = getActiveNote();
       const noteTitle = (note && note.title ? note.title : (document.getElementById("noteTitleInput")?.value || "ملاحظة")).trim();
@@ -4105,7 +4971,7 @@
       // قياس الارتفاع الفعلي بالملليمتر بدقة لتتوقف الطابعة فور انتهاء البيانات دون ورق مهدر
       const prevStyle = printRoot.getAttribute("style") || "";
       printRoot.style.cssText =
-        "position:fixed;left:-9999px;top:0;display:block;width:55.5mm;max-width:55.5mm;padding:0.8mm 0.4mm 0;background:#fff;visibility:hidden;direction:rtl;";
+        `position:fixed;left:-9999px;top:0;display:block;width:${sheetWidthCss};max-width:${sheetWidthCss};padding:0.8mm 0.4mm 0;background:#fff;visibility:hidden;direction:rtl;`;
       const measuredPx = Math.max(60, printRoot.getBoundingClientRect().height || printRoot.scrollHeight || 90);
       if (prevStyle) {
         printRoot.setAttribute("style", prevStyle);
@@ -4113,7 +4979,7 @@
         printRoot.removeAttribute("style");
       }
 
-      return Math.min(1200, Math.max(24, Math.ceil((measuredPx * 25.4) / 96) + 3));
+      return Math.min(1400, Math.max(24, Math.ceil((measuredPx * 25.4) / 96) + 3));
     }
 
     function restorePrintReceiptLayout() {
@@ -4123,8 +4989,22 @@
       }
     }
 
-    window.addEventListener("beforeprint", preparePrintReceiptLayout);
+    window.addEventListener("beforeprint", () => preparePrintReceiptLayout(getPreferredPaperWidthMm()));
     window.addEventListener("afterprint", restorePrintReceiptLayout);
+
+    function openPrintSizeModal() {
+      const preferred = getPreferredPaperWidthMm();
+      const btn58 = document.getElementById("printChoiceBtn_58");
+      const btn80 = document.getElementById("printChoiceBtn_80");
+      if (btn58) btn58.classList.toggle("is-preferred", preferred !== 80);
+      if (btn80) btn80.classList.toggle("is-preferred", preferred === 80);
+      document.getElementById("printSizeModalBackdrop").classList.remove("hidden");
+    }
+
+    function closePrintSizeModal() {
+      const backdrop = document.getElementById("printSizeModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
 
     function printCurrentNote() {
       const note = getActiveNote();
@@ -4132,6 +5012,18 @@
         showToast("افتح ملاحظة أولاً للطباعة");
         return;
       }
+      flushSaveActiveNote();
+      openPrintSizeModal();
+    }
+
+    function executePrintCurrentNote(requestedPaperMm) {
+      closePrintSizeModal();
+      const note = getActiveNote();
+      if (!note) {
+        showToast("افتح ملاحظة أولاً للطباعة");
+        return;
+      }
+      const paperMm = setPreferredPaperWidthMm(requestedPaperMm);
       flushSaveActiveNote();
 
       const noteTitle = (note.title || document.getElementById("noteTitleInput")?.value || "ملاحظة").trim();
@@ -4144,19 +5036,30 @@
       const bodyRaw = String(note.bodyText ?? document.getElementById("noteBodyTextarea")?.value ?? "").trim();
       const stats = getNoteItemStats(note);
 
-      if (window.AndroidBridge && typeof window.AndroidBridge.printThermal58mm === "function") {
+      const payload = {
+        storeName: "بقالة العزي",
+        title: noteTitle,
+        serialNumber: note.serialNumber,
+        dateText: formatShortThermalDate(note.updatedAt),
+        rightRows: rightFilled,
+        leftRows: leftFilled,
+        bodyText: bodyRaw,
+        itemCount: stats.itemCount,
+        totalQty: stats.totalQty
+      };
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.printThermalReceipt === "function") {
         try {
-          const payload = {
-            storeName: "بقالة العزي",
-            title: noteTitle,
-            serialNumber: note.serialNumber,
-            dateText: formatShortThermalDate(note.updatedAt),
-            rightRows: rightFilled,
-            leftRows: leftFilled,
-            bodyText: bodyRaw,
-            itemCount: stats.itemCount,
-            totalQty: stats.totalQty
-          };
+          if (window.AndroidBridge.printThermalReceipt(JSON.stringify(payload), paperMm)) {
+            return;
+          }
+        } catch (err) {
+          console.warn("AndroidBridge printThermalReceipt failed:", err);
+        }
+      }
+
+      if (paperMm === 58 && window.AndroidBridge && typeof window.AndroidBridge.printThermal58mm === "function") {
+        try {
           if (window.AndroidBridge.printThermal58mm(JSON.stringify(payload))) {
             return;
           }
@@ -4165,7 +5068,17 @@
         }
       }
 
-      const exactMm = preparePrintReceiptLayout();
+      const exactMm = preparePrintReceiptLayout(paperMm);
+      if (window.AndroidBridge && typeof window.AndroidBridge.printReceiptWithPaper === "function") {
+        try {
+          if (window.AndroidBridge.printReceiptWithPaper(note.title, exactMm, paperMm)) {
+            setTimeout(restorePrintReceiptLayout, 1500);
+            return;
+          }
+        } catch (err) {
+          console.warn("AndroidBridge printReceiptWithPaper failed:", err);
+        }
+      }
       if (window.AndroidBridge && typeof window.AndroidBridge.printReceiptWithSize === "function") {
         try {
           if (window.AndroidBridge.printReceiptWithSize(note.title, exactMm)) {
@@ -4413,11 +5326,19 @@
 
     function showInlineWordBar(inputEl, text, side, index) {
       const bar = document.getElementById("inlineWordBar");
-      const norm = normalizeArabic(text);
-      const groups = buildSmartGroups(savedItems).filter(g =>
-        normalizeArabic(g.baseTitle).includes(norm) ||
-        g.variants.some(v => normalizeArabic(v).includes(norm))
-      );
+      const groups = buildSmartGroups(savedItems)
+        .map(g => {
+          const baseScore = scoreTextSmartMatch(g.baseTitle, text);
+          let bestScore = baseScore.matched ? baseScore.score : 0;
+          g.variants.forEach(v => {
+            const vr = scoreTextSmartMatch(v, text);
+            if (vr.matched) bestScore = Math.max(bestScore, vr.score);
+          });
+          return { group: g, score: bestScore };
+        })
+        .filter(entry => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(entry => entry.group);
 
       if (groups.length === 0) {
         hideInlineWordBar();
@@ -4463,6 +5384,15 @@
       bar.style.left = `${Math.round(left)}px`;
     }
 
+    function clearSuggestionsBoxSearch() {
+      const input = document.getElementById("suggestionsSearchInput");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      renderSuggestionsBoxGrid();
+    }
+
     function toggleSuggestionsBox() {
       hideInlineWordBar();
       if (!getActiveNote()) {
@@ -4485,6 +5415,8 @@
 
       activeTarget = { side, index: idx };
       document.getElementById("boxTargetSideLabel").textContent = side === "right" ? "الشق الأيمن" : "الشق الأيسر";
+      const sInput = document.getElementById("suggestionsSearchInput");
+      if (sInput) sInput.value = "";
       renderSuggestionsBoxGrid();
       backdrop.classList.remove("hidden");
     }
@@ -4525,8 +5457,37 @@
 
     function renderSuggestionsBoxGrid() {
       const grid = document.getElementById("suggestionsBoxGrid");
-      const groups = buildSmartGroups(savedItems);
+      const searchEl = document.getElementById("suggestionsSearchInput");
+      const clearEl = document.getElementById("clearSuggestionsSearchBtn");
+      const rawQuery = searchEl ? searchEl.value.trim() : "";
+      if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
+
+      const allGroups = buildSmartGroups(savedItems);
+      const groups = rawQuery
+        ? allGroups
+            .map(g => {
+              const titleRes = scoreTextSmartMatch(g.baseTitle, rawQuery);
+              let best = titleRes.matched ? titleRes.score : 0;
+              g.variants.forEach(v => {
+                const vr = scoreTextSmartMatch(v, rawQuery);
+                if (vr.matched) best = Math.max(best, vr.score);
+              });
+              return { group: g, score: best };
+            })
+            .filter(x => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map(x => x.group)
+        : allGroups;
+
       grid.innerHTML = "";
+
+      if (groups.length === 0) {
+        const msg = document.createElement("div");
+        msg.style.cssText = "grid-column:1/-1;text-align:center;padding:16px 8px;font-size:12.5px;font-weight:700;color:#64748b;";
+        msg.textContent = rawQuery ? `لا توجد أصناف مطابقة لـ «${rawQuery}»` : "لا توجد اقتراحات محفوظة بعد";
+        grid.appendChild(msg);
+        return;
+      }
 
       groups.forEach(group => {
         const hasMultiple = group.variants.length > 1;
@@ -4536,11 +5497,11 @@
         if (hasMultiple) {
           const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v)).join(" / ");
           card.innerHTML = `
-            <div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${escapeHtml(group.baseTitle)}</div>
-            <div style="font-weight:700;color:#92400e;font-size:11px;text-align:center;overflow-wrap:anywhere;margin-top:2px;">${escapeHtml(labels)}</div>
+            <div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.baseTitle, rawQuery) : escapeHtml(group.baseTitle)}</div>
+            <div style="font-weight:700;color:#92400e;font-size:11px;text-align:center;overflow-wrap:anywhere;margin-top:2px;">${rawQuery ? highlightSmartMatches(labels, rawQuery) : escapeHtml(labels)}</div>
           `;
         } else {
-          card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${escapeHtml(group.variants[0])}</div>`;
+          card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.variants[0], rawQuery) : escapeHtml(group.variants[0])}</div>`;
         }
 
         if (manageMode) {
@@ -5410,7 +6371,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.13)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.15)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -5710,6 +6671,11 @@
     };
 
     window.handleAndroidBack = function () {
+      const smartSearchBackdrop = document.getElementById("smartSearchModalBackdrop");
+      if (smartSearchBackdrop && !smartSearchBackdrop.classList.contains("hidden")) {
+        closeSmartSearchModal();
+        return true;
+      }
       const copyPasteBackdrop = document.getElementById("copyPasteModalBackdrop");
       if (copyPasteBackdrop && !copyPasteBackdrop.classList.contains("hidden")) {
         closeCopyPasteModal();
@@ -5718,6 +6684,11 @@
       const backupBackdrop = document.getElementById("backupModalBackdrop");
       if (backupBackdrop && !backupBackdrop.classList.contains("hidden")) {
         closeBackupModal();
+        return true;
+      }
+      const printSizeBackdrop = document.getElementById("printSizeModalBackdrop");
+      if (printSizeBackdrop && !printSizeBackdrop.classList.contains("hidden")) {
+        closePrintSizeModal();
         return true;
       }
       const imageBackdrop = document.getElementById("receiptImageModalBackdrop");
@@ -5759,9 +6730,11 @@
         closeVariantModal();
         hideSuggestionsBox();
         closeConfirmModal();
+        closePrintSizeModal();
         closeReceiptImageModal();
         closeBackupModal();
         closeCopyPasteModal();
+        closeSmartSearchModal();
       }
     });
 

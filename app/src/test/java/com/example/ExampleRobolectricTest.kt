@@ -34,12 +34,12 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1106)
+    assertTrue(BuildConfig.VERSION_CODE >= 1108)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
   @Test
-  fun `index html enforces centered contained cells, 58mm print sheet, and responsive grids`() {
+  fun `index html enforces centered contained cells, dual 58mm and 80mm print, HD image, and smart search`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
     assertTrue(html.contains(".name-cell-area"))
@@ -47,28 +47,47 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("vertical-align: middle;"))
     assertTrue(html.contains("overflow-wrap: anywhere;"))
     assertTrue(html.contains("size: 58mm auto;"))
+    assertTrue(html.contains("print-paper-80mm"))
     assertTrue(html.contains("id=\"printOnlyReceipt\""))
-    assertTrue(html.contains("printThermal58mm"))
+    assertTrue(html.contains("id=\"printSizeModalBackdrop\""))
+    assertTrue(html.contains("id=\"imgPaperBtn_58\""))
+    assertTrue(html.contains("id=\"imgPaperBtn_80\""))
+    assertTrue(html.contains("printThermalReceipt"))
     assertTrue(html.contains("pt-top-row"))
+    assertTrue(html.contains("id=\"smartSearchModalBackdrop\""))
+    assertTrue(html.contains("id=\"suggestionsSearchInput\""))
+    assertTrue(html.contains("scoreNoteSmartSearch"))
+    assertTrue(html.contains("highlightSmartMatches"))
+    assertTrue(html.contains("smart-hit"))
   }
 
   @Test
-  fun `native 58mm thermal adapter sizes receipt tightly to data without empty footer`() {
+  fun `native 58mm and 80mm thermal adapter sizes receipt tightly to data without empty footer`() {
     val emptyPayload =
       ThermalReceiptPayload.fromJson(
         """{"storeName":"بقالة العزي","title":"فارغة","serialNumber":1,"dateText":"2026/12/06","rightRows":[],"leftRows":[],"bodyText":"","itemCount":0,"totalQty":0}"""
       )
     assertNotNull(emptyPayload)
-    val emptyAdapter = Thermal58mmPrintDocumentAdapter("empty", emptyPayload!!)
-    assertTrue("Empty 58mm receipt should stay compact (${emptyAdapter.measuredHeightMm}mm)", emptyAdapter.measuredHeightMm <= 30)
+    val empty58 = ThermalPrintDocumentAdapter("empty58", emptyPayload!!, 58)
+    assertEquals(58, empty58.paperWidthMm)
+    assertEquals(164, empty58.pageWidthPt)
+    assertTrue("Empty 58mm receipt should stay compact (${empty58.measuredHeightMm}mm)", empty58.measuredHeightMm <= 30)
+
+    val empty80 = ThermalPrintDocumentAdapter("empty80", emptyPayload, 80)
+    assertEquals(80, empty80.paperWidthMm)
+    assertEquals(227, empty80.pageWidthPt)
+    assertTrue("Empty 80mm receipt should stay compact (${empty80.measuredHeightMm}mm)", empty80.measuredHeightMm <= 32)
 
     val shortPayload =
       ThermalReceiptPayload.fromJson(
         """{"storeName":"بقالة العزي","title":"نواقص الصباح","serialNumber":2,"dateText":"2026/12/06","rightRows":[{"qty":"2","name":"سكر"},{"qty":"1","name":"شاي"}],"leftRows":[],"bodyText":"","itemCount":2,"totalQty":3}"""
       )
     assertNotNull(shortPayload)
-    val shortAdapter = Thermal58mmPrintDocumentAdapter("short", shortPayload!!)
-    assertTrue("Short 58mm receipt must stop tightly after data (${shortAdapter.measuredHeightMm}mm)", shortAdapter.measuredHeightMm in 22..50)
+    val short58 = ThermalPrintDocumentAdapter("short58", shortPayload!!, 58)
+    assertTrue("Short 58mm receipt must stop tightly after data (${short58.measuredHeightMm}mm)", short58.measuredHeightMm in 22..50)
+
+    val short80 = ThermalPrintDocumentAdapter("short80", shortPayload, 80)
+    assertTrue("Short 80mm receipt must stop tightly after data (${short80.measuredHeightMm}mm)", short80.measuredHeightMm in 22..56)
   }
 
   @Test

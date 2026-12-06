@@ -747,23 +747,30 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
-  fun printThermal58mm(payloadJson: String?): Boolean {
+  fun printThermal58mm(payloadJson: String?): Boolean = printThermalReceipt(payloadJson, 58)
+
+  @JavascriptInterface
+  fun printThermal80mm(payloadJson: String?): Boolean = printThermalReceipt(payloadJson, 80)
+
+  @JavascriptInterface
+  fun printThermalReceipt(payloadJson: String?, paperWidthMm: Int): Boolean {
     val receipt = ThermalReceiptPayload.fromJson(payloadJson) ?: return false
+    val normalizedMm = if (paperWidthMm >= 70) 80 else 58
     return try {
       webView.post {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
           ?: return@post
         val safeTitle = receipt.title.trim().ifEmpty { "إيصال_نواقص_العزي" }
         val sanitizedJobName = safeTitle.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40)
-        val adapter = Thermal58mmPrintDocumentAdapter(sanitizedJobName, receipt)
-        val exactHeightMm = adapter.measuredHeightMm.coerceIn(20, 1200)
-        // 58mm thermal paper width = 2283 mils (58 / 25.4 * 1000)
-        val widthMils = 2283
+        val adapter = ThermalPrintDocumentAdapter(sanitizedJobName, receipt, normalizedMm)
+        val exactHeightMm = adapter.measuredHeightMm.coerceIn(20, 1400)
+        // 58mm = 2283 mils, 80mm = 3150 mils
+        val widthMils = if (normalizedMm == 80) 3150 else 2283
         val heightMils = ((exactHeightMm / 25.4f) * 1000f).roundToInt().coerceAtLeast(787)
         val receiptMediaSize =
           PrintAttributes.MediaSize(
-            "THERMAL_RECEIPT_58MM",
-            "إيصال حراري 58mm",
+            if (normalizedMm == 80) "THERMAL_RECEIPT_80MM" else "THERMAL_RECEIPT_58MM",
+            if (normalizedMm == 80) "إيصال حراري 80mm" else "إيصال حراري 58mm",
             widthMils,
             heightMils,
           )
@@ -782,24 +789,28 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
-  fun printReceipt(): Boolean = printReceiptWithSize(null, 60)
+  fun printReceipt(): Boolean = printReceiptWithPaper(null, 60, 58)
 
   @JavascriptInterface
-  fun printReceiptWithSize(title: String?, heightMm: Int): Boolean {
+  fun printReceiptWithSize(title: String?, heightMm: Int): Boolean =
+    printReceiptWithPaper(title, heightMm, 58)
+
+  @JavascriptInterface
+  fun printReceiptWithPaper(title: String?, heightMm: Int, paperWidthMm: Int): Boolean {
+    val normalizedMm = if (paperWidthMm >= 70) 80 else 58
     return try {
       webView.post {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
           ?: return@post
         val safeTitle = title?.trim().orEmpty().ifEmpty { "إيصال_نواقص_العزي" }
         val sanitizedJobName = safeTitle.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40)
-        val clampedMm = heightMm.coerceIn(20, 1200)
-        // 58mm thermal paper width = 2283 mils (58 / 25.4 * 1000)
-        val widthMils = 2283
+        val clampedMm = heightMm.coerceIn(20, 1400)
+        val widthMils = if (normalizedMm == 80) 3150 else 2283
         val heightMils = ((clampedMm / 25.4f) * 1000f).roundToInt().coerceAtLeast(787)
         val receiptMediaSize =
           PrintAttributes.MediaSize(
-            "THERMAL_RECEIPT_58MM",
-            "إيصال حراري 58mm",
+            if (normalizedMm == 80) "THERMAL_RECEIPT_80MM" else "THERMAL_RECEIPT_58MM",
+            if (normalizedMm == 80) "إيصال حراري 80mm" else "إيصال حراري 58mm",
             widthMils,
             heightMils,
           )
@@ -1134,22 +1145,32 @@ data class ThermalReceiptPayload(
 }
 
 /**
- * محرك طباعة PDF متجه حقيقي بمقاس 58mm (384 نقطة عرض حرارية)
+ * محرك طباعة PDF متجه حقيقي بمقاسين: 58mm (384 نقطة) أو 80mm (576 نقطة)
  * يضمن وضوحاً تاماً بالأسود الصافي وتوقفاً دقيقاً فور انتهاء البيانات دون تذييل فارغ أو ورق مهدر.
  */
-class Thermal58mmPrintDocumentAdapter(
+open class ThermalPrintDocumentAdapter(
   private val jobName: String,
   private val receipt: ThermalReceiptPayload,
+  requestedPaperMm: Int = 58,
 ) : PrintDocumentAdapter() {
 
-  private companion object {
-    const val LOGICAL_WIDTH = 384f
-    const val SIDE_PAD = 8f
-    const val TOP_PAD = 4f
-    const val BOTTOM_PAD = 4f
-    const val CONTENT_WIDTH = LOGICAL_WIDTH - SIDE_PAD * 2f // 368px
-    const val PAGE_WIDTH_PT = 164 // 58mm in PostScript points (58 / 25.4 * 72)
-  }
+  val paperWidthMm: Int = if (requestedPaperMm >= 70) 80 else 58
+  private val is80mm: Boolean = paperWidthMm == 80
+
+  val logicalWidth: Float = if (is80mm) 576f else 384f
+  val pageWidthPt: Int = if (is80mm) 227 else 164 // 80mm=227pt, 58mm=164pt
+  private val sidePad: Float = if (is80mm) 12f else 8f
+  private val topPad: Float = if (is80mm) 6f else 4f
+  private val bottomPad: Float = if (is80mm) 6f else 4f
+  private val contentWidth: Float = logicalWidth - sidePad * 2f
+
+  private val storeFontSize: Float = if (is80mm) 17.5f else 14.5f
+  private val dateFontSize: Float = if (is80mm) 16.5f else 14f
+  private val titleFontSize: Float = if (is80mm) 19.5f else 16f
+  private val bodyFontSize: Float = if (is80mm) 18.5f else 16f
+  private val footerFontSize: Float = if (is80mm) 17.5f else 14.5f
+  private val colGap: Float = if (is80mm) 8f else 6f
+  private val badgeH: Float = if (is80mm) 26f else 22f
 
   private data class MeasuredTableRow(
     val qtyLayout: StaticLayout,
@@ -1161,6 +1182,7 @@ class Thermal58mmPrintDocumentAdapter(
     val qtyW: Float,
     val nameW: Float,
     val headH: Float,
+    val headSize: Float,
     val rows: List<MeasuredTableRow>,
     val totalH: Float,
   )
@@ -1203,14 +1225,14 @@ class Thermal58mmPrintDocumentAdapter(
     Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = AndroidColor.BLACK
       style = Paint.Style.STROKE
-      strokeWidth = 1.4f
+      strokeWidth = if (is80mm) 1.6f else 1.4f
     }
 
   private val rulePaint =
     Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = AndroidColor.BLACK
       style = Paint.Style.STROKE
-      strokeWidth = 2.0f
+      strokeWidth = if (is80mm) 2.2f else 2.0f
     }
 
   private fun makeTextPaint(size: Float, color: Int = AndroidColor.BLACK): TextPaint =
@@ -1234,46 +1256,76 @@ class Thermal58mmPrintDocumentAdapter(
     halfW: Float,
     isSingle: Boolean,
   ): MeasuredHalf {
-    val fontSize = if (isSingle) 19f else 17f
-    val headSize = if (isSingle) 15.5f else 14.5f
+    val fontSize =
+      if (isSingle) {
+        if (is80mm) 23f else 19f
+      } else {
+        if (is80mm) 20f else 17f
+      }
+    val headSize =
+      if (isSingle) {
+        if (is80mm) 18.5f else 15.5f
+      } else {
+        if (is80mm) 17f else 14.5f
+      }
     val itemPaint = makeTextPaint(fontSize)
     val headPaint = makeTextPaint(headSize)
 
     val headQtyW = headPaint.measureText("العدد")
     val maxQtyTextW =
       rows.maxOfOrNull { itemPaint.measureText(it.qty) } ?: headQtyW
-    val minQtyW = if (isSingle) 44f else 36f
-    val maxQtyW = if (isSingle) 92f else 72f
+    val minQtyW =
+      if (isSingle) {
+        if (is80mm) 56f else 44f
+      } else {
+        if (is80mm) 48f else 36f
+      }
+    val maxQtyW =
+      if (isSingle) {
+        if (is80mm) 120f else 92f
+      } else {
+        if (is80mm) 94f else 72f
+      }
     val qtyW = min(maxQtyW, max(minQtyW, max(headQtyW, maxQtyTextW) + 12f))
-    val nameW = max(48f, halfW - qtyW)
+    val nameW = max(56f, halfW - qtyW)
 
-    val headH = if (isSingle) 24f else 22f
+    val headH =
+      if (isSingle) {
+        if (is80mm) 28f else 24f
+      } else {
+        if (is80mm) 26f else 22f
+      }
+    val minRowH =
+      if (isSingle) {
+        if (is80mm) 31f else 26f
+      } else {
+        if (is80mm) 28f else 24f
+      }
     val measuredRows =
       rows.map { r ->
         val qLayout = buildCenteredLayout(r.qty, itemPaint, (qtyW - 4f).roundToInt())
         val nLayout = buildCenteredLayout(r.name.ifEmpty { " " }, itemPaint, (nameW - 8f).roundToInt())
-        val minRowH = if (isSingle) 26f else 24f
         val rowH = max(minRowH, max(qLayout.height, nLayout.height) + 8f)
         MeasuredTableRow(qLayout, nLayout, rowH)
       }
     val totalH = headH + measuredRows.sumOf { it.rowH.toDouble() }.toFloat()
-    return MeasuredHalf(qtyW, nameW, headH, measuredRows, totalH)
+    return MeasuredHalf(qtyW, nameW, headH, headSize, measuredRows, totalH)
   }
 
   private val computed: PrecomputedLayout by lazy {
-    val storePaint = makeTextPaint(14.5f, AndroidColor.WHITE)
-    val datePaint = makeTextPaint(14f)
-    val titlePaint = makeTextPaint(16f)
+    val storePaint = makeTextPaint(storeFontSize, AndroidColor.WHITE)
+    val datePaint = makeTextPaint(dateFontSize)
+    val titlePaint = makeTextPaint(titleFontSize)
 
     val storeText = receipt.storeName
-    val storeBoxW = storePaint.measureText(storeText) + 14f
+    val storeBoxW = storePaint.measureText(storeText) + (if (is80mm) 18f else 14f)
     val dateText = receipt.dateText
     val dateW = if (dateText.isNotEmpty()) datePaint.measureText(dateText) else 0f
 
-    val middleAvailW = max(80f, CONTENT_WIDTH - storeBoxW - dateW - 10f)
+    val middleAvailW = max(90f, contentWidth - storeBoxW - dateW - 12f)
     val fullTitleText = "#${receipt.serialNumber} ${receipt.title}"
     val noteTitleLayout = buildCenteredLayout(fullTitleText, titlePaint, middleAvailW.roundToInt())
-    val headerRowH = max(24f, noteTitleLayout.height + 6f)
+    val headerRowH = max(if (is80mm) 28f else 24f, noteTitleLayout.height + 6f)
 
     val hasRight = receipt.rightRows.isNotEmpty()
     val hasLeft = receipt.leftRows.isNotEmpty()
@@ -1286,36 +1338,36 @@ class Thermal58mmPrintDocumentAdapter(
     var emptyMsgLayout: StaticLayout? = null
 
     if (useTwoHalves) {
-      val gap = 6f
-      val halfW = (CONTENT_WIDTH - gap) / 2f
+      val halfW = (contentWidth - colGap) / 2f
       rightHalf = measureHalf(receipt.rightRows, halfW, isSingle = false)
       leftHalf = measureHalf(receipt.leftRows, halfW, isSingle = false)
       tablesSectionH = max(rightHalf.totalH, leftHalf.totalH)
     } else if (hasRight || hasLeft) {
       val combined = if (hasRight) receipt.rightRows else receipt.leftRows
-      singleHalf = measureHalf(combined, CONTENT_WIDTH, isSingle = true)
+      singleHalf = measureHalf(combined, contentWidth, isSingle = true)
       tablesSectionH = singleHalf.totalH
     } else if (receipt.bodyText.isEmpty()) {
-      emptyMsgLayout = buildCenteredLayout("لا توجد أصناف مدخلة", makeTextPaint(16f), CONTENT_WIDTH.roundToInt())
+      emptyMsgLayout =
+        buildCenteredLayout("لا توجد أصناف مدخلة", makeTextPaint(bodyFontSize), contentWidth.roundToInt())
       tablesSectionH = emptyMsgLayout.height + 10f
     }
 
     val bodyLayout =
       if (receipt.bodyText.isNotEmpty()) {
-        buildCenteredLayout(receipt.bodyText, makeTextPaint(16f), (CONTENT_WIDTH - 12f).roundToInt())
+        buildCenteredLayout(receipt.bodyText, makeTextPaint(bodyFontSize), (contentWidth - 14f).roundToInt())
       } else {
         null
       }
     val bodySectionH = if (bodyLayout != null) bodyLayout.height + 12f else 0f
 
     val showFooter = receipt.itemCount > 0
-    val footerH = if (showFooter) 22f else 0f
+    val footerH = if (showFooter) (if (is80mm) 26f else 22f) else 0f
 
-    var totalH = TOP_PAD + headerRowH + 5f
+    var totalH = topPad + headerRowH + 5f
     if (tablesSectionH > 0f) totalH += tablesSectionH + 4f
     if (bodySectionH > 0f) totalH += bodySectionH + 4f
     if (showFooter) totalH += footerH + 2f
-    totalH += BOTTOM_PAD
+    totalH += bottomPad
 
     PrecomputedLayout(
       storeText = storeText,
@@ -1339,7 +1391,10 @@ class Thermal58mmPrintDocumentAdapter(
   }
 
   val measuredHeightMm: Int
-    get() = ceil(computed.totalLogicalHeight / LOGICAL_WIDTH * 58f).toInt().coerceIn(20, 1200)
+    get() =
+      ceil(computed.totalLogicalHeight / logicalWidth * paperWidthMm.toFloat())
+        .toInt()
+        .coerceIn(20, 1400)
 
   override fun onLayout(
     oldAttributes: PrintAttributes?,
@@ -1373,9 +1428,9 @@ class Thermal58mmPrintDocumentAdapter(
 
     val pdf = PdfDocument()
     try {
-      val scale = PAGE_WIDTH_PT.toFloat() / LOGICAL_WIDTH
+      val scale = pageWidthPt.toFloat() / logicalWidth
       val pageHeightPt = (computed.totalLogicalHeight * scale).roundToInt().coerceAtLeast(56)
-      val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH_PT, pageHeightPt, 1).create()
+      val pageInfo = PdfDocument.PageInfo.Builder(pageWidthPt, pageHeightPt, 1).create()
       val page = pdf.startPage(pageInfo)
       drawReceiptOnCanvas(page.canvas, scale)
       pdf.finishPage(page)
@@ -1397,20 +1452,19 @@ class Thermal58mmPrintDocumentAdapter(
     canvas.scale(scale, scale)
 
     // خلفية بيضاء صافية 100%
-    canvas.drawRect(0f, 0f, LOGICAL_WIDTH, layout.totalLogicalHeight, whiteFillPaint)
+    canvas.drawRect(0f, 0f, logicalWidth, layout.totalLogicalHeight, whiteFillPaint)
 
-    val leftEdge = SIDE_PAD
-    val rightEdge = LOGICAL_WIDTH - SIDE_PAD
-    var cursorY = TOP_PAD
+    val leftEdge = sidePad
+    val rightEdge = logicalWidth - sidePad
+    var cursorY = topPad
 
     // صف الرأس الواحد: العنوان (يمين) + اسم الملاحظة (وسط) + التاريخ (يسار)
-    val badgeH = 22f
     val badgeTop = cursorY + (layout.headerRowH - badgeH) / 2f
     val badgeRect = RectF(rightEdge - layout.storeBoxW, badgeTop, rightEdge, badgeTop + badgeH)
     canvas.drawRoundRect(badgeRect, 3f, 3f, blackFillPaint)
 
     val storeTextPaint =
-      makeTextPaint(14.5f, AndroidColor.WHITE).apply {
+      makeTextPaint(storeFontSize, AndroidColor.WHITE).apply {
         textAlign = Paint.Align.CENTER
       }
     val storeFm = storeTextPaint.fontMetrics
@@ -1419,7 +1473,7 @@ class Thermal58mmPrintDocumentAdapter(
 
     if (layout.dateText.isNotEmpty()) {
       val datePaint =
-        makeTextPaint(14f).apply {
+        makeTextPaint(dateFontSize).apply {
           textAlign = Paint.Align.LEFT
         }
       val dateFm = datePaint.fontMetrics
@@ -1427,7 +1481,7 @@ class Thermal58mmPrintDocumentAdapter(
       canvas.drawText(layout.dateText, leftEdge, dateBaseline, datePaint)
     }
 
-    val middleLeft = leftEdge + (if (layout.dateW > 0f) layout.dateW + 4f else 0f)
+    val middleLeft = leftEdge + (if (layout.dateW > 0f) layout.dateW + 6f else 0f)
     val titleY = cursorY + (layout.headerRowH - layout.noteTitleLayout.height) / 2f
     canvas.save()
     canvas.translate(middleLeft, titleY)
@@ -1438,15 +1492,13 @@ class Thermal58mmPrintDocumentAdapter(
     canvas.drawLine(leftEdge, cursorY, rightEdge, cursorY, rulePaint)
     cursorY += 4f
 
-    fun drawHalfTable(x: Float, y: Float, half: MeasuredHalf, isSingle: Boolean) {
+    fun drawHalfTable(x: Float, y: Float, half: MeasuredHalf) {
       val totalW = half.qtyW + half.nameW
       // في العربية (RTL): عمود العدد على اليمين، عمود الصنف على اليسار
       val splitX = x + half.nameW
 
-      // ترويسة الجدول
-      val headSize = if (isSingle) 15.5f else 14.5f
       val headPaint =
-        makeTextPaint(headSize).apply {
+        makeTextPaint(half.headSize).apply {
           textAlign = Paint.Align.CENTER
         }
       val headFm = headPaint.fontMetrics
@@ -1474,7 +1526,6 @@ class Thermal58mmPrintDocumentAdapter(
         canvas.drawLine(x, rowY, x + totalW, rowY, borderPaint)
       }
 
-      // إطار الجدول الخارجي والفاصل العمودي بين العدد والصنف
       canvas.drawRect(x, y, x + totalW, y + half.totalH, borderPaint)
       canvas.drawLine(splitX, y, splitX, y + half.totalH, borderPaint)
     }
@@ -1486,13 +1537,12 @@ class Thermal58mmPrintDocumentAdapter(
     val bodyLayout = layout.bodyLayout
 
     if (layout.useTwoHalves && rightHalf != null && leftHalf != null) {
-      val gap = 6f
-      val halfW = (CONTENT_WIDTH - gap) / 2f
-      drawHalfTable(rightEdge - halfW, cursorY, rightHalf, isSingle = false)
-      drawHalfTable(leftEdge, cursorY, leftHalf, isSingle = false)
+      val halfW = (contentWidth - colGap) / 2f
+      drawHalfTable(rightEdge - halfW, cursorY, rightHalf)
+      drawHalfTable(leftEdge, cursorY, leftHalf)
       cursorY += layout.tablesSectionH + 4f
     } else if (singleHalf != null) {
-      drawHalfTable(leftEdge, cursorY, singleHalf, isSingle = true)
+      drawHalfTable(leftEdge, cursorY, singleHalf)
       cursorY += layout.tablesSectionH + 4f
     } else if (emptyMessageLayout != null) {
       canvas.save()
@@ -1505,7 +1555,7 @@ class Thermal58mmPrintDocumentAdapter(
     if (bodyLayout != null) {
       canvas.drawRect(leftEdge, cursorY, rightEdge, cursorY + layout.bodySectionH, borderPaint)
       canvas.save()
-      canvas.translate(leftEdge + 6f, cursorY + 6f)
+      canvas.translate(leftEdge + 7f, cursorY + 6f)
       bodyLayout.draw(canvas)
       canvas.restore()
       cursorY += layout.bodySectionH + 4f
@@ -1515,7 +1565,7 @@ class Thermal58mmPrintDocumentAdapter(
     if (layout.showFooter) {
       canvas.drawLine(leftEdge, cursorY, rightEdge, cursorY, rulePaint)
       cursorY += 2f
-      val footerPaint = makeTextPaint(14.5f)
+      val footerPaint = makeTextPaint(footerFontSize)
       val fm = footerPaint.fontMetrics
       val baseline = cursorY + layout.footerH / 2f - (fm.ascent + fm.descent) / 2f
 
@@ -1529,3 +1579,8 @@ class Thermal58mmPrintDocumentAdapter(
     canvas.restore()
   }
 }
+
+class Thermal58mmPrintDocumentAdapter(
+  jobName: String,
+  receipt: ThermalReceiptPayload,
+) : ThermalPrintDocumentAdapter(jobName, receipt, 58)
