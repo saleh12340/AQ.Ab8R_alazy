@@ -1,4 +1,10 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import org.gradle.api.file.FileCollection
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.process.CommandLineArgumentProvider
 
 plugins {
   alias(libs.plugins.android.application)
@@ -6,6 +12,33 @@ plugins {
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
   alias(libs.plugins.google.services)
+}
+
+class RobolectricDependencyDirProvider(
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.NONE)
+  val sdkFiles: FileCollection,
+) : CommandLineArgumentProvider {
+  override fun asArguments(): Iterable<String> {
+    val sdkJar =
+      sdkFiles.files.firstOrNull {
+        it.name.startsWith("android-all-instrumented-") && it.name.endsWith(".jar")
+      }
+    return if (sdkJar != null) {
+      listOf(
+        "-Drobolectric.dependency.dir=${sdkJar.parentFile.absolutePath}",
+        "-Drobolectric.offline=true",
+      )
+    } else {
+      emptyList()
+    }
+  }
+}
+
+val robolectricSdk by configurations.creating {
+  isCanBeConsumed = false
+  isCanBeResolved = true
+  isTransitive = false
 }
 
 android {
@@ -68,7 +101,20 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      all { testTask ->
+        testTask.jvmArgumentProviders.add(
+          RobolectricDependencyDirProvider(objects.fileCollection().from(robolectricSdk))
+        )
+        testTask.testLogging {
+          events("failed")
+          exceptionFormat = TestExceptionFormat.FULL
+        }
+      }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -146,6 +192,7 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+  robolectricSdk(libs.robolectric.android.all.sdk36)
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)

@@ -214,7 +214,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+          printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$KEYSTORE_PATH"
           ./gradlew assembleRelease bundleRelease --no-daemon
           rm -f "$KEYSTORE_PATH"
 
