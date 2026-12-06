@@ -7,16 +7,29 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
 import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.provider.MediaStore
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -90,6 +103,7 @@ import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.SlateBackground
 import java.io.File
+import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.concurrent.CountDownLatch
@@ -97,6 +111,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import org.json.JSONArray
 import org.json.JSONObject
 
 private const val LOCAL_APP_HOST = "appassets.androidplatform.net"
@@ -728,6 +747,41 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
+  fun printThermal58mm(payloadJson: String?): Boolean {
+    val receipt = ThermalReceiptPayload.fromJson(payloadJson) ?: return false
+    return try {
+      webView.post {
+        val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+          ?: return@post
+        val safeTitle = receipt.title.trim().ifEmpty { "إيصال_نواقص_العزي" }
+        val sanitizedJobName = safeTitle.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40)
+        val adapter = Thermal58mmPrintDocumentAdapter(sanitizedJobName, receipt)
+        val exactHeightMm = adapter.measuredHeightMm.coerceIn(20, 1200)
+        // 58mm thermal paper width = 2283 mils (58 / 25.4 * 1000)
+        val widthMils = 2283
+        val heightMils = ((exactHeightMm / 25.4f) * 1000f).roundToInt().coerceAtLeast(787)
+        val receiptMediaSize =
+          PrintAttributes.MediaSize(
+            "THERMAL_RECEIPT_58MM",
+            "إيصال حراري 58mm",
+            widthMils,
+            heightMils,
+          )
+        val printAttributes =
+          PrintAttributes.Builder()
+            .setMediaSize(receiptMediaSize)
+            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+            .setColorMode(PrintAttributes.COLOR_MODE_MONOCHROME)
+            .build()
+        printManager.print(sanitizedJobName, adapter, printAttributes)
+      }
+      true
+    } catch (_: Exception) {
+      false
+    }
+  }
+
+  @JavascriptInterface
   fun printReceipt(): Boolean = printReceiptWithSize(null, 60)
 
   @JavascriptInterface
@@ -738,10 +792,10 @@ class AndroidAppBridge(
           ?: return@post
         val safeTitle = title?.trim().orEmpty().ifEmpty { "إيصال_نواقص_العزي" }
         val sanitizedJobName = safeTitle.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40)
-        val clampedMm = heightMm.coerceIn(24, 1200)
+        val clampedMm = heightMm.coerceIn(20, 1200)
         // 58mm thermal paper width = 2283 mils (58 / 25.4 * 1000)
         val widthMils = 2283
-        val heightMils = ((clampedMm / 25.4f) * 1000f).toInt().coerceAtLeast(945)
+        val heightMils = ((clampedMm / 25.4f) * 1000f).roundToInt().coerceAtLeast(787)
         val receiptMediaSize =
           PrintAttributes.MediaSize(
             "THERMAL_RECEIPT_58MM",
@@ -1027,5 +1081,451 @@ private fun readSigningCertSha1Hex(context: Context): String {
     }
   } catch (_: Exception) {
     ""
+  }
+}
+
+data class ThermalRowItem(val qty: String, val name: String)
+
+data class ThermalReceiptPayload(
+  val storeName: String,
+  val title: String,
+  val serialNumber: Int,
+  val dateText: String,
+  val rightRows: List<ThermalRowItem>,
+  val leftRows: List<ThermalRowItem>,
+  val bodyText: String,
+  val itemCount: Int,
+  val totalQty: Int,
+) {
+  companion object {
+    fun fromJson(rawJson: String?): ThermalReceiptPayload? {
+      if (rawJson.isNullOrBlank()) return null
+      return try {
+        val obj = JSONObject(rawJson)
+        fun parseRows(arr: JSONArray?): List<ThermalRowItem> {
+          if (arr == null) return emptyList()
+          val list = ArrayList<ThermalRowItem>(arr.length())
+          for (i in 0 until arr.length()) {
+            val rowObj = arr.optJSONObject(i) ?: continue
+            val name = rowObj.optString("name", "").trim()
+            val qty = rowObj.optString("qty", "").trim()
+            if (name.isNotEmpty() || qty.isNotEmpty()) {
+              list.add(ThermalRowItem(qty = qty.ifEmpty { "1" }, name = name))
+            }
+          }
+          return list
+        }
+        ThermalReceiptPayload(
+          storeName = obj.optString("storeName", "بقالة العزي").trim().ifEmpty { "بقالة العزي" },
+          title = obj.optString("title", "ملاحظة").trim().ifEmpty { "ملاحظة" },
+          serialNumber = obj.optInt("serialNumber", 1),
+          dateText = obj.optString("dateText", "").trim(),
+          rightRows = parseRows(obj.optJSONArray("rightRows")),
+          leftRows = parseRows(obj.optJSONArray("leftRows")),
+          bodyText = obj.optString("bodyText", "").trim(),
+          itemCount = obj.optInt("itemCount", 0),
+          totalQty = obj.optInt("totalQty", 0),
+        )
+      } catch (_: Exception) {
+        null
+      }
+    }
+  }
+}
+
+/**
+ * محرك طباعة PDF متجه حقيقي بمقاس 58mm (384 نقطة عرض حرارية)
+ * يضمن وضوحاً تاماً بالأسود الصافي وتوقفاً دقيقاً فور انتهاء البيانات دون تذييل فارغ أو ورق مهدر.
+ */
+class Thermal58mmPrintDocumentAdapter(
+  private val jobName: String,
+  private val receipt: ThermalReceiptPayload,
+) : PrintDocumentAdapter() {
+
+  private companion object {
+    const val LOGICAL_WIDTH = 384f
+    const val SIDE_PAD = 8f
+    const val TOP_PAD = 4f
+    const val BOTTOM_PAD = 4f
+    const val CONTENT_WIDTH = LOGICAL_WIDTH - SIDE_PAD * 2f // 368px
+    const val PAGE_WIDTH_PT = 164 // 58mm in PostScript points (58 / 25.4 * 72)
+  }
+
+  private data class MeasuredTableRow(
+    val qtyLayout: StaticLayout,
+    val nameLayout: StaticLayout,
+    val rowH: Float,
+  )
+
+  private data class MeasuredHalf(
+    val qtyW: Float,
+    val nameW: Float,
+    val headH: Float,
+    val rows: List<MeasuredTableRow>,
+    val totalH: Float,
+  )
+
+  private data class PrecomputedLayout(
+    val storeText: String,
+    val storeBoxW: Float,
+    val dateText: String,
+    val dateW: Float,
+    val noteTitleLayout: StaticLayout,
+    val headerRowH: Float,
+    val useTwoHalves: Boolean,
+    val rightHalf: MeasuredHalf?,
+    val leftHalf: MeasuredHalf?,
+    val singleHalf: MeasuredHalf?,
+    val tablesSectionH: Float,
+    val emptyMessageLayout: StaticLayout?,
+    val bodyLayout: StaticLayout?,
+    val bodySectionH: Float,
+    val showFooter: Boolean,
+    val footerH: Float,
+    val totalLogicalHeight: Float,
+  )
+
+  private val boldTypeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+
+  private val blackFillPaint =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = AndroidColor.BLACK
+      style = Paint.Style.FILL
+    }
+
+  private val whiteFillPaint =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = AndroidColor.WHITE
+      style = Paint.Style.FILL
+    }
+
+  private val borderPaint =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = AndroidColor.BLACK
+      style = Paint.Style.STROKE
+      strokeWidth = 1.4f
+    }
+
+  private val rulePaint =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = AndroidColor.BLACK
+      style = Paint.Style.STROKE
+      strokeWidth = 2.0f
+    }
+
+  private fun makeTextPaint(size: Float, color: Int = AndroidColor.BLACK): TextPaint =
+    TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+      this.color = color
+      textSize = size
+      typeface = boldTypeface
+    }
+
+  private fun buildCenteredLayout(text: String, paint: TextPaint, width: Int): StaticLayout {
+    val safeWidth = max(16, width)
+    return StaticLayout.Builder.obtain(text, 0, text.length, paint, safeWidth)
+      .setAlignment(Layout.Alignment.ALIGN_CENTER)
+      .setLineSpacing(0f, 1.06f)
+      .setIncludePad(false)
+      .build()
+  }
+
+  private fun measureHalf(
+    rows: List<ThermalRowItem>,
+    halfW: Float,
+    isSingle: Boolean,
+  ): MeasuredHalf {
+    val fontSize = if (isSingle) 19f else 17f
+    val headSize = if (isSingle) 15.5f else 14.5f
+    val itemPaint = makeTextPaint(fontSize)
+    val headPaint = makeTextPaint(headSize)
+
+    val headQtyW = headPaint.measureText("العدد")
+    val maxQtyTextW =
+      rows.maxOfOrNull { itemPaint.measureText(it.qty) } ?: headQtyW
+    val minQtyW = if (isSingle) 44f else 36f
+    val maxQtyW = if (isSingle) 92f else 72f
+    val qtyW = min(maxQtyW, max(minQtyW, max(headQtyW, maxQtyTextW) + 12f))
+    val nameW = max(48f, halfW - qtyW)
+
+    val headH = if (isSingle) 24f else 22f
+    val measuredRows =
+      rows.map { r ->
+        val qLayout = buildCenteredLayout(r.qty, itemPaint, (qtyW - 4f).roundToInt())
+        val nLayout = buildCenteredLayout(r.name.ifEmpty { " " }, itemPaint, (nameW - 8f).roundToInt())
+        val minRowH = if (isSingle) 26f else 24f
+        val rowH = max(minRowH, max(qLayout.height, nLayout.height) + 8f)
+        MeasuredTableRow(qLayout, nLayout, rowH)
+      }
+    val totalH = headH + measuredRows.sumOf { it.rowH.toDouble() }.toFloat()
+    return MeasuredHalf(qtyW, nameW, headH, measuredRows, totalH)
+  }
+
+  private val computed: PrecomputedLayout by lazy {
+    val storePaint = makeTextPaint(14.5f, AndroidColor.WHITE)
+    val datePaint = makeTextPaint(14f)
+    val titlePaint = makeTextPaint(16f)
+
+    val storeText = receipt.storeName
+    val storeBoxW = storePaint.measureText(storeText) + 14f
+    val dateText = receipt.dateText
+    val dateW = if (dateText.isNotEmpty()) datePaint.measureText(dateText) else 0f
+
+    val middleAvailW = max(80f, CONTENT_WIDTH - storeBoxW - dateW - 10f)
+    val fullTitleText = "#${receipt.serialNumber} ${receipt.title}"
+    val noteTitleLayout = buildCenteredLayout(fullTitleText, titlePaint, middleAvailW.roundToInt())
+    val headerRowH = max(24f, noteTitleLayout.height + 6f)
+
+    val hasRight = receipt.rightRows.isNotEmpty()
+    val hasLeft = receipt.leftRows.isNotEmpty()
+    val useTwoHalves = hasRight && hasLeft
+
+    var rightHalf: MeasuredHalf? = null
+    var leftHalf: MeasuredHalf? = null
+    var singleHalf: MeasuredHalf? = null
+    var tablesSectionH = 0f
+    var emptyMsgLayout: StaticLayout? = null
+
+    if (useTwoHalves) {
+      val gap = 6f
+      val halfW = (CONTENT_WIDTH - gap) / 2f
+      rightHalf = measureHalf(receipt.rightRows, halfW, isSingle = false)
+      leftHalf = measureHalf(receipt.leftRows, halfW, isSingle = false)
+      tablesSectionH = max(rightHalf.totalH, leftHalf.totalH)
+    } else if (hasRight || hasLeft) {
+      val combined = if (hasRight) receipt.rightRows else receipt.leftRows
+      singleHalf = measureHalf(combined, CONTENT_WIDTH, isSingle = true)
+      tablesSectionH = singleHalf.totalH
+    } else if (receipt.bodyText.isEmpty()) {
+      emptyMsgLayout = buildCenteredLayout("لا توجد أصناف مدخلة", makeTextPaint(16f), CONTENT_WIDTH.roundToInt())
+      tablesSectionH = emptyMsgLayout.height + 10f
+    }
+
+    val bodyLayout =
+      if (receipt.bodyText.isNotEmpty()) {
+        buildCenteredLayout(receipt.bodyText, makeTextPaint(16f), (CONTENT_WIDTH - 12f).roundToInt())
+      } else {
+        null
+      }
+    val bodySectionH = if (bodyLayout != null) bodyLayout.height + 12f else 0f
+
+    val showFooter = receipt.itemCount > 0
+    val footerH = if (showFooter) 22f else 0f
+
+    var totalH = TOP_PAD + headerRowH + 5f
+    if (tablesSectionH > 0f) totalH += tablesSectionH + 4f
+    if (bodySectionH > 0f) totalH += bodySectionH + 4f
+    if (showFooter) totalH += footerH + 2f
+    totalH += BOTTOM_PAD
+
+    PrecomputedLayout(
+      storeText = storeText,
+      storeBoxW = storeBoxW,
+      dateText = dateText,
+      dateW = dateW,
+      noteTitleLayout = noteTitleLayout,
+      headerRowH = headerRowH,
+      useTwoHalves = useTwoHalves,
+      rightHalf = rightHalf,
+      leftHalf = leftHalf,
+      singleHalf = singleHalf,
+      tablesSectionH = tablesSectionH,
+      emptyMessageLayout = emptyMsgLayout,
+      bodyLayout = bodyLayout,
+      bodySectionH = bodySectionH,
+      showFooter = showFooter,
+      footerH = footerH,
+      totalLogicalHeight = totalH,
+    )
+  }
+
+  val measuredHeightMm: Int
+    get() = ceil(computed.totalLogicalHeight / LOGICAL_WIDTH * 58f).toInt().coerceIn(20, 1200)
+
+  override fun onLayout(
+    oldAttributes: PrintAttributes?,
+    newAttributes: PrintAttributes,
+    cancellationSignal: CancellationSignal?,
+    callback: LayoutResultCallback,
+    extras: Bundle?,
+  ) {
+    if (cancellationSignal?.isCanceled == true) {
+      callback.onLayoutCancelled()
+      return
+    }
+    val info =
+      PrintDocumentInfo.Builder(jobName)
+        .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+        .setPageCount(1)
+        .build()
+    callback.onLayoutFinished(info, true)
+  }
+
+  override fun onWrite(
+    pages: Array<out PageRange>?,
+    destination: ParcelFileDescriptor,
+    cancellationSignal: CancellationSignal?,
+    callback: WriteResultCallback,
+  ) {
+    if (cancellationSignal?.isCanceled == true) {
+      callback.onWriteCancelled()
+      return
+    }
+
+    val pdf = PdfDocument()
+    try {
+      val scale = PAGE_WIDTH_PT.toFloat() / LOGICAL_WIDTH
+      val pageHeightPt = (computed.totalLogicalHeight * scale).roundToInt().coerceAtLeast(56)
+      val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH_PT, pageHeightPt, 1).create()
+      val page = pdf.startPage(pageInfo)
+      drawReceiptOnCanvas(page.canvas, scale)
+      pdf.finishPage(page)
+
+      FileOutputStream(destination.fileDescriptor).use { out ->
+        pdf.writeTo(out)
+      }
+      callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+    } catch (e: Exception) {
+      callback.onWriteFailed(e.message)
+    } finally {
+      pdf.close()
+    }
+  }
+
+  private fun drawReceiptOnCanvas(canvas: Canvas, scale: Float) {
+    val layout = computed
+    canvas.save()
+    canvas.scale(scale, scale)
+
+    // خلفية بيضاء صافية 100%
+    canvas.drawRect(0f, 0f, LOGICAL_WIDTH, layout.totalLogicalHeight, whiteFillPaint)
+
+    val leftEdge = SIDE_PAD
+    val rightEdge = LOGICAL_WIDTH - SIDE_PAD
+    var cursorY = TOP_PAD
+
+    // صف الرأس الواحد: العنوان (يمين) + اسم الملاحظة (وسط) + التاريخ (يسار)
+    val badgeH = 22f
+    val badgeTop = cursorY + (layout.headerRowH - badgeH) / 2f
+    val badgeRect = RectF(rightEdge - layout.storeBoxW, badgeTop, rightEdge, badgeTop + badgeH)
+    canvas.drawRoundRect(badgeRect, 3f, 3f, blackFillPaint)
+
+    val storeTextPaint =
+      makeTextPaint(14.5f, AndroidColor.WHITE).apply {
+        textAlign = Paint.Align.CENTER
+      }
+    val storeFm = storeTextPaint.fontMetrics
+    val storeBaseline = badgeRect.centerY() - (storeFm.ascent + storeFm.descent) / 2f
+    canvas.drawText(layout.storeText, badgeRect.centerX(), storeBaseline, storeTextPaint)
+
+    if (layout.dateText.isNotEmpty()) {
+      val datePaint =
+        makeTextPaint(14f).apply {
+          textAlign = Paint.Align.LEFT
+        }
+      val dateFm = datePaint.fontMetrics
+      val dateBaseline = cursorY + layout.headerRowH / 2f - (dateFm.ascent + dateFm.descent) / 2f
+      canvas.drawText(layout.dateText, leftEdge, dateBaseline, datePaint)
+    }
+
+    val middleLeft = leftEdge + (if (layout.dateW > 0f) layout.dateW + 4f else 0f)
+    val titleY = cursorY + (layout.headerRowH - layout.noteTitleLayout.height) / 2f
+    canvas.save()
+    canvas.translate(middleLeft, titleY)
+    layout.noteTitleLayout.draw(canvas)
+    canvas.restore()
+
+    cursorY += layout.headerRowH + 2f
+    canvas.drawLine(leftEdge, cursorY, rightEdge, cursorY, rulePaint)
+    cursorY += 4f
+
+    fun drawHalfTable(x: Float, y: Float, half: MeasuredHalf, isSingle: Boolean) {
+      val totalW = half.qtyW + half.nameW
+      // في العربية (RTL): عمود العدد على اليمين، عمود الصنف على اليسار
+      val splitX = x + half.nameW
+
+      // ترويسة الجدول
+      val headSize = if (isSingle) 15.5f else 14.5f
+      val headPaint =
+        makeTextPaint(headSize).apply {
+          textAlign = Paint.Align.CENTER
+        }
+      val headFm = headPaint.fontMetrics
+      val headBaseline = y + half.headH / 2f - (headFm.ascent + headFm.descent) / 2f
+      canvas.drawText("العدد", splitX + half.qtyW / 2f, headBaseline, headPaint)
+      canvas.drawText("الصنف", x + half.nameW / 2f, headBaseline, headPaint)
+
+      var rowY = y + half.headH
+      canvas.drawLine(x, rowY, x + totalW, rowY, rulePaint)
+
+      half.rows.forEach { row ->
+        val qY = rowY + (row.rowH - row.qtyLayout.height) / 2f
+        canvas.save()
+        canvas.translate(splitX + 2f, qY)
+        row.qtyLayout.draw(canvas)
+        canvas.restore()
+
+        val nY = rowY + (row.rowH - row.nameLayout.height) / 2f
+        canvas.save()
+        canvas.translate(x + 4f, nY)
+        row.nameLayout.draw(canvas)
+        canvas.restore()
+
+        rowY += row.rowH
+        canvas.drawLine(x, rowY, x + totalW, rowY, borderPaint)
+      }
+
+      // إطار الجدول الخارجي والفاصل العمودي بين العدد والصنف
+      canvas.drawRect(x, y, x + totalW, y + half.totalH, borderPaint)
+      canvas.drawLine(splitX, y, splitX, y + half.totalH, borderPaint)
+    }
+
+    val rightHalf = layout.rightHalf
+    val leftHalf = layout.leftHalf
+    val singleHalf = layout.singleHalf
+    val emptyMessageLayout = layout.emptyMessageLayout
+    val bodyLayout = layout.bodyLayout
+
+    if (layout.useTwoHalves && rightHalf != null && leftHalf != null) {
+      val gap = 6f
+      val halfW = (CONTENT_WIDTH - gap) / 2f
+      drawHalfTable(rightEdge - halfW, cursorY, rightHalf, isSingle = false)
+      drawHalfTable(leftEdge, cursorY, leftHalf, isSingle = false)
+      cursorY += layout.tablesSectionH + 4f
+    } else if (singleHalf != null) {
+      drawHalfTable(leftEdge, cursorY, singleHalf, isSingle = true)
+      cursorY += layout.tablesSectionH + 4f
+    } else if (emptyMessageLayout != null) {
+      canvas.save()
+      canvas.translate(leftEdge, cursorY + 4f)
+      emptyMessageLayout.draw(canvas)
+      canvas.restore()
+      cursorY += layout.tablesSectionH + 4f
+    }
+
+    if (bodyLayout != null) {
+      canvas.drawRect(leftEdge, cursorY, rightEdge, cursorY + layout.bodySectionH, borderPaint)
+      canvas.save()
+      canvas.translate(leftEdge + 6f, cursorY + 6f)
+      bodyLayout.draw(canvas)
+      canvas.restore()
+      cursorY += layout.bodySectionH + 4f
+    }
+
+    // التذييل يُطبع فقط عند وجود أصناف ولا يُطبع أبداً إذا كان فارغاً
+    if (layout.showFooter) {
+      canvas.drawLine(leftEdge, cursorY, rightEdge, cursorY, rulePaint)
+      cursorY += 2f
+      val footerPaint = makeTextPaint(14.5f)
+      val fm = footerPaint.fontMetrics
+      val baseline = cursorY + layout.footerH / 2f - (fm.ascent + fm.descent) / 2f
+
+      footerPaint.textAlign = Paint.Align.RIGHT
+      canvas.drawText("الأصناف: ${receipt.itemCount}", rightEdge, baseline, footerPaint)
+
+      footerPaint.textAlign = Paint.Align.LEFT
+      canvas.drawText("إجمالي الكمية: ${receipt.totalQty}", leftEdge, baseline, footerPaint)
+    }
+
+    canvas.restore()
   }
 }

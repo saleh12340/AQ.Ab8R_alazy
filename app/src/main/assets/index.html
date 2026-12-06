@@ -1637,8 +1637,8 @@
     <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:410px;" role="dialog" aria-modal="true" aria-labelledby="receiptImageModalTitle">
       <div class="modal-head">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-          <h3 id="receiptImageModalTitle" style="margin:0;font-size:15px;font-weight:700;">صورة إيصال صغير (HD)</h3>
-          <span id="receiptImageDimsBadge" style="font-size:10.5px;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:999px;font-weight:700;">HD</span>
+          <h3 id="receiptImageModalTitle" style="margin:0;font-size:15px;font-weight:700;">صورة إيصال حراري (58mm HD)</h3>
+          <span id="receiptImageDimsBadge" style="font-size:10.5px;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:999px;font-weight:700;">58mm</span>
         </div>
         <button type="button" onclick="closeReceiptImageModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
       </div>
@@ -2974,7 +2974,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.12";
+          : " • v1.0.13";
         summaryLabel.textContent = normQuery
           ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -3652,80 +3652,94 @@
         try { await document.fonts.ready; } catch (_) {}
       }
 
-      const HD_SCALE = 3; // 360 * 3 = 1080px HD crisp width
-      const OUTER_PAD = 12;
-      const PAPER_W = 336;
-      const LOGICAL_W = PAPER_W + OUTER_PAD * 2; // 360 logical px -> 1080px HD
-      const INNER_PAD = 10;
-      const CONTENT_W = PAPER_W - INNER_PAD * 2; // 316px
-      const FONT_FAMILY = "'Amiri', 'Noto Naskh Arabic', 'Tahoma', serif";
+      // 384px = العرض القياسي لرأس الطابعة الحرارية 58mm (بمضاعف 2x = 768px HD حاد دون إهدار)
+      const HD_SCALE = 2;
+      const LOGICAL_W = 384;
+      const SIDE_PAD = 8;
+      const TOP_PAD = 6;
+      const BOTTOM_PAD = 6;
+      const CONTENT_W = LOGICAL_W - SIDE_PAD * 2; // 368px
+      const FONT_FAMILY = "'Noto Sans Arabic', 'Tahoma', 'Arial', 'Amiri', sans-serif";
 
       const measureCanvas = document.createElement("canvas");
       const mCtx = measureCanvas.getContext("2d");
       mCtx.direction = "rtl";
 
-      const rightFilled = (note.rightRows || []).filter(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
-      const leftFilled = (note.leftRows || []).filter(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
+      const rightFilled = (note.rightRows || []).filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""));
+      const leftFilled = (note.leftRows || []).filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""));
       const bodyRaw = String(note.bodyText || "").trim();
 
       const stats = getNoteItemStats(note);
-      const dateLabel = formatArabicDateTime(note.updatedAt);
+      const dateStr = formatShortThermalDate(note.updatedAt);
 
-      // قياس التفاف العنوان
-      mCtx.font = `700 15.5px ${FONT_FAMILY}`;
-      const titleLines = wrapCanvasArabicText(mCtx, `#${note.serialNumber}  ${note.title}`, CONTENT_W - 8);
+      // قياس صف الرأس الواحد (العنوان + اسم الملاحظة + التاريخ في صف واحد)
+      const storeLabel = "بقالة العزي";
+      mCtx.font = `700 13.5px ${FONT_FAMILY}`;
+      const storeBoxW = Math.ceil(mCtx.measureText(storeLabel).width) + 14;
+      mCtx.font = `700 13px ${FONT_FAMILY}`;
+      const dateW = dateStr ? Math.ceil(mCtx.measureText(dateStr).width) : 0;
 
-      // تحديد وضع الشقّين أو الشق الواحد إذا كان الآخر فارغاً
+      const middleMaxW = Math.max(84, CONTENT_W - storeBoxW - dateW - 12);
+      mCtx.font = `700 15px ${FONT_FAMILY}`;
+      const titleLines = wrapCanvasArabicText(mCtx, `#${note.serialNumber} ${note.title}`, middleMaxW);
+      const HEADER_LINE_H = 19;
+      const HEADER_H = Math.max(24, titleLines.length * HEADER_LINE_H + 4);
+
       const useTwoHalves = rightFilled.length > 0 && leftFilled.length > 0;
       const singleSideRows = useTwoHalves ? [] : [...rightFilled, ...leftFilled];
 
-      const COL_GAP = 6;
-      const HALF_W = (CONTENT_W - COL_GAP) / 2; // 155px
-      const HALF_QTY_W = 28;
-      const HALF_NAME_W = HALF_W - HALF_QTY_W; // 127px
+      function measureThermalHalf(rows, totalHalfW, isSingle) {
+        const fontSize = isSingle ? 17.5 : 15.5;
+        const headSize = isSingle ? 14 : 13;
+        mCtx.font = `700 ${headSize}px ${FONT_FAMILY}`;
+        const headQtyW = mCtx.measureText("العدد").width;
 
-      const FULL_QTY_W = 46;
-      const FULL_NAME_W = CONTENT_W - FULL_QTY_W; // 270px
-
-      function measureHalfRows(rows, nameColW, fontSize) {
         mCtx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
-        const textMaxW = nameColW - 8;
-        const lineH = Math.round(fontSize * 1.22);
-        return rows.map(r => {
-          const lines = wrapCanvasArabicText(mCtx, r.name || "", textMaxW);
-          const rowH = Math.max(20, lines.length * lineH + 5);
-          return {
-            qty: String((r.qty || "1").trim() || "1"),
-            lines,
-            rowH,
-            lineH
-          };
+        const normalizedRows = rows.map(r => ({
+          qty: String((r.qty || "1").trim() || "1"),
+          name: String((r.name || "").trim())
+        }));
+        const maxQtyTextW = normalizedRows.reduce((mx, r) => Math.max(mx, mCtx.measureText(r.qty).width), headQtyW);
+        const qtyW = Math.min(isSingle ? 86 : 68, Math.max(isSingle ? 40 : 34, Math.ceil(maxQtyTextW) + 12));
+        const nameW = Math.max(48, totalHalfW - qtyW);
+        const textMaxW = nameW - 8;
+        const lineH = Math.round(fontSize * 1.18);
+        const minRowH = isSingle ? 24 : 22;
+
+        const measured = normalizedRows.map(r => {
+          const lines = wrapCanvasArabicText(mCtx, r.name || " ", textMaxW);
+          const rowH = Math.max(minRowH, lines.length * lineH + 6);
+          return { qty: r.qty, lines, rowH, lineH };
         });
+
+        const headH = isSingle ? 22 : 20;
+        const tableH = headH + measured.reduce((s, x) => s + x.rowH, 0);
+        return { qtyW, nameW, headH, headSize, fontSize, rows: measured, tableH };
       }
 
-      let measuredRight = [];
-      let measuredLeft = [];
-      let measuredSingle = [];
+      const COL_GAP = 6;
+      const HALF_W = (CONTENT_W - COL_GAP) / 2;
+      let rightHalfMeta = null;
+      let leftHalfMeta = null;
+      let singleHalfMeta = null;
       let tableSectionH = 0;
-      const TABLE_HEAD_H = 19;
 
       if (useTwoHalves) {
-        measuredRight = measureHalfRows(rightFilled, HALF_NAME_W, 12);
-        measuredLeft = measureHalfRows(leftFilled, HALF_NAME_W, 12);
-        const rH = TABLE_HEAD_H + measuredRight.reduce((s, x) => s + x.rowH, 0);
-        const lH = TABLE_HEAD_H + measuredLeft.reduce((s, x) => s + x.rowH, 0);
-        tableSectionH = Math.max(rH, lH);
+        rightHalfMeta = measureThermalHalf(rightFilled, HALF_W, false);
+        leftHalfMeta = measureThermalHalf(leftFilled, HALF_W, false);
+        tableSectionH = Math.max(rightHalfMeta.tableH, leftHalfMeta.tableH);
       } else if (singleSideRows.length > 0) {
-        measuredSingle = measureHalfRows(singleSideRows, FULL_NAME_W, 13.5);
-        tableSectionH = TABLE_HEAD_H + measuredSingle.reduce((s, x) => s + x.rowH, 0);
+        singleHalfMeta = measureThermalHalf(singleSideRows, CONTENT_W, true);
+        tableSectionH = singleHalfMeta.tableH;
+      } else if (!bodyRaw) {
+        tableSectionH = 24;
       }
 
-      // قياس الملاحظة النصية الإضافية
       let bodyParagraphLines = [];
       let bodySectionH = 0;
-      const BODY_LINE_H = 17;
+      const BODY_LINE_H = 19;
       if (bodyRaw) {
-        mCtx.font = `700 12.5px ${FONT_FAMILY}`;
+        mCtx.font = `700 14.5px ${FONT_FAMILY}`;
         bodyRaw.split(/\r?\n/).forEach(para => {
           if (!para.trim()) {
             bodyParagraphLines.push("");
@@ -3733,17 +3747,20 @@
             bodyParagraphLines.push(...wrapCanvasArabicText(mCtx, para, CONTENT_W - 14));
           }
         });
-        bodySectionH = 22 + bodyParagraphLines.length * BODY_LINE_H + 6;
+        bodySectionH = bodyParagraphLines.length * BODY_LINE_H + 10;
       }
 
-      const HEADER_H = 44 + titleLines.length * 19;
-      const FOOTER_H = 34;
-      const PAPER_H = Math.min(
-        2400,
-        14 + HEADER_H + (tableSectionH > 0 ? tableSectionH + 8 : 0) + (bodySectionH > 0 ? bodySectionH + 8 : 0) + FOOTER_H + 8
-      );
-      const LOGICAL_H = PAPER_H + OUTER_PAD * 2;
-      const SAFE_HD_SCALE = LOGICAL_H * HD_SCALE > 4096 ? Math.max(2, +(4096 / LOGICAL_H).toFixed(2)) : HD_SCALE;
+      const showFooter = stats.itemCount > 0;
+      const FOOTER_H = showFooter ? 20 : 0;
+
+      let LOGICAL_H = TOP_PAD + HEADER_H + 6;
+      if (tableSectionH > 0) LOGICAL_H += tableSectionH + 5;
+      if (bodySectionH > 0) LOGICAL_H += bodySectionH + 5;
+      if (showFooter) LOGICAL_H += FOOTER_H + 4;
+      LOGICAL_H += BOTTOM_PAD;
+      LOGICAL_H = Math.min(2000, LOGICAL_H);
+
+      const SAFE_HD_SCALE = LOGICAL_H * HD_SCALE > 4096 ? Math.max(1.5, +(4096 / LOGICAL_H).toFixed(2)) : HD_SCALE;
 
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(LOGICAL_W * SAFE_HD_SCALE);
@@ -3752,186 +3769,155 @@
       ctx.scale(SAFE_HD_SCALE, SAFE_HD_SCALE);
       ctx.direction = "rtl";
 
-      // خلفية استوديو ناعمة
-      ctx.fillStyle = "#e2e8f0";
+      // خلفية بيضاء صافية 100% دون أي إطارات رمادية تستهلك حبر الطابعة الحرارية
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-      const paperX = OUTER_PAD;
-      const paperY = OUTER_PAD;
+      const leftEdge = SIDE_PAD;
+      const rightEdge = LOGICAL_W - SIDE_PAD;
+      let cursorY = TOP_PAD;
 
-      // حواف الإيصال المسنّنة والورقة البيضاء
-      ctx.save();
-      ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
-      ctx.shadowBlur = 12;
-      ctx.shadowOffsetY = 4;
+      // صف الرأس الواحد: العنوان (يمين) + اسم الملاحظة (وسط) + التاريخ (يسار)
+      const badgeH = 20;
+      const badgeTop = cursorY + (HEADER_H - badgeH) / 2;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(rightEdge - storeBoxW, badgeTop, storeBoxW, badgeH);
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(paperX, paperY, PAPER_W, PAPER_H);
-      ctx.restore();
-
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(paperX, paperY, PAPER_W, PAPER_H);
-
-      drawSerratedReceiptEdge(ctx, paperX, PAPER_W, paperY, true);
-      drawSerratedReceiptEdge(ctx, paperX, PAPER_W, paperY + PAPER_H, false);
-
-      // شريط علوي أخضر رفيع
-      ctx.fillStyle = "#037959";
-      ctx.fillRect(paperX, paperY, PAPER_W, 4);
-
-      const leftEdge = paperX + INNER_PAD;
-      const rightEdge = paperX + PAPER_W - INNER_PAD;
-      const centerX = paperX + PAPER_W / 2;
-      let cursorY = paperY + 14;
-
-      // اسم المتجر
-      ctx.fillStyle = "#037959";
-      ctx.font = `700 13px ${FONT_FAMILY}`;
+      ctx.font = `700 13.5px ${FONT_FAMILY}`;
       ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.fillText("بقالة العزي • قائمة النواقص", centerX, cursorY);
-      cursorY += 18;
+      ctx.textBaseline = "middle";
+      ctx.fillText(storeLabel, rightEdge - storeBoxW / 2, badgeTop + badgeH / 2);
 
-      // عنوان الملاحظة ورقمها التسلسلي
-      ctx.fillStyle = "#0f172a";
-      ctx.font = `700 15.5px ${FONT_FAMILY}`;
-      titleLines.forEach(line => {
-        ctx.fillText(line, centerX, cursorY);
-        cursorY += 19;
+      if (dateStr) {
+        ctx.fillStyle = "#000000";
+        ctx.font = `700 13px ${FONT_FAMILY}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(dateStr, leftEdge, cursorY + HEADER_H / 2);
+      }
+
+      const middleCenterX = leftEdge + dateW + (rightEdge - storeBoxW - (leftEdge + dateW)) / 2;
+      ctx.fillStyle = "#000000";
+      ctx.font = `700 15px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const totalTitleH = titleLines.length * HEADER_LINE_H;
+      const firstTitleCenterY = cursorY + (HEADER_H - totalTitleH) / 2 + HEADER_LINE_H / 2;
+      titleLines.forEach((line, i) => {
+        ctx.fillText(line, middleCenterX, firstTitleCenterY + i * HEADER_LINE_H);
       });
 
-      // تاريخ وتوقيت آخر تعديل
-      ctx.fillStyle = "#475569";
-      ctx.font = `700 11px ${FONT_FAMILY}`;
-      ctx.fillText(`التاريخ: ${dateLabel}`, centerX, cursorY);
-      cursorY += 17;
+      cursorY += HEADER_H + 2;
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(leftEdge, cursorY);
+      ctx.lineTo(rightEdge, cursorY);
+      ctx.stroke();
+      cursorY += 4;
 
-      drawDashedDivider(ctx, leftEdge, rightEdge, cursorY, "#475569");
-      cursorY += 8;
+      function drawCrispThermalTable(x, y, meta) {
+        const totalW = meta.qtyW + meta.nameW;
+        const splitX = x + meta.nameW;
 
-      function drawReceiptHalfTable(x, y, totalW, qtyW, measuredRows, fontSize) {
-        const nameW = totalW - qtyW;
-        // في RTL: عمود الكمية على اليمين، عمود الصنف على اليسار
-        const qtyRightX = x + totalW;
-        const splitX = qtyRightX - qtyW;
-        const nameLeftX = x;
-
-        // ترويسة الجدول
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fillRect(x, y, totalW, TABLE_HEAD_H);
-        ctx.fillStyle = "#0f172a";
-        ctx.font = `700 10.5px ${FONT_FAMILY}`;
-        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#000000";
+        ctx.font = `700 ${meta.headSize}px ${FONT_FAMILY}`;
         ctx.textAlign = "center";
-        ctx.fillText("العدد", splitX + qtyW / 2, y + TABLE_HEAD_H / 2);
-        ctx.fillText("الصنف", nameLeftX + nameW / 2, y + TABLE_HEAD_H / 2);
+        ctx.textBaseline = "middle";
+        ctx.fillText("العدد", splitX + meta.qtyW / 2, y + meta.headH / 2);
+        ctx.fillText("الصنف", x + meta.nameW / 2, y + meta.headH / 2);
 
-        let rowY = y + TABLE_HEAD_H;
-        measuredRows.forEach((row, idx) => {
-          if (idx % 2 === 1) {
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(x, rowY, totalW, row.rowH);
-          }
-          // خلفية خلية الكمية
-          ctx.fillStyle = idx % 2 === 1 ? "#f1f5f9" : "#fafafa";
-          ctx.fillRect(splitX, rowY, qtyW, row.rowH);
+        let rowY = y + meta.headH;
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, rowY);
+        ctx.lineTo(x + totalW, rowY);
+        ctx.stroke();
 
-          // رسم الكمية متوسطة داخل الخلية
-          ctx.fillStyle = "#0f172a";
-          ctx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
+        ctx.font = `700 ${meta.fontSize}px ${FONT_FAMILY}`;
+        ctx.lineWidth = 1.2;
+        meta.rows.forEach(row => {
+          ctx.fillStyle = "#000000";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(row.qty, splitX + qtyW / 2, rowY + row.rowH / 2);
+          ctx.fillText(row.qty, splitX + meta.qtyW / 2, rowY + row.rowH / 2);
 
-          // رسم اسم الصنف متوسطاً أفقياً وعمودياً داخل الخلية
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
           const totalTextH = row.lines.length * row.lineH;
           const firstLineCenterY = rowY + (row.rowH - totalTextH) / 2 + row.lineH / 2;
-          row.lines.forEach((lineText, lineIdx) => {
-            ctx.fillText(lineText, nameLeftX + nameW / 2, firstLineCenterY + lineIdx * row.lineH);
+          row.lines.forEach((lineText, idx) => {
+            ctx.fillText(lineText, x + meta.nameW / 2, firstLineCenterY + idx * row.lineH);
           });
 
-          // حد أفقي بين الصفوف
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 0.7;
+          rowY += row.rowH;
           ctx.beginPath();
           ctx.moveTo(x, rowY);
           ctx.lineTo(x + totalW, rowY);
           ctx.stroke();
-
-          rowY += row.rowH;
         });
 
-        // الإطار الخارجي للجدول والخط الفاصل العمودي
-        const totalTableH = rowY - y;
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 1.1;
-        ctx.strokeRect(x, y, totalW, totalTableH);
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(x, y, totalW, meta.tableH);
         ctx.beginPath();
         ctx.moveTo(splitX, y);
-        ctx.lineTo(splitX, y + totalTableH);
-        ctx.moveTo(x, y + TABLE_HEAD_H);
-        ctx.lineTo(x + totalW, y + TABLE_HEAD_H);
+        ctx.lineTo(splitX, y + meta.tableH);
         ctx.stroke();
       }
 
-      if (useTwoHalves) {
-        const rightHalfX = rightEdge - HALF_W;
-        const leftHalfX = leftEdge;
-        drawReceiptHalfTable(rightHalfX, cursorY, HALF_W, HALF_QTY_W, measuredRight, 12);
-        drawReceiptHalfTable(leftHalfX, cursorY, HALF_W, HALF_QTY_W, measuredLeft, 12);
-        cursorY += tableSectionH + 8;
-      } else if (singleSideRows.length > 0) {
-        drawReceiptHalfTable(leftEdge, cursorY, CONTENT_W, FULL_QTY_W, measuredSingle, 13.5);
-        cursorY += tableSectionH + 8;
+      if (useTwoHalves && rightHalfMeta && leftHalfMeta) {
+        drawCrispThermalTable(rightEdge - HALF_W, cursorY, rightHalfMeta);
+        drawCrispThermalTable(leftEdge, cursorY, leftHalfMeta);
+        cursorY += tableSectionH + 5;
+      } else if (singleHalfMeta) {
+        drawCrispThermalTable(leftEdge, cursorY, singleHalfMeta);
+        cursorY += tableSectionH + 5;
+      } else if (!bodyRaw) {
+        ctx.fillStyle = "#000000";
+        ctx.font = `700 15px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("لا توجد أصناف مدخلة", LOGICAL_W / 2, cursorY + 12);
+        cursorY += tableSectionH + 5;
       }
 
-      // صندوق الملاحظات النصية الإضافية
       if (bodyRaw) {
-        ctx.save();
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(leftEdge, cursorY, CONTENT_W, bodySectionH);
-        ctx.strokeStyle = "#64748b";
-        ctx.lineWidth = 0.9;
-        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 1.3;
         ctx.strokeRect(leftEdge, cursorY, CONTENT_W, bodySectionH);
-        ctx.restore();
 
-        ctx.fillStyle = "#037959";
-        ctx.font = `700 10.5px ${FONT_FAMILY}`;
-        ctx.textAlign = "right";
+        ctx.fillStyle = "#000000";
+        ctx.font = `700 14.5px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        ctx.fillText("ملاحظات إضافية:", rightEdge - 6, cursorY + 4);
-
-        ctx.fillStyle = "#0f172a";
-        ctx.font = `700 12.5px ${FONT_FAMILY}`;
-        let textY = cursorY + 20;
+        let textY = cursorY + 5;
         bodyParagraphLines.forEach(line => {
-          if (line) ctx.fillText(line, rightEdge - 6, textY);
+          if (line) ctx.fillText(line, LOGICAL_W / 2, textY);
           textY += BODY_LINE_H;
         });
-
-        cursorY += bodySectionH + 8;
+        cursorY += bodySectionH + 5;
       }
 
-      // التذييل الختامي
-      drawDashedDivider(ctx, leftEdge, rightEdge, cursorY, "#475569");
-      cursorY += 8;
+      // عدم طباعة تذييل فارغ
+      if (showFooter) {
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(leftEdge, cursorY);
+        ctx.lineTo(rightEdge, cursorY);
+        ctx.stroke();
+        cursorY += 3;
 
-      ctx.fillStyle = "#0f172a";
-      ctx.font = `700 11.5px ${FONT_FAMILY}`;
-      ctx.textBaseline = "top";
-      ctx.textAlign = "right";
-      ctx.fillText(`الأصناف: ${stats.itemCount}`, rightEdge, cursorY);
-      ctx.textAlign = "center";
-      ctx.fillText(`الكمية: ${stats.totalQty}`, centerX, cursorY);
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#037959";
-      ctx.fillText(`#${note.serialNumber}`, leftEdge, cursorY);
+        ctx.fillStyle = "#000000";
+        ctx.font = `700 13.5px ${FONT_FAMILY}`;
+        ctx.textBaseline = "top";
+        ctx.textAlign = "right";
+        ctx.fillText(`الأصناف: ${stats.itemCount}`, rightEdge, cursorY);
+        ctx.textAlign = "left";
+        ctx.fillText(`إجمالي الكمية: ${stats.totalQty}`, leftEdge, cursorY);
+      }
 
       const dataUrl = canvas.toDataURL("image/png");
-      const fileName = `AlEzzi_Note_${note.serialNumber}.png`;
+      const fileName = `AlEzzi_58mm_Note_${note.serialNumber}.png`;
       return {
         dataUrl,
         width: canvas.width,
@@ -4147,6 +4133,38 @@
         return;
       }
       flushSaveActiveNote();
+
+      const noteTitle = (note.title || document.getElementById("noteTitleInput")?.value || "ملاحظة").trim();
+      const rightFilled = rightRows
+        .filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""))
+        .map(r => ({ qty: String((r.qty || "1").trim() || "1"), name: String((r.name || "").trim()) }));
+      const leftFilled = leftRows
+        .filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""))
+        .map(r => ({ qty: String((r.qty || "1").trim() || "1"), name: String((r.name || "").trim()) }));
+      const bodyRaw = String(note.bodyText ?? document.getElementById("noteBodyTextarea")?.value ?? "").trim();
+      const stats = getNoteItemStats(note);
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.printThermal58mm === "function") {
+        try {
+          const payload = {
+            storeName: "بقالة العزي",
+            title: noteTitle,
+            serialNumber: note.serialNumber,
+            dateText: formatShortThermalDate(note.updatedAt),
+            rightRows: rightFilled,
+            leftRows: leftFilled,
+            bodyText: bodyRaw,
+            itemCount: stats.itemCount,
+            totalQty: stats.totalQty
+          };
+          if (window.AndroidBridge.printThermal58mm(JSON.stringify(payload))) {
+            return;
+          }
+        } catch (err) {
+          console.warn("AndroidBridge printThermal58mm failed:", err);
+        }
+      }
+
       const exactMm = preparePrintReceiptLayout();
       if (window.AndroidBridge && typeof window.AndroidBridge.printReceiptWithSize === "function") {
         try {
@@ -5392,7 +5410,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.12)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.13)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 

@@ -34,7 +34,7 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1105)
+    assertTrue(BuildConfig.VERSION_CODE >= 1106)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
@@ -48,7 +48,27 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("overflow-wrap: anywhere;"))
     assertTrue(html.contains("size: 58mm auto;"))
     assertTrue(html.contains("id=\"printOnlyReceipt\""))
+    assertTrue(html.contains("printThermal58mm"))
     assertTrue(html.contains("pt-top-row"))
+  }
+
+  @Test
+  fun `native 58mm thermal adapter sizes receipt tightly to data without empty footer`() {
+    val emptyPayload =
+      ThermalReceiptPayload.fromJson(
+        """{"storeName":"بقالة العزي","title":"فارغة","serialNumber":1,"dateText":"2026/12/06","rightRows":[],"leftRows":[],"bodyText":"","itemCount":0,"totalQty":0}"""
+      )
+    assertNotNull(emptyPayload)
+    val emptyAdapter = Thermal58mmPrintDocumentAdapter("empty", emptyPayload!!)
+    assertTrue("Empty 58mm receipt should stay compact (${emptyAdapter.measuredHeightMm}mm)", emptyAdapter.measuredHeightMm <= 30)
+
+    val shortPayload =
+      ThermalReceiptPayload.fromJson(
+        """{"storeName":"بقالة العزي","title":"نواقص الصباح","serialNumber":2,"dateText":"2026/12/06","rightRows":[{"qty":"2","name":"سكر"},{"qty":"1","name":"شاي"}],"leftRows":[],"bodyText":"","itemCount":2,"totalQty":3}"""
+      )
+    assertNotNull(shortPayload)
+    val shortAdapter = Thermal58mmPrintDocumentAdapter("short", shortPayload!!)
+    assertTrue("Short 58mm receipt must stop tightly after data (${shortAdapter.measuredHeightMm}mm)", shortAdapter.measuredHeightMm in 22..50)
   }
 
   @Test
