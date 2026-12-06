@@ -34,12 +34,12 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1109)
+    assertTrue(BuildConfig.VERSION_CODE >= 1110)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
   @Test
-  fun `index html enforces centered contained cells, dual 58mm and 80mm print, HD image, and inline smart search`() {
+  fun `index html enforces centered contained cells, dual 58mm and 80mm print, HD image, and written-note inline search`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
     assertTrue(html.contains(".name-cell-area"))
@@ -57,6 +57,11 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("id=\"inlineSmartSearchCard\""))
     assertTrue(html.contains("id=\"smartSearchInlinePanel\""))
     assertTrue(html.contains("id=\"smartSearchInput\""))
+    assertTrue(html.contains("id=\"smartTab_current\""))
+    assertTrue(html.contains("collectActiveNoteMatches"))
+    assertTrue(html.contains("jumpToActiveNoteMatch"))
+    assertFalse(html.contains("id=\"smartTab_items\""))
+    assertFalse(html.contains("الأصناف المحفوظة المطابقة"))
     assertFalse(html.contains("id=\"smartSearchModalBackdrop\""))
     assertFalse(html.contains("id=\"headerSmartSearchBtn\""))
     assertFalse(html.contains("onclick=\"focusTitleRename()\""))

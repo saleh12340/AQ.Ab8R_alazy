@@ -1552,6 +1552,12 @@
       font-weight: 700;
     }
 
+    .search-jump-highlight {
+      background-color: #dcfce7 !important;
+      box-shadow: inset 0 0 0 2px var(--brand);
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
     /* أزرار التبديل بين مقاس 58mm و 80mm */
     .paper-switch-bar {
       display: grid;
@@ -2156,21 +2162,21 @@
           <input type="search" id="smartSearchInput" class="inline-smart-search-input"
                  onfocus="openInlineSmartSearchPanel()"
                  oninput="handleSmartSearchInput()"
-                 placeholder="بحث ذكي في الملاحظات والأصناف..." aria-label="البحث الذكي" />
+                 placeholder="ابحث داخل الملاحظة المكتوبة..." aria-label="البحث في الملاحظة المكتوبة" />
           <button type="button" id="smartSearchClearBtn" onclick="clearSmartSearchInput()" class="search-clear-left hidden" style="left:4px;width:22px;height:22px;" aria-label="مسح البحث">✕</button>
         </div>
 
         <div id="smartSearchInlinePanel" class="inline-smart-search-panel custom-scroll hidden">
           <div class="inline-smart-search-toolbar">
-            <div class="smart-search-tabs" role="tablist" aria-label="نطاق البحث الذكي" style="margin-top:0;">
+            <div class="smart-search-tabs" role="tablist" aria-label="نطاق البحث في الملاحظات المكتوبة" style="margin-top:0;">
               <button type="button" id="smartTab_all" onclick="setSmartSearchScope('all')" class="smart-search-tab is-active">
                 الكل
               </button>
-              <button type="button" id="smartTab_notes" onclick="setSmartSearchScope('notes')" class="smart-search-tab">
-                الملاحظات
+              <button type="button" id="smartTab_current" onclick="setSmartSearchScope('current')" class="smart-search-tab">
+                الملاحظة الحالية
               </button>
-              <button type="button" id="smartTab_items" onclick="setSmartSearchScope('items')" class="smart-search-tab">
-                الأصناف
+              <button type="button" id="smartTab_notes" onclick="setSmartSearchScope('notes')" class="smart-search-tab">
+                كل الملاحظات
               </button>
             </div>
             <button type="button" onclick="closeSmartSearchPanel()" class="smart-panel-close-btn" aria-label="إغلاق نتائج البحث">إغلاق ✕</button>
@@ -3552,7 +3558,7 @@
     }
 
     function openInlineSmartSearchPanel(initialScope = null) {
-      if (initialScope === "notes" || initialScope === "items" || initialScope === "all") {
+      if (initialScope === "all" || initialScope === "current" || initialScope === "notes") {
         smartSearchScope = initialScope;
       }
       updateSmartSearchTabs();
@@ -3581,13 +3587,14 @@
     }
 
     function setSmartSearchScope(scope) {
+      if (scope !== "all" && scope !== "current" && scope !== "notes") return;
       smartSearchScope = scope;
       updateSmartSearchTabs();
       renderSmartSearchResults();
     }
 
     function updateSmartSearchTabs() {
-      ["all", "notes", "items"].forEach(s => {
+      ["all", "current", "notes"].forEach(s => {
         const btn = document.getElementById(`smartTab_${s}`);
         if (btn) btn.classList.toggle("is-active", smartSearchScope === s);
       });
@@ -3612,18 +3619,148 @@
       input.focus();
     }
 
-    function pickItemFromSmartSearch(itemName, matchedGroup) {
+    function flashJumpHighlight(el) {
+      if (!el || !el.classList) return;
+      el.classList.remove("search-jump-highlight");
+      void el.offsetWidth;
+      el.classList.add("search-jump-highlight");
+      setTimeout(() => el.classList.remove("search-jump-highlight"), 1500);
+    }
+
+    function jumpToActiveNoteMatch(matchKind, side = "right", rowIndex = 0, colType = "name") {
       closeSmartSearchPanel();
-      if (!getActiveNote()) {
-        createNewNoteAndOpen();
-      } else if (currentView !== "editor") {
+      if (!getActiveNote()) return;
+      if (currentView !== "editor") {
         switchView("editor");
       }
-      if (matchedGroup && matchedGroup.variants && matchedGroup.variants.length > 1) {
-        openVariantModal(matchedGroup);
-      } else {
-        applyNameToRow(itemName);
+      if (matchKind === "row") {
+        focusCell(side, rowIndex, colType || "name");
+        const selector = colType === "qty"
+          ? `[data-side="${side}"][data-row-qty="${rowIndex}"]`
+          : `[data-side="${side}"][data-row-name="${rowIndex}"]`;
+        const cell = document.querySelector(selector);
+        if (cell) {
+          const rowEl = cell.closest("tr") || cell;
+          flashJumpHighlight(rowEl);
+        }
+        return;
       }
+      if (matchKind === "title") {
+        const titleInput = document.getElementById("noteTitleInput");
+        if (titleInput) {
+          titleInput.focus();
+          titleInput.scrollIntoView({ block: "nearest", inline: "nearest" });
+          flashJumpHighlight(titleInput);
+        }
+        return;
+      }
+      if (matchKind === "body") {
+        const bodyArea = document.getElementById("noteBodyTextarea");
+        if (bodyArea) {
+          bodyArea.focus();
+          bodyArea.scrollIntoView({ block: "nearest", inline: "nearest" });
+          flashJumpHighlight(bodyArea);
+        }
+      }
+    }
+
+    function collectActiveNoteMatches(note, rawQuery) {
+      if (!note) return [];
+      const normQuery = normalizeArabic(rawQuery);
+      const qTokens = tokenizeSmartArabic(rawQuery);
+      const hasQuery = normQuery !== "" && qTokens.length > 0;
+      const matches = [];
+
+      const inspectSide = (rows, side, sideLabel) => {
+        (rows || []).forEach((r, idx) => {
+          const rowName = String((r && r.name) || "").trim();
+          const rowQty = String((r && r.qty) || "").trim();
+          if (!rowName && !rowQty) return;
+          const displayQty = rowQty || "1";
+          const combined = `${displayQty} ${rowName}`;
+
+          if (!hasQuery) {
+            matches.push({
+              kind: "row",
+              side,
+              sideLabel,
+              rowIndex: idx,
+              colType: rowName ? "name" : "qty",
+              qty: displayQty,
+              text: rowName || `كمية (${displayQty})`,
+              score: 1
+            });
+            return;
+          }
+
+          const cNorm = normalizeArabic(combined);
+          const cTokens = tokenizeSmartArabic(combined);
+          let hitCount = 0;
+          let rowScore = 0;
+          for (const qt of qTokens) {
+            const ts = scoreSingleTokenMatch(qt, cNorm, cTokens);
+            if (ts > 0) {
+              hitCount += 1;
+              rowScore += ts;
+            }
+          }
+          if (hitCount === qTokens.length) {
+            if (cNorm.includes(normQuery)) rowScore += 45;
+            matches.push({
+              kind: "row",
+              side,
+              sideLabel,
+              rowIndex: idx,
+              colType: rowName ? "name" : "qty",
+              qty: displayQty,
+              text: rowName || `كمية (${displayQty})`,
+              score: rowScore + 50
+            });
+          }
+        });
+      };
+
+      inspectSide(note.rightRows, "right", "العمود الأيمن");
+      inspectSide(note.leftRows, "left", "العمود الأيسر");
+
+      if (hasQuery) {
+        const titleStr = String(note.title || "").trim();
+        if (titleStr) {
+          const titleRes = scoreTextSmartMatch(titleStr, rawQuery);
+          if (titleRes.matched) {
+            matches.push({
+              kind: "title",
+              side: "right",
+              sideLabel: "اسم الملاحظة",
+              rowIndex: 0,
+              colType: "name",
+              qty: `#${note.serialNumber}`,
+              text: titleStr,
+              score: titleRes.score + 40
+            });
+          }
+        }
+
+        const bodyStr = String(note.bodyText || "").trim();
+        if (bodyStr) {
+          const bodyRes = scoreTextSmartMatch(bodyStr, rawQuery);
+          if (bodyRes.matched) {
+            matches.push({
+              kind: "body",
+              side: "right",
+              sideLabel: "النص الإضافي",
+              rowIndex: 0,
+              colType: "name",
+              qty: "نص",
+              text: bodyStr,
+              score: bodyRes.score + 20
+            });
+          }
+        }
+        matches.sort((a, b) => b.score - a.score);
+      }
+
+      return matches;
     }
 
     function renderSmartSearchResults() {
@@ -3634,92 +3771,91 @@
 
       const rawQuery = input ? input.value.trim() : "";
       const hasQuery = normalizeArabic(rawQuery) !== "";
+      const activeNote = getActiveNote();
       const sortedNotes = getSortedNotes();
-      const groups = buildSmartGroups(savedItems);
+
+      const includeCurrent = smartSearchScope === "all" || smartSearchScope === "current";
+      const includeNotes = smartSearchScope === "all" || smartSearchScope === "notes";
+
+      const currentMatches = (includeCurrent && activeNote)
+        ? collectActiveNoteMatches(activeNote, rawQuery)
+        : [];
 
       let matchedNotes = [];
-      if (smartSearchScope === "all" || smartSearchScope === "notes") {
+      if (includeNotes) {
+        const pool = smartSearchScope === "all" && activeNote
+          ? sortedNotes.filter(n => n.id !== activeNote.id)
+          : sortedNotes;
         if (hasQuery) {
-          matchedNotes = sortedNotes
+          matchedNotes = pool
             .map(n => ({ note: n, meta: scoreNoteSmartSearch(n, rawQuery) }))
             .filter(entry => entry.meta.matched)
             .sort((a, b) => (b.meta.score - a.meta.score) || (b.note.updatedAt - a.note.updatedAt));
         } else {
-          matchedNotes = sortedNotes.slice(0, 6).map(n => ({ note: n, meta: { matched: true, score: 0, matchedItems: [] } }));
-        }
-      }
-
-      let matchedGroups = [];
-      if (smartSearchScope === "all" || smartSearchScope === "items") {
-        if (hasQuery) {
-          matchedGroups = groups
-            .map(g => {
-              const titleRes = scoreTextSmartMatch(g.baseTitle, rawQuery);
-              let bestScore = titleRes.matched ? titleRes.score : 0;
-              g.variants.forEach(v => {
-                const vr = scoreTextSmartMatch(v, rawQuery);
-                if (vr.matched) bestScore = Math.max(bestScore, vr.score);
-              });
-              return { group: g, score: bestScore };
-            })
-            .filter(entry => entry.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 12);
-        } else {
-          matchedGroups = groups.slice(0, 8).map(g => ({ group: g, score: 1 }));
+          matchedNotes = pool.slice(0, 6).map(n => ({ note: n, meta: { matched: true, score: 0, matchedItems: [] } }));
         }
       }
 
       if (hasQuery) {
         const parts = [];
-        if (smartSearchScope !== "items") parts.push(`${matchedNotes.length} ملاحظة`);
-        if (smartSearchScope !== "notes") parts.push(`${matchedGroups.length} صنف`);
-        summaryEl.textContent = `نتائج البحث الذكي عن «${rawQuery}»: ${parts.join(" • ")}`;
+        if (includeCurrent && activeNote) parts.push(`${currentMatches.length} في الملاحظة الحالية`);
+        if (includeNotes) parts.push(`${matchedNotes.length} في الملاحظات المكتوبة`);
+        summaryEl.textContent = `نتائج البحث في الملاحظات عن «${rawQuery}»: ${parts.join(" • ")}`;
       } else {
-        summaryEl.textContent = "اكتب اسم الصنف، الكمية، اسم الملاحظة، #الرقم أو التاريخ — يدعم البحث الذكي الأخطاء الإملائية وتجاهل (ال).";
+        summaryEl.textContent = "ابحث داخل الملاحظة المكتوبة حالياً أو في الملاحظات المكتوبة الأخرى (بالصنف، الكمية، العنوان أو #الرقم).";
       }
 
       listEl.innerHTML = "";
 
-      if (hasQuery && matchedNotes.length === 0 && matchedGroups.length === 0) {
+      if (hasQuery && currentMatches.length === 0 && matchedNotes.length === 0) {
         const emptyDiv = document.createElement("div");
         emptyDiv.className = "empty-editor-state";
         emptyDiv.style.padding = "18px 12px";
         emptyDiv.innerHTML = `
-          <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#0f172a;">لا توجد نتائج مطابقة لـ «${escapeHtml(rawQuery)}»</p>
-          <p style="margin:0;font-size:12px;color:#64748b;">جرّب كلمة أقصر أو رقم الملاحظة مثل #1</p>
+          <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#0f172a;">لا توجد نتائج مكتوبة مطابقة لـ «${escapeHtml(rawQuery)}»</p>
+          <p style="margin:0;font-size:12px;color:#64748b;">جرّب كلمة أخرى مكتوبة داخل الملاحظة أو انتقل إلى تبويب «كل الملاحظات»</p>
         `;
         listEl.appendChild(emptyDiv);
         return;
       }
 
-      if (matchedGroups.length > 0 && (smartSearchScope === "all" || smartSearchScope === "items")) {
+      if (includeCurrent && activeNote && currentMatches.length > 0) {
         const lbl = document.createElement("div");
         lbl.className = "smart-section-label";
-        lbl.textContent = hasQuery ? "الأصناف المحفوظة المطابقة (اضغط للإضافة للملاحظة الحالية)" : "أصناف سريعة للإضافة";
+        lbl.textContent = hasQuery
+          ? `في الملاحظة الحالية (#${activeNote.serialNumber} ${activeNote.title}) — اضغط للانتقال للسطر`
+          : `الأسطر المكتوبة في الملاحظة الحالية (#${activeNote.serialNumber})`;
         listEl.appendChild(lbl);
 
-        matchedGroups.slice(0, smartSearchScope === "items" ? 18 : 5).forEach(({ group }) => {
+        currentMatches.slice(0, smartSearchScope === "current" ? 30 : 10).forEach(m => {
           const row = document.createElement("div");
           row.className = "smart-item-pick-row";
-          const hasMultiple = group.variants.length > 1;
-          const displayTitle = hasMultiple
-            ? `${highlightSmartMatches(group.baseTitle, rawQuery)} <span style="font-size:11px;color:#92400e;">(${group.variants.map(v => escapeHtml(getVariantLabel(group.baseTitle, v))).join(" / ")})</span>`
-            : highlightSmartMatches(group.variants[0], rawQuery);
+          const highlightedText = hasQuery ? highlightSmartMatches(m.text, rawQuery) : escapeHtml(m.text);
+          const qtyPrefix = m.kind === "row"
+            ? `<span class="smart-match-badge" style="flex-shrink:0;">${escapeHtml(m.qty)} ×</span>`
+            : `<span class="smart-match-badge" style="flex-shrink:0;">${escapeHtml(m.qty)}</span>`;
+          const locLabel = m.kind === "row"
+            ? `${m.sideLabel} • سطر ${m.rowIndex + 1}`
+            : m.sideLabel;
 
           row.innerHTML = `
-            <div style="font-size:12.5px;font-weight:700;color:#0f172a;min-width:0;overflow-wrap:anywhere;">${displayTitle}</div>
-            <span class="pill-badge" style="flex-shrink:0;">+ إضافة</span>
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+              ${qtyPrefix}
+              <span style="font-size:12.5px;font-weight:700;color:#0f172a;min-width:0;overflow-wrap:anywhere;">${highlightedText}</span>
+            </div>
+            <span class="pill-badge" style="flex-shrink:0;">${escapeHtml(locLabel)}</span>
           `;
-          row.onclick = () => pickItemFromSmartSearch(group.variants[0], group);
+          row.onclick = () => jumpToActiveNoteMatch(m.kind, m.side, m.rowIndex, m.colType);
           listEl.appendChild(row);
         });
       }
 
-      if (matchedNotes.length > 0 && (smartSearchScope === "all" || smartSearchScope === "notes")) {
+      if (includeNotes && matchedNotes.length > 0) {
         const lbl = document.createElement("div");
         lbl.className = "smart-section-label";
-        lbl.textContent = hasQuery ? "الملاحظات المطابقة (مرتّبة حسب الصلة)" : "أحدث الملاحظات";
+        lbl.textContent = hasQuery
+          ? (smartSearchScope === "all" && activeNote ? "في الملاحظات المكتوبة الأخرى" : "الملاحظات المكتوبة المطابقة")
+          : (smartSearchScope === "all" && activeNote ? "ملاحظات مكتوبة أخرى" : "أحدث الملاحظات المكتوبة");
         listEl.appendChild(lbl);
 
         matchedNotes.slice(0, 25).forEach(({ note, meta }) => {
@@ -3758,12 +3894,12 @@
             if (actBtn) {
               e.stopPropagation();
               const act = actBtn.getAttribute("data-smart-act");
-              closeSmartSearchModal();
+              closeSmartSearchPanel();
               if (act === "copy") openCopyPasteModal(note);
               else if (act === "image") openNoteImagePreview(note);
               return;
             }
-            closeSmartSearchModal();
+            closeSmartSearchPanel();
             openNoteById(note.id);
           });
 
@@ -3835,7 +3971,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.16";
+          : " • v1.0.17";
         summaryLabel.textContent = hasQuery
           ? `نتائج البحث الذكي: ${scoredEntries.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -6435,7 +6571,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.16)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.17)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
