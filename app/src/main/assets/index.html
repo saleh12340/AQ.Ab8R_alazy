@@ -129,9 +129,9 @@
     }
 
     .icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
       border: none;
       background: var(--brand);
       color: #ffffff;
@@ -140,16 +140,17 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(13, 122, 95, 0.25);
     }
 
     .icon-btn:active {
       background: var(--brand-dark);
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
 
     .brand-title {
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text);
       white-space: nowrap;
     }
@@ -158,7 +159,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       padding: 0 6px;
       border-radius: 999px;
@@ -174,10 +175,10 @@
       justify-content: center;
       text-align: center;
       gap: 3px;
-      min-height: 26px;
-      padding: 2px 7px;
-      border-radius: 7px;
-      font-size: 11px;
+      min-height: 23px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
       font-weight: 700;
       line-height: 1.15;
       cursor: pointer;
@@ -185,7 +186,7 @@
       background: var(--surface);
       color: var(--text);
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
     .btn-chip:active {
@@ -357,26 +358,24 @@
     }
 
     .note-actions-grid {
-      margin-top: 5px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-    }
-
-    @media (min-width: 760px) {
-      .note-actions-grid {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-      }
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: nowrap;
     }
 
     .action-btn {
-      min-height: 28px;
-      padding: 2px 3px;
-      border-radius: 6px;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 24px;
+      padding: 2px 6px;
+      border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       line-height: 1.15;
       text-align: center;
@@ -384,13 +383,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      gap: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .action-btn:active {
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
 
     .action-btn-new {
@@ -1391,21 +1392,80 @@
       background: #ffffff;
     }
 
+    /* شريط البحث الذكي الدائم على نفس الشاشة */
+    .inline-smart-search-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 2px 4px;
+      margin-bottom: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .inline-smart-search-card.is-open {
+      border-radius: 12px;
+      border-color: var(--brand);
+      padding: 4px 6px 6px;
+    }
+
+    .inline-smart-search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .inline-smart-search-input {
+      width: 100%;
+      height: 28px;
+      padding: 2px 28px 2px 28px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .inline-smart-search-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.12);
+    }
+
+    .inline-smart-search-panel {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      max-height: 44dvh;
+      overflow-y: auto;
+    }
+
+    .inline-smart-search-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .smart-search-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 5px;
-      margin-top: 7px;
+      gap: 4px;
+      flex: 1;
     }
 
     .smart-search-tab {
-      min-height: 30px;
-      padding: 2px 6px;
-      border-radius: 7px;
+      min-height: 25px;
+      padding: 1px 6px;
+      border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: var(--text-muted);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1414,6 +1474,19 @@
       background: var(--brand);
       border-color: var(--brand);
       color: #ffffff;
+    }
+
+    .smart-panel-close-btn {
+      min-height: 25px;
+      padding: 1px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .smart-search-results {
@@ -1773,10 +1846,6 @@
           تثبيت
         </button>
 
-        <button type="button" id="headerSmartSearchBtn" onclick="openSmartSearchModal()" class="btn-chip btn-chip-primary" title="البحث الذكي في جميع الملاحظات والأصناف">
-          بحث ذكي
-        </button>
-
         <button type="button" id="headerBackupBtn" onclick="openBackupModal()" class="btn-chip" title="النسخ الاحتياطي والاستعادة">
           نسخ احتياطي
         </button>
@@ -1834,45 +1903,6 @@
         <button type="button" id="clearSuggestionsSearchBtn" onclick="clearSuggestionsBoxSearch()" class="mini-action-btn hidden" aria-label="مسح البحث">✕</button>
       </div>
       <div id="suggestionsBoxGrid" class="suggestions-grid custom-scroll"></div>
-    </div>
-  </div>
-
-  <!-- نافذة البحث الذكي الشاملة -->
-  <div id="smartSearchModalBackdrop" onclick="closeSmartSearchModal()" class="no-print hidden modal-backdrop">
-    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="smartSearchModalTitle">
-      <div class="modal-head">
-        <h3 id="smartSearchModalTitle" style="margin:0;font-size:15px;font-weight:700;">البحث الذكي</h3>
-        <button type="button" onclick="closeSmartSearchModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
-      </div>
-      <div class="modal-body custom-scroll" style="background:#f8fafc;">
-        <div class="history-search-wrap">
-          <span class="search-icon-right" aria-hidden="true">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
-            </svg>
-          </span>
-          <input type="search" id="smartSearchInput" class="history-search-input"
-                 oninput="handleSmartSearchInput()"
-                 placeholder="ابحث بالصنف، الكمية، اسم الملاحظة، #الرقم أو التاريخ..." aria-label="البحث الذكي" />
-          <button type="button" id="smartSearchClearBtn" onclick="clearSmartSearchInput()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
-        </div>
-
-        <div class="smart-search-tabs" role="tablist" aria-label="نطاق البحث الذكي">
-          <button type="button" id="smartTab_all" onclick="setSmartSearchScope('all')" class="smart-search-tab is-active">
-            الكل
-          </button>
-          <button type="button" id="smartTab_notes" onclick="setSmartSearchScope('notes')" class="smart-search-tab">
-            الملاحظات
-          </button>
-          <button type="button" id="smartTab_items" onclick="setSmartSearchScope('items')" class="smart-search-tab">
-            الأصناف المحفوظة
-          </button>
-        </div>
-
-        <div id="smartSearchSummary" style="margin-top:6px;font-size:11px;font-weight:700;color:#475569;"></div>
-        <div id="smartSearchResultsList" class="smart-search-results"></div>
-      </div>
     </div>
   </div>
 
@@ -2114,7 +2144,44 @@
     <!-- 1) صفحة المحرر / الملاحظة الحالية -->
     <section id="editorView" aria-label="محرر الملاحظة">
 
-      <!-- شريط تعريف الملاحظة وأزرارها (مضغوط في صفّين فقط) -->
+      <!-- شريط البحث الذكي الدائم على نفس الشاشة (بدون نافذة منبثقة) -->
+      <div id="inlineSmartSearchCard" class="no-print inline-smart-search-card">
+        <div class="inline-smart-search-bar">
+          <span class="search-icon-right" aria-hidden="true" style="right:9px;">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </span>
+          <input type="search" id="smartSearchInput" class="inline-smart-search-input"
+                 onfocus="openInlineSmartSearchPanel()"
+                 oninput="handleSmartSearchInput()"
+                 placeholder="بحث ذكي في الملاحظات والأصناف..." aria-label="البحث الذكي" />
+          <button type="button" id="smartSearchClearBtn" onclick="clearSmartSearchInput()" class="search-clear-left hidden" style="left:4px;width:22px;height:22px;" aria-label="مسح البحث">✕</button>
+        </div>
+
+        <div id="smartSearchInlinePanel" class="inline-smart-search-panel custom-scroll hidden">
+          <div class="inline-smart-search-toolbar">
+            <div class="smart-search-tabs" role="tablist" aria-label="نطاق البحث الذكي" style="margin-top:0;">
+              <button type="button" id="smartTab_all" onclick="setSmartSearchScope('all')" class="smart-search-tab is-active">
+                الكل
+              </button>
+              <button type="button" id="smartTab_notes" onclick="setSmartSearchScope('notes')" class="smart-search-tab">
+                الملاحظات
+              </button>
+              <button type="button" id="smartTab_items" onclick="setSmartSearchScope('items')" class="smart-search-tab">
+                الأصناف
+              </button>
+            </div>
+            <button type="button" onclick="closeSmartSearchPanel()" class="smart-panel-close-btn" aria-label="إغلاق نتائج البحث">إغلاق ✕</button>
+          </div>
+
+          <div id="smartSearchSummary" style="margin-top:5px;font-size:10.5px;font-weight:700;color:#475569;"></div>
+          <div id="smartSearchResultsList" class="smart-search-results"></div>
+        </div>
+      </div>
+
+      <!-- شريط تعريف الملاحظة وأزرارها المختصرة الأنيقة -->
       <div id="noteMetaCard" class="no-print note-meta-card">
         <div class="note-title-row">
           <span id="activeSerialBadge" class="serial-pill" title="الرقم التسلسلي الثابت للملاحظة">#1</span>
@@ -2131,23 +2198,11 @@
           <button type="button" onclick="manualSaveActiveNote()" class="action-btn action-btn-save">
             حفظ
           </button>
-          <button type="button" onclick="openCopyPasteModal()" class="action-btn action-btn-copy">
-            نسخ/لصق
-          </button>
-          <button type="button" onclick="focusTitleRename()" class="action-btn action-btn-rename">
-            تعديل الاسم
-          </button>
           <button type="button" onclick="openActiveNoteImagePreview()" class="action-btn action-btn-image">
             صورة HD
           </button>
           <button type="button" onclick="shareActiveNote()" class="action-btn action-btn-share">
-            مشاركة نص
-          </button>
-          <button type="button" onclick="printCurrentNote()" class="action-btn action-btn-print">
-            طباعة
-          </button>
-          <button type="button" onclick="requestDeleteActiveNote()" class="action-btn action-btn-delete">
-            حذف
+            مشاركة
           </button>
         </div>
       </div>
@@ -3496,26 +3551,33 @@
       return out;
     }
 
-    function openSmartSearchModal(initialScope = null) {
-      flushSaveActiveNote();
+    function openInlineSmartSearchPanel(initialScope = null) {
       if (initialScope === "notes" || initialScope === "items" || initialScope === "all") {
         smartSearchScope = initialScope;
       }
       updateSmartSearchTabs();
-      document.getElementById("smartSearchModalBackdrop").classList.remove("hidden");
+      const card = document.getElementById("inlineSmartSearchCard");
+      const panel = document.getElementById("smartSearchInlinePanel");
+      if (card) card.classList.add("is-open");
+      if (panel) panel.classList.remove("hidden");
       renderSmartSearchResults();
+    }
+
+    function openSmartSearchModal(initialScope = null) {
+      openInlineSmartSearchPanel(initialScope);
       const input = document.getElementById("smartSearchInput");
-      if (input) {
-        setTimeout(() => {
-          input.focus();
-          if (input.value) input.select();
-        }, 40);
-      }
+      if (input) input.focus();
+    }
+
+    function closeSmartSearchPanel() {
+      const card = document.getElementById("inlineSmartSearchCard");
+      const panel = document.getElementById("smartSearchInlinePanel");
+      if (card) card.classList.remove("is-open");
+      if (panel) panel.classList.add("hidden");
     }
 
     function closeSmartSearchModal() {
-      const backdrop = document.getElementById("smartSearchModalBackdrop");
-      if (backdrop) backdrop.classList.add("hidden");
+      closeSmartSearchPanel();
     }
 
     function setSmartSearchScope(scope) {
@@ -3537,19 +3599,21 @@
       if (clearBtn && input) {
         clearBtn.classList.toggle("hidden", input.value.trim() === "");
       }
-      renderSmartSearchResults();
+      openInlineSmartSearchPanel();
     }
 
     function clearSmartSearchInput() {
       const input = document.getElementById("smartSearchInput");
       if (!input) return;
       input.value = "";
-      handleSmartSearchInput();
+      const clearBtn = document.getElementById("smartSearchClearBtn");
+      if (clearBtn) clearBtn.classList.add("hidden");
+      renderSmartSearchResults();
       input.focus();
     }
 
     function pickItemFromSmartSearch(itemName, matchedGroup) {
-      closeSmartSearchModal();
+      closeSmartSearchPanel();
       if (!getActiveNote()) {
         createNewNoteAndOpen();
       } else if (currentView !== "editor") {
@@ -3771,7 +3835,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.15";
+          : " • v1.0.16";
         summaryLabel.textContent = hasQuery
           ? `نتائج البحث الذكي: ${scoredEntries.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -6371,7 +6435,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.15)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.16)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -6671,9 +6735,9 @@
     };
 
     window.handleAndroidBack = function () {
-      const smartSearchBackdrop = document.getElementById("smartSearchModalBackdrop");
-      if (smartSearchBackdrop && !smartSearchBackdrop.classList.contains("hidden")) {
-        closeSmartSearchModal();
+      const smartPanel = document.getElementById("smartSearchInlinePanel");
+      if (smartPanel && !smartPanel.classList.contains("hidden")) {
+        closeSmartSearchPanel();
         return true;
       }
       const copyPasteBackdrop = document.getElementById("copyPasteModalBackdrop");
@@ -6724,6 +6788,16 @@
       return false;
     };
 
+    document.addEventListener("click", (e) => {
+      const searchCard = document.getElementById("inlineSmartSearchCard");
+      const smartPanel = document.getElementById("smartSearchInlinePanel");
+      if (searchCard && smartPanel && !smartPanel.classList.contains("hidden")) {
+        if (!searchCard.contains(e.target)) {
+          closeSmartSearchPanel();
+        }
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         hideInlineWordBar();
@@ -6734,7 +6808,7 @@
         closeReceiptImageModal();
         closeBackupModal();
         closeCopyPasteModal();
-        closeSmartSearchModal();
+        closeSmartSearchPanel();
       }
     });
 
