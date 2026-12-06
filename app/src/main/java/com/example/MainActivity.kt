@@ -728,7 +728,7 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
-  fun printReceipt(): Boolean = printReceiptWithSize(null, 150)
+  fun printReceipt(): Boolean = printReceiptWithSize(null, 60)
 
   @JavascriptInterface
   fun printReceiptWithSize(title: String?, heightMm: Int): Boolean {
@@ -738,14 +738,14 @@ class AndroidAppBridge(
           ?: return@post
         val safeTitle = title?.trim().orEmpty().ifEmpty { "إيصال_نواقص_العزي" }
         val sanitizedJobName = safeTitle.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40)
-        val clampedMm = heightMm.coerceIn(75, 450)
-        // 80mm thermal paper width = 3150 mils
-        val widthMils = 3150
-        val heightMils = ((clampedMm / 25.4f) * 1000f).toInt().coerceAtLeast(2950)
+        val clampedMm = heightMm.coerceIn(24, 1200)
+        // 58mm thermal paper width = 2283 mils (58 / 25.4 * 1000)
+        val widthMils = 2283
+        val heightMils = ((clampedMm / 25.4f) * 1000f).toInt().coerceAtLeast(945)
         val receiptMediaSize =
           PrintAttributes.MediaSize(
-            "THERMAL_RECEIPT_80MM",
-            "إيصال صغير 80mm",
+            "THERMAL_RECEIPT_58MM",
+            "إيصال حراري 58mm",
             widthMils,
             heightMils,
           )

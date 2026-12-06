@@ -1353,157 +1353,204 @@
       background: #f1f5f9;
     }
 
-    /* الطباعة الحرارية كإيصال صغير 80mm */
+    /* الطباعة الحرارية الدقيقة 58mm (عالية الوضوح، دون فراغات أو تذييل فارغ) */
+    .print-only-sheet {
+      display: none;
+    }
+
     @media print {
       @page {
-        size: 80mm auto;
-        margin: 1mm 1.5mm;
+        size: 58mm auto;
+        margin: 0mm;
       }
       html, body {
         background: #ffffff !important;
+        color: #000000 !important;
         margin: 0 !important;
         padding: 0 !important;
         min-height: auto !important;
-        width: 77mm !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .app-main {
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 77mm !important;
-        max-width: 77mm !important;
-      }
-      .thermal-sheet {
-        box-shadow: none !important;
-        border: none !important;
-        border-radius: 0 !important;
-        max-width: 76mm !important;
-        width: 76mm !important;
-        padding: 1mm 0.5mm !important;
-        margin: 0 auto !important;
-      }
-      .print-note-banner {
+        height: auto !important;
+        width: 58mm !important;
         display: block !important;
-        text-align: center;
-        color: #000000;
-        padding-bottom: 2px;
-        margin-bottom: 2px;
-        border-bottom: 1px dashed #334155;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      .print-store-name {
-        font-size: 10px;
-        font-weight: 700;
-        color: #0f172a;
-        line-height: 1.1;
-      }
-      .print-note-meta-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 4px;
-        margin-top: 1px;
-        font-size: 10px;
-        font-weight: 700;
-        color: #000000;
-      }
-      .split-receipt-wrapper {
-        gap: 1.2mm !important;
-      }
-      .split-receipt-wrapper.single-half-print {
-        grid-template-columns: 1fr !important;
-      }
-      .receipt-half.is-empty-print-half {
+      body > *:not(#printOnlyReceipt) {
         display: none !important;
       }
-      .receipt-half {
-        border: 0.7px solid #1e293b !important;
-      }
-      .receipt-table {
-        font-size: 10.5px !important;
-        line-height: 1.05 !important;
-      }
-      .receipt-table th,
-      .receipt-table td {
-        border: 0.5px solid #94a3b8 !important;
-        padding: 1px !important;
-        text-align: center !important;
-        vertical-align: middle !important;
-      }
-      .receipt-table th {
-        background-color: #f8fafc !important;
-        color: #0f172a !important;
-        font-weight: 700 !important;
-        font-size: 9px !important;
-        padding: 1.5px 1px !important;
-        border-bottom: 0.7px solid #1e293b !important;
-      }
-      .col-qty {
-        width: 24px !important;
-        background-color: #ffffff !important;
-      }
-      .qty-cell-input {
-        font-size: 10.5px !important;
-        font-weight: 700 !important;
-        line-height: 1.15 !important;
-        min-height: 15px !important;
-        padding: 1px !important;
-        text-align: center !important;
-        color: #000000 !important;
-      }
-      .name-cell-area {
-        font-size: 10.5px !important;
-        font-weight: 700 !important;
-        line-height: 1.15 !important;
-        min-height: 15px !important;
-        padding: 1px 2px !important;
-        text-align: center !important;
-        color: #000000 !important;
-      }
-      .name-cell-area::placeholder,
-      .qty-cell-input::placeholder {
-        color: transparent !important;
-      }
-      tr.empty-auto-row {
-        display: none !important;
-      }
-      .note-freeform-box.is-empty-print {
-        display: none !important;
-      }
-      .note-freeform-box {
+      #printOnlyReceipt {
+        display: block !important;
+        width: 55.5mm !important;
+        max-width: 55.5mm !important;
+        margin: 0 auto !important;
+        padding: 0.8mm 0.4mm 0 !important;
         background: #ffffff !important;
-        border: 0.6px dashed #475569 !important;
-        padding: 2px 3px !important;
-        margin-top: 2px !important;
-      }
-      .note-freeform-label {
-        font-size: 8.5px !important;
-        color: #0f172a !important;
-      }
-      .note-freeform-area {
-        font-size: 9.5px !important;
-        line-height: 1.15 !important;
-        min-height: auto !important;
         color: #000000 !important;
+        direction: rtl;
+        font-family: 'Noto Sans Arabic', 'Tahoma', 'Arial', 'Amiri', sans-serif !important;
       }
-      .sheet-footer {
-        margin-top: 2px !important;
-        padding-top: 2px !important;
-        border-top: 1px dashed #334155 !important;
-        font-size: 9px !important;
-        color: #000000 !important;
+      #printOnlyReceipt *,
+      #printOnlyReceipt *::before,
+      #printOnlyReceipt *::after {
+        font-family: 'Noto Sans Arabic', 'Tahoma', 'Arial', 'Amiri', sans-serif !important;
+        box-sizing: border-box !important;
       }
+    }
+
+    .pt-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      width: 100%;
+      padding: 0 0 2px;
+      margin-bottom: 2px;
+      border-bottom: 1.5px solid #000000;
+      color: #000000;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .pt-store {
+      background: #000000;
+      color: #ffffff;
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-size: 8.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pt-note-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #000000;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .pt-date {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.2mm;
+      align-items: start;
+      width: 100%;
+    }
+
+    .pt-grid.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .pt-half {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .pt-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      direction: rtl;
+      border: 1.2px solid #000000;
+    }
+
+    .pt-table th,
+    .pt-table td {
+      border: 1px solid #000000;
+      padding: 1px 2px;
+      text-align: center;
+      vertical-align: middle;
+      color: #000000;
+      background: #ffffff;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .pt-table th {
+      font-size: 8.5px;
+      padding: 1.5px 1px;
+      border-bottom: 1.4px solid #000000;
+    }
+
+    .pt-table td.pt-td-qty {
+      font-size: 9.5px;
+      padding: 1px;
+    }
+
+    .pt-table td.pt-td-name {
+      font-size: 9.5px;
+    }
+
+    .pt-grid.is-single .pt-table td.pt-td-qty,
+    .pt-grid.is-single .pt-table td.pt-td-name {
+      font-size: 10.5px;
+    }
+
+    .pt-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .pt-freeform-box {
+      margin-top: 2px;
+      border: 1px solid #000000;
+      padding: 2px 3px;
+      text-align: center;
+      color: #000000;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .pt-empty-msg {
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .pt-footer {
+      margin-top: 2px;
+      padding-top: 1.5px;
+      border-top: 1.4px solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #000000;
     }
   </style>
 </head>
 <body>
+  <!-- نسخة الطباعة الحرارية الدقيقة 58mm (معزولة للطباعة فقط) -->
+  <div id="printOnlyReceipt" class="print-only-sheet" aria-hidden="true"></div>
 
   <!-- شريط علوي مضغوط -->
   <header class="no-print app-header">
     <div class="app-header-inner">
       <div class="brand-group">
-        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 80mm" class="icon-btn" aria-label="طباعة">
+        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 58mm" class="icon-btn" aria-label="طباعة">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z"/>
           </svg>
@@ -1971,7 +2018,7 @@
         <span>الصندوق</span>
       </button>
       <button type="button" onclick="printCurrentNote()" class="nav-tab-btn">
-        <span>طباعة 80mm</span>
+        <span>طباعة 58mm</span>
       </button>
     </div>
   </nav>
@@ -2927,7 +2974,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.10";
+          : " • v1.0.12";
         summaryLabel.textContent = normQuery
           ? `نتائج البحث: ${filtered.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -3974,38 +4021,120 @@
       await saveGeneratedReceiptImage();
     }
 
-    /* ---------------- الطباعة كإيصال صغير ---------------- */
+    /* ---------------- الطباعة الحرارية الدقيقة 58mm ---------------- */
+
+    function formatShortThermalDate(timestamp) {
+      const date = new Date(Number(timestamp) || Date.now());
+      try {
+        return date.toLocaleDateString("ar-YE", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        });
+      } catch (_) {
+        return date.toLocaleDateString("ar", { year: "numeric", month: "2-digit", day: "2-digit" });
+      }
+    }
+
+    function buildThermalTableHtml(rows, isSingleHalf) {
+      const filled = rows.filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""));
+      if (filled.length === 0) return "";
+      const maxQtyLen = Math.max(1, ...filled.map(r => String((r.qty || "1").trim() || "1").length));
+      const qtyColWidthPx = isSingleHalf
+        ? Math.min(44, Math.max(22, maxQtyLen * 7 + 8))
+        : Math.min(34, Math.max(20, maxQtyLen * 6 + 6));
+
+      const rowsHtml = filled.map(r => {
+        const q = escapeHtml(String((r.qty || "1").trim() || "1"));
+        const n = escapeHtml(String((r.name || "").trim()));
+        return `<tr><td class="pt-td-qty">${q}</td><td class="pt-td-name">${n}</td></tr>`;
+      }).join("");
+
+      return `
+        <div class="pt-half">
+          <table class="pt-table">
+            <colgroup>
+              <col style="width:${qtyColWidthPx}px;" />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>العدد</th>
+                <th>الصنف</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>`;
+    }
 
     function preparePrintReceiptLayout() {
-      const wrapper = document.getElementById("splitReceiptWrapper");
-      const rightHalf = document.getElementById("receiptHalfRight");
-      const leftHalf = document.getElementById("receiptHalfLeft");
-      const hasRight = rightRows.some(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
-      const hasLeft = leftRows.some(r => !isRowEmpty(r) && (r.name || "").trim() !== "");
+      const printRoot = document.getElementById("printOnlyReceipt");
+      if (!printRoot) return 60;
 
-      if (rightHalf) rightHalf.classList.toggle("is-empty-print-half", !hasRight && hasLeft);
-      if (leftHalf) leftHalf.classList.toggle("is-empty-print-half", !hasLeft && hasRight);
-      if (wrapper) wrapper.classList.toggle("single-half-print", (hasRight && !hasLeft) || (!hasRight && hasLeft));
+      const note = getActiveNote();
+      const noteTitle = (note && note.title ? note.title : (document.getElementById("noteTitleInput")?.value || "ملاحظة")).trim();
+      const serialNum = note ? note.serialNumber : 1;
+      const dateStr = formatShortThermalDate(note ? note.updatedAt : Date.now());
+
+      const rightFilled = rightRows.filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""));
+      const leftFilled = leftRows.filter(r => !isRowEmpty(r) && ((r.name || "").trim() !== "" || (r.qty || "").trim() !== ""));
+      const bodyRaw = String(note?.bodyText ?? document.getElementById("noteBodyTextarea")?.value ?? "").trim();
+
+      const hasRight = rightFilled.length > 0;
+      const hasLeft = leftFilled.length > 0;
+      const isSingle = (hasRight && !hasLeft) || (!hasRight && hasLeft);
+
+      const headerHtml = `
+        <div class="pt-top-row">
+          <span class="pt-store">بقالة العزي</span>
+          <span class="pt-note-name">#${escapeHtml(String(serialNum))} ${escapeHtml(noteTitle)}</span>
+          <span class="pt-date">${escapeHtml(dateStr)}</span>
+        </div>`;
+
+      let tablesHtml = "";
+      if (hasRight || hasLeft) {
+        tablesHtml = `<div class="pt-grid${isSingle ? " is-single" : ""}">
+          ${hasRight ? buildThermalTableHtml(rightFilled, isSingle) : ""}
+          ${hasLeft ? buildThermalTableHtml(leftFilled, isSingle) : ""}
+        </div>`;
+      } else if (!bodyRaw) {
+        tablesHtml = `<div class="pt-empty-msg">لا توجد أصناف مدخلة</div>`;
+      }
+
+      const freeformHtml = bodyRaw
+        ? `<div class="pt-freeform-box">${escapeHtml(bodyRaw)}</div>`
+        : "";
+
+      const stats = getNoteItemStats(note || { rightRows, leftRows });
+      const footerHtml = stats.itemCount > 0
+        ? `<div class="pt-footer">
+             <span>الأصناف: ${stats.itemCount}</span>
+             <span>إجمالي الكمية: ${stats.totalQty}</span>
+           </div>`
+        : "";
+
+      printRoot.innerHTML = `${headerHtml}${tablesHtml}${freeformHtml}${footerHtml}`;
+
+      // قياس الارتفاع الفعلي بالملليمتر بدقة لتتوقف الطابعة فور انتهاء البيانات دون ورق مهدر
+      const prevStyle = printRoot.getAttribute("style") || "";
+      printRoot.style.cssText =
+        "position:fixed;left:-9999px;top:0;display:block;width:55.5mm;max-width:55.5mm;padding:0.8mm 0.4mm 0;background:#fff;visibility:hidden;direction:rtl;";
+      const measuredPx = Math.max(60, printRoot.getBoundingClientRect().height || printRoot.scrollHeight || 90);
+      if (prevStyle) {
+        printRoot.setAttribute("style", prevStyle);
+      } else {
+        printRoot.removeAttribute("style");
+      }
+
+      return Math.min(1200, Math.max(24, Math.ceil((measuredPx * 25.4) / 96) + 3));
     }
 
     function restorePrintReceiptLayout() {
-      const wrapper = document.getElementById("splitReceiptWrapper");
-      const rightHalf = document.getElementById("receiptHalfRight");
-      const leftHalf = document.getElementById("receiptHalfLeft");
-      if (rightHalf) rightHalf.classList.remove("is-empty-print-half");
-      if (leftHalf) leftHalf.classList.remove("is-empty-print-half");
-      if (wrapper) wrapper.classList.remove("single-half-print");
-    }
-
-    function estimateReceiptPrintHeightMm(note) {
-      const rCount = rightRows.filter(r => !isRowEmpty(r)).length;
-      const lCount = leftRows.filter(r => !isRowEmpty(r)).length;
-      const hasTwoHalves = rCount > 0 && lCount > 0;
-      const rowRows = hasTwoHalves ? Math.max(rCount, lCount) : (rCount + lCount);
-      const bodyLines = String(note?.bodyText || "").trim()
-        ? Math.max(2, String(note.bodyText).split(/\r?\n/).length + 1)
-        : 0;
-      return Math.min(420, Math.max(85, 34 + rowRows * 7 + bodyLines * 6));
+      const printRoot = document.getElementById("printOnlyReceipt");
+      if (printRoot) {
+        printRoot.removeAttribute("style");
+      }
     }
 
     window.addEventListener("beforeprint", preparePrintReceiptLayout);
@@ -4018,11 +4147,10 @@
         return;
       }
       flushSaveActiveNote();
-      preparePrintReceiptLayout();
-      const estimatedMm = estimateReceiptPrintHeightMm(note);
+      const exactMm = preparePrintReceiptLayout();
       if (window.AndroidBridge && typeof window.AndroidBridge.printReceiptWithSize === "function") {
         try {
-          if (window.AndroidBridge.printReceiptWithSize(note.title, estimatedMm)) {
+          if (window.AndroidBridge.printReceiptWithSize(note.title, exactMm)) {
             setTimeout(restorePrintReceiptLayout, 1500);
             return;
           }
@@ -5264,7 +5392,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.10)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.12)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
