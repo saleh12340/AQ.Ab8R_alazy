@@ -34,7 +34,7 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1110)
+    assertTrue(BuildConfig.VERSION_CODE >= 1111)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
@@ -147,11 +147,26 @@ class ExampleRobolectricTest {
       assetLoader.shouldInterceptRequest(Uri.parse("https://appassets.androidplatform.net/sw.js"))
     assertNotNull("WebViewAssetLoader must serve sw.js", swResponse)
 
+    assertTrue("invoices.js missing", assets.contains("invoices.js"))
+    val invoicesJsResponse =
+      assetLoader.shouldInterceptRequest(Uri.parse("https://appassets.androidplatform.net/invoices.js"))
+    assertNotNull("WebViewAssetLoader must serve invoices.js", invoicesJsResponse)
+
     val appInfo = context.applicationInfo
     assertFalse(
       "Cleartext HTTP traffic must be disabled",
       (appInfo.flags and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC) != 0,
     )
+
+    val pkgInfo =
+      context.packageManager.getPackageInfo(
+        context.packageName,
+        PackageManager.GET_PERMISSIONS,
+      )
+    val permissions = pkgInfo.requestedPermissions?.toSet().orEmpty()
+    assertTrue("CAMERA permission must be declared", permissions.contains(android.Manifest.permission.CAMERA))
+    assertFalse("Do not request READ_EXTERNAL_STORAGE", permissions.contains("android.permission.READ_EXTERNAL_STORAGE"))
+    assertFalse("Do not request READ_MEDIA_IMAGES", permissions.contains("android.permission.READ_MEDIA_IMAGES"))
 
     val providerInfo =
       context.packageManager.resolveContentProvider(
@@ -159,5 +174,67 @@ class ExampleRobolectricTest {
         PackageManager.MATCH_DEFAULT_ONLY,
       )
     assertNotNull("FileProvider must be registered for ${context.packageName}", providerInfo)
+  }
+
+  @Test
+  fun `invoices gallery screen, crop studio controls, and unified backup v2 exist in assets`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
+
+    assertTrue(html.contains("id=\"invoicesView\""))
+    assertTrue(html.contains("id=\"navInvoicesBtn\""))
+    assertTrue(html.contains("id=\"invoiceCropModalBackdrop\""))
+    assertTrue(html.contains("id=\"invoiceViewerModalBackdrop\""))
+    assertTrue(html.contains("id=\"cropUndoBtn\""))
+    assertTrue(html.contains("id=\"cropRedoBtn\""))
+    assertTrue(html.contains("id=\"cropHdToggleBtn\""))
+    assertTrue(html.contains("STORE_INVOICES = \"invoices\""))
+    assertTrue(html.contains("DB_VERSION = 2"))
+    assertTrue(html.contains("./invoices.js"))
+    assertTrue(html.contains("Download/مجلد النواقص"))
+
+    assertTrue(invoicesJs.contains("detectReceiptAutoCropCorners"))
+    assertTrue(invoicesJs.contains("sortInvoicesNewestFirst"))
+    assertTrue(invoicesJs.contains("generateDefaultInvoiceTitle"))
+    assertTrue(invoicesJs.contains("commitCroppedInvoiceHd"))
+    assertTrue(invoicesJs.contains("cropUndo"))
+    assertTrue(invoicesJs.contains("cropRedo"))
+    assertFalse("Avoid ctx.roundRect for Android WebView < 99 compatibility", invoicesJs.contains("roundRect("))
+    assertTrue(html.contains("uploadLargeBridgePayload"))
+    assertTrue(html.contains("unpackChunkedBridgeMessage"))
+  }
+
+  @Test
+  fun `bridge rejects non-MediaStore URIs and supports large chunked transfer lifecycle`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      val bridge =
+        AndroidAppBridge(
+          context = context,
+          webView = webView,
+          ioExecutor = executor,
+          onRequestLegacyCreateImage = { _, _, _ -> },
+          onRequestCreateBackup = { _, _, _ -> },
+          onRequestPickBackup = { _ -> },
+        )
+
+      assertFalse(bridge.beginLargeTransfer(""))
+      assertFalse(bridge.appendLargeTransferChunk("missing", "abc"))
+      assertTrue(bridge.beginLargeTransfer("tx_1"))
+      assertTrue(bridge.appendLargeTransferChunk("tx_1", "hello "))
+      assertTrue(bridge.appendLargeTransferChunk("tx_1", "world"))
+      assertEquals("", bridge.readBridgeResultChunk("unknown", 0, 10))
+      assertFalse(bridge.releaseBridgeResult("unknown"))
+
+      assertFalse(bridge.readBackupContentUri("file:///etc/passwd", "cb_1"))
+      assertFalse(bridge.readBackupContentUri("content://com.untrusted.provider/item/1", "cb_2"))
+      assertFalse(bridge.readBackupContentUri("", "cb_3"))
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
   }
 }

@@ -81,6 +81,7 @@ jobs:
             const match = html.match(/<script>([\s\S]*?)<\/script>/);
             assert(match, "Inline <script> not found in index.html");
             new vm.Script(match[1], { filename: "index.html" });
+            new vm.Script(fs.readFileSync("app/src/main/assets/invoices.js", "utf8"), { filename: "invoices.js" });
             new vm.Script(fs.readFileSync(swPath, "utf8"), { filename: "sw.js" });
             console.log("PWA assets and JavaScript syntax validated successfully.");
           '

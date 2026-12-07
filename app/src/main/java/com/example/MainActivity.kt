@@ -1,18 +1,24 @@
 package com.example
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -47,6 +53,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -92,6 +99,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -102,10 +110,13 @@ import com.example.ui.theme.EmeraldDark
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.SlateBackground
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -123,6 +134,10 @@ private const val LOCAL_APP_URL = "https://$LOCAL_APP_HOST/index.html"
 private const val WRAPPER_PREFS_NAME = "wrapper_upgrade_prefs"
 private const val KEY_LAST_VERSION_CODE = "last_launched_version_code"
 private const val UNIFIED_DEBUG_SHA1_HEX = "c8538acc65a72bc415a637df6907fcb131354466"
+private const val APP_ROOT_DOWNLOAD_FOLDER = "مجلد النواقص"
+private const val FOLDER_SHORTAGES_IMAGES = "صور النواقص"
+private const val FOLDER_INVOICES_IMAGES = "صور الفواتير"
+private const val FOLDER_BACKUPS = "النسخ الاحتياطية"
 
 class MainActivity : ComponentActivity() {
 
@@ -166,8 +181,12 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   var pendingBackupPickCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
   var pendingWebFileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
 
+  var pendingPhotoCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
+  var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+  var pendingCameraPermissionCallback by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
+
   val createImageLauncher =
-    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri: Uri? ->
+    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/*")) { uri: Uri? ->
       val bytes = pendingLegacyBytes
       val callback = pendingLegacyCallback
       pendingLegacyBytes = null
@@ -188,9 +207,56 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
             false
           }
         if (saved) {
-          callback?.invoke(true, "تم حفظ صورة الإيصال بنجاح")
+          callback?.invoke(true, "تم حفظ الصورة HD بنجاح")
         } else {
           callback?.invoke(false, "تعذر حفظ الصورة في المسار المحدد")
+        }
+      }
+    }
+
+  val takePictureLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
+      val captureFile = pendingCameraFile
+      val callback = pendingPhotoCallback
+      pendingCameraFile = null
+      pendingPhotoCallback = null
+      if (!success || captureFile == null || !captureFile.exists() || captureFile.length() == 0L) {
+        runCatching { captureFile?.delete() }
+        callback?.invoke(false, "تم إلغاء التقاط صورة الفاتورة")
+        return@rememberLauncherForActivityResult
+      }
+      ioExecutor.execute {
+        val dataUrl = decodeFileToOrientedJpegDataUrl(captureFile, maxDim = 2200)
+        runCatching { captureFile.delete() }
+        if (dataUrl != null) {
+          callback?.invoke(true, dataUrl)
+        } else {
+          callback?.invoke(false, "تعذر معالجة صورة الكاميرا")
+        }
+      }
+    }
+
+  val cameraPermissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted: Boolean ->
+      val cb = pendingCameraPermissionCallback
+      pendingCameraPermissionCallback = null
+      cb?.invoke(granted)
+    }
+
+  val pickVisualMediaLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+      val callback = pendingPhotoCallback
+      pendingPhotoCallback = null
+      if (uri == null) {
+        callback?.invoke(false, "تم إلغاء اختيار الصورة من الاستوديو")
+        return@rememberLauncherForActivityResult
+      }
+      ioExecutor.execute {
+        val dataUrl = decodeUriToOrientedJpegDataUrl(context, uri, maxDim = 2200)
+        if (dataUrl != null) {
+          callback?.invoke(true, dataUrl)
+        } else {
+          callback?.invoke(false, "تعذر قراءة الصورة المختارة")
         }
       }
     }
@@ -219,7 +285,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
         if (saved) {
           callback?.invoke(true, "تم حفظ ملف النسخ الاحتياطي (JSON) بنجاح")
         } else {
-          callback?.invoke(false, "تعذر كتابة ملف النسخ الاحتياطي")
+          callback?.invoke(false, "تعذر كتابة ملف النسخ الاحتياطية")
         }
       }
     }
@@ -363,6 +429,62 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                   post {
                     pendingBackupPickCallback = cb
                     pickBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                  }
+                },
+                onRequestCaptureInvoicePhoto = { cb ->
+                  post {
+                    val launchCamera = {
+                      try {
+                        val cameraDir = File(ctx.cacheDir, "camera").apply { mkdirs() }
+                        val cutoff = System.currentTimeMillis() - 3_600_000L
+                        cameraDir.listFiles()?.forEach { old ->
+                          if (old.lastModified() < cutoff) runCatching { old.delete() }
+                        }
+                        val outFile = File(cameraDir, "invoice_cap_${System.currentTimeMillis()}.jpg")
+                        val uri =
+                          FileProvider.getUriForFile(
+                            ctx,
+                            "${ctx.packageName}.fileprovider",
+                            outFile,
+                          )
+                        pendingCameraFile = outFile
+                        pendingPhotoCallback = cb
+                        takePictureLauncher.launch(uri)
+                      } catch (_: Exception) {
+                        pendingCameraFile = null
+                        pendingPhotoCallback = null
+                        cb(false, "تعذر تشغيل الكاميرا على هذا الجهاز")
+                      }
+                    }
+
+                    val hasPermission =
+                      ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) ==
+                        PackageManager.PERMISSION_GRANTED
+                    if (hasPermission) {
+                      launchCamera()
+                    } else {
+                      pendingCameraPermissionCallback = { granted ->
+                        if (granted) {
+                          launchCamera()
+                        } else {
+                          cb(false, "يرجى منح صلاحية الكاميرا لالتقاط صورة الفاتورة")
+                        }
+                      }
+                      cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                  }
+                },
+                onRequestPickInvoicePhoto = { cb ->
+                  post {
+                    try {
+                      pendingPhotoCallback = cb
+                      pickVisualMediaLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                      )
+                    } catch (_: Exception) {
+                      pendingPhotoCallback = null
+                      cb(false, "تعذر فتح منتقي الصور")
+                    }
                   }
                 },
               )
@@ -630,7 +752,70 @@ class AndroidAppBridge(
   private val onRequestLegacyCreateImage: (ByteArray, String, (Boolean, String) -> Unit) -> Unit,
   private val onRequestCreateBackup: (ByteArray, String, (Boolean, String) -> Unit) -> Unit,
   private val onRequestPickBackup: ((Boolean, String) -> Unit) -> Unit,
+  private val onRequestCaptureInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
+  private val onRequestPickInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
 ) {
+  private val incomingTransfers = ConcurrentHashMap<String, StringBuilder>()
+  private val pendingLargeResults = ConcurrentHashMap<String, String>()
+
+  @JavascriptInterface
+  fun beginLargeTransfer(transferId: String?): Boolean {
+    val id = transferId?.trim().orEmpty()
+    if (id.isEmpty()) return false
+    incomingTransfers[id] = StringBuilder()
+    return true
+  }
+
+  @JavascriptInterface
+  fun appendLargeTransferChunk(transferId: String?, chunk: String?): Boolean {
+    val id = transferId?.trim().orEmpty()
+    val sb = incomingTransfers[id] ?: return false
+    if (!chunk.isNullOrEmpty()) sb.append(chunk)
+    return true
+  }
+
+  @JavascriptInterface
+  fun finishSaveBackupTransfer(transferId: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return saveBackupFile(content, fileName, callbackId)
+  }
+
+  @JavascriptInterface
+  fun finishShareBackupTransfer(transferId: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return shareBackupFile(content, fileName, callbackId)
+  }
+
+  @JavascriptInterface
+  fun finishSaveInvoiceImageTransfer(transferId: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return saveInvoiceImage(content, fileName, callbackId)
+  }
+
+  @JavascriptInterface
+  fun finishShareInvoiceImageTransfer(
+    transferId: String?,
+    title: String?,
+    fileName: String?,
+    callbackId: String?,
+  ): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return shareInvoiceImage(content, title, fileName, callbackId)
+  }
+
+  @JavascriptInterface
+  fun readBridgeResultChunk(token: String?, start: Int, end: Int): String {
+    val data = pendingLargeResults[token?.trim().orEmpty()] ?: return ""
+    val s = start.coerceIn(0, data.length)
+    val e = end.coerceIn(s, data.length)
+    return data.substring(s, e)
+  }
+
+  @JavascriptInterface
+  fun releaseBridgeResult(token: String?): Boolean {
+    return pendingLargeResults.remove(token?.trim().orEmpty()) != null
+  }
+
   @JavascriptInterface
   fun isWrappedAndroidApp(): Boolean = true
 
@@ -830,32 +1015,94 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
+  fun captureInvoicePhoto(callbackId: String?): Boolean {
+    onRequestCaptureInvoicePhoto { ok, dataUrlOrMessage ->
+      notifyImageResult(callbackId, ok, dataUrlOrMessage)
+    }
+    return true
+  }
+
+  @JavascriptInterface
+  fun pickInvoicePhoto(callbackId: String?): Boolean {
+    onRequestPickInvoicePhoto { ok, dataUrlOrMessage ->
+      notifyImageResult(callbackId, ok, dataUrlOrMessage)
+    }
+    return true
+  }
+
+  @JavascriptInterface
   fun saveReceiptImage(base64DataUrl: String?, fileName: String?, callbackId: String?): Boolean {
-    val bytes = decodePngDataUrl(base64DataUrl)
-    if (bytes == null) {
+    val decoded = decodeImageDataUrl(base64DataUrl)
+    if (decoded == null) {
       notifyImageResult(callbackId, false, "تعذر قراءة بيانات الصورة")
       return false
     }
-    val safeName = sanitizePngFileName(fileName)
+    val (bytes, mimeType, ext) = decoded
+    val safeName = sanitizeExtensionFileName(fileName, ext, "shortage_hd_${System.currentTimeMillis()}")
+    return saveFileToAppDownloadsSubfolder(
+      bytes = bytes,
+      fileName = safeName,
+      mimeType = mimeType,
+      subfolder = FOLDER_SHORTAGES_IMAGES,
+      successMessage = "تم حفظ صورة النواقص HD في Download/$APP_ROOT_DOWNLOAD_FOLDER/$FOLDER_SHORTAGES_IMAGES",
+      callbackId = callbackId,
+      fallbackLegacy = {
+        onRequestLegacyCreateImage(bytes, safeName) { ok, msg ->
+          notifyImageResult(callbackId, ok, msg)
+        }
+      },
+    )
+  }
 
+  @JavascriptInterface
+  fun saveInvoiceImage(base64DataUrl: String?, fileName: String?, callbackId: String?): Boolean {
+    val decoded = decodeImageDataUrl(base64DataUrl)
+    if (decoded == null) {
+      notifyImageResult(callbackId, false, "تعذر قراءة بيانات صورة الفاتورة")
+      return false
+    }
+    val (bytes, mimeType, ext) = decoded
+    val safeName = sanitizeExtensionFileName(fileName, ext, "invoice_hd_${System.currentTimeMillis()}")
+    return saveFileToAppDownloadsSubfolder(
+      bytes = bytes,
+      fileName = safeName,
+      mimeType = mimeType,
+      subfolder = FOLDER_INVOICES_IMAGES,
+      successMessage = "تم حفظ صورة الفاتورة HD في Download/$APP_ROOT_DOWNLOAD_FOLDER/$FOLDER_INVOICES_IMAGES",
+      callbackId = callbackId,
+      fallbackLegacy = {
+        onRequestLegacyCreateImage(bytes, safeName) { ok, msg ->
+          notifyImageResult(callbackId, ok, msg)
+        }
+      },
+    )
+  }
+
+  private fun saveFileToAppDownloadsSubfolder(
+    bytes: ByteArray,
+    fileName: String,
+    mimeType: String,
+    subfolder: String,
+    successMessage: String,
+    callbackId: String?,
+    fallbackLegacy: () -> Unit,
+  ): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       ioExecutor.execute {
         val resolver = context.contentResolver
+        val relativeFolder = "${Environment.DIRECTORY_DOWNLOADS}/$APP_ROOT_DOWNLOAD_FOLDER/$subfolder"
         val values =
           ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, safeName)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(
-              MediaStore.Images.Media.RELATIVE_PATH,
-              "${Environment.DIRECTORY_PICTURES}/نواقص العزي",
-            )
-            put(MediaStore.Images.Media.IS_PENDING, 1)
+            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+            put(MediaStore.Downloads.MIME_TYPE, mimeType)
+            put(MediaStore.Downloads.RELATIVE_PATH, relativeFolder)
+            put(MediaStore.Downloads.IS_PENDING, 1)
           }
         var insertedUri: Uri? = null
         try {
-          insertedUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+          insertedUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
           if (insertedUri == null) {
-            notifyImageResult(callbackId, false, "تعذر إنشاء ملف الصورة في المعرض")
+            notifyImageResult(callbackId, false, "تعذر إنشاء الملف داخل مجلد التنزيلات")
             return@execute
           }
           val written =
@@ -866,22 +1113,20 @@ class AndroidAppBridge(
             } ?: false
           if (!written) {
             resolver.delete(insertedUri, null, null)
-            notifyImageResult(callbackId, false, "تعذر كتابة ملف الصورة")
+            notifyImageResult(callbackId, false, "تعذر كتابة الملف")
             return@execute
           }
           values.clear()
-          values.put(MediaStore.Images.Media.IS_PENDING, 0)
+          values.put(MediaStore.Downloads.IS_PENDING, 0)
           resolver.update(insertedUri, values, null, null)
-          notifyImageResult(callbackId, true, "تم حفظ صورة الإيصال HD في المعرض (Pictures)")
+          notifyImageResult(callbackId, true, successMessage)
         } catch (_: Exception) {
           insertedUri?.let { runCatching { resolver.delete(it, null, null) } }
-          notifyImageResult(callbackId, false, "حدث خطأ أثناء حفظ الصورة")
+          notifyImageResult(callbackId, false, "حدث خطأ أثناء حفظ الملف")
         }
       }
     } else {
-      onRequestLegacyCreateImage(bytes, safeName) { ok, msg ->
-        notifyImageResult(callbackId, ok, msg)
-      }
+      fallbackLegacy()
     }
     return true
   }
@@ -892,14 +1137,31 @@ class AndroidAppBridge(
     title: String?,
     fileName: String?,
     callbackId: String?,
+  ): Boolean = shareImageDataUrl(base64DataUrl, title, fileName, callbackId, "مشاركة صورة إيصال")
+
+  @JavascriptInterface
+  fun shareInvoiceImage(
+    base64DataUrl: String?,
+    title: String?,
+    fileName: String?,
+    callbackId: String?,
+  ): Boolean = shareImageDataUrl(base64DataUrl, title, fileName, callbackId, "مشاركة صورة فاتورة HD")
+
+  private fun shareImageDataUrl(
+    base64DataUrl: String?,
+    title: String?,
+    fileName: String?,
+    callbackId: String?,
+    defaultTitle: String,
   ): Boolean {
-    val bytes = decodePngDataUrl(base64DataUrl)
-    if (bytes == null) {
-      notifyImageResult(callbackId, false, "تعذر تجهيز صورة الإيصال للمشاركة")
+    val decoded = decodeImageDataUrl(base64DataUrl)
+    if (decoded == null) {
+      notifyImageResult(callbackId, false, "تعذر تجهيز الصورة للمشاركة")
       return false
     }
-    val safeName = sanitizePngFileName(fileName)
-    val safeTitle = title?.trim().orEmpty().ifEmpty { "مشاركة صورة إيصال" }
+    val (bytes, mimeType, ext) = decoded
+    val safeName = sanitizeExtensionFileName(fileName, ext, "image_hd_${System.currentTimeMillis()}")
+    val safeTitle = title?.trim().orEmpty().ifEmpty { defaultTitle }
 
     ioExecutor.execute {
       try {
@@ -925,7 +1187,7 @@ class AndroidAppBridge(
           try {
             val shareIntent =
               Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
+                type = mimeType
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, safeTitle)
                 clipData = ClipData.newUri(context.contentResolver, safeTitle, uri)
@@ -936,7 +1198,7 @@ class AndroidAppBridge(
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
               }
             context.startActivity(chooser)
-            notifyImageResult(callbackId, true, "تم فتح مشاركة صورة الإيصال HD")
+            notifyImageResult(callbackId, true, "تم فتح مشاركة الصورة HD")
           } catch (_: Exception) {
             notifyImageResult(callbackId, false, "تعذر فتح نافذة مشاركة الصورة")
           }
@@ -957,8 +1219,84 @@ class AndroidAppBridge(
     }
     val bytes = content.toByteArray(StandardCharsets.UTF_8)
     val safeName = sanitizeExtensionFileName(fileName, "json", "AlEzzi_Notes_Backup")
-    onRequestCreateBackup(bytes, safeName) { ok, msg ->
-      notifyImageResult(callbackId, ok, msg)
+    return saveFileToAppDownloadsSubfolder(
+      bytes = bytes,
+      fileName = safeName,
+      mimeType = "application/json",
+      subfolder = FOLDER_BACKUPS,
+      successMessage = "تم حفظ النسخة الاحتياطية في Download/$APP_ROOT_DOWNLOAD_FOLDER/$FOLDER_BACKUPS",
+      callbackId = callbackId,
+      fallbackLegacy = {
+        onRequestCreateBackup(bytes, safeName) { ok, msg ->
+          notifyImageResult(callbackId, ok, msg)
+        }
+      },
+    )
+  }
+
+  @JavascriptInterface
+  fun listAppFolderBackupsJson(): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "[]"
+    return try {
+      val resolver = context.contentResolver
+      val projection =
+        arrayOf(
+          MediaStore.Downloads._ID,
+          MediaStore.Downloads.DISPLAY_NAME,
+          MediaStore.Downloads.SIZE,
+          MediaStore.Downloads.DATE_MODIFIED,
+        )
+      val selection = "${MediaStore.Downloads.RELATIVE_PATH} LIKE ?"
+      val selectionArgs = arrayOf("%$APP_ROOT_DOWNLOAD_FOLDER/$FOLDER_BACKUPS%")
+      val sortOrder = "${MediaStore.Downloads.DATE_MODIFIED} DESC"
+      val arr = JSONArray()
+      resolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, selection, selectionArgs, sortOrder)?.use { cursor ->
+        val idCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+        val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DISPLAY_NAME)
+        val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.SIZE)
+        val modCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DATE_MODIFIED)
+        while (cursor.moveToNext() && arr.length() < 25) {
+          val id = cursor.getLong(idCol)
+          val name = cursor.getString(nameCol) ?: continue
+          if (!name.lowercase().endsWith(".json")) continue
+          val itemUri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
+          arr.put(
+            JSONObject()
+              .put("uri", itemUri.toString())
+              .put("name", name)
+              .put("size", cursor.getLong(sizeCol))
+              .put("modifiedAt", cursor.getLong(modCol) * 1000L)
+          )
+        }
+      }
+      arr.toString()
+    } catch (_: Exception) {
+      "[]"
+    }
+  }
+
+  @JavascriptInterface
+  fun readBackupContentUri(uriStr: String?, callbackId: String?): Boolean {
+    val raw = uriStr?.trim().orEmpty()
+    val parsed = runCatching { Uri.parse(raw) }.getOrNull()
+    if (parsed == null || parsed.scheme != "content" || parsed.authority != MediaStore.AUTHORITY) {
+      notifyImageResult(callbackId, false, "رابط الملف غير صالح")
+      return false
+    }
+    ioExecutor.execute {
+      try {
+        val text =
+          context.contentResolver.openInputStream(parsed)?.use { stream ->
+            stream.readBytes().toString(StandardCharsets.UTF_8)
+          }
+        if (text.isNullOrBlank()) {
+          notifyImageResult(callbackId, false, "ملف النسخة الاحتياطية فارغ")
+        } else {
+          notifyImageResult(callbackId, true, text)
+        }
+      } catch (_: Exception) {
+        notifyImageResult(callbackId, false, "تعذر قراءة ملف النسخة الاحتياطية")
+      }
     }
     return true
   }
@@ -1022,21 +1360,22 @@ class AndroidAppBridge(
     return true
   }
 
-  private fun decodePngDataUrl(base64DataUrl: String?): ByteArray? {
+  private fun decodeImageDataUrl(base64DataUrl: String?): Triple<ByteArray, String, String>? {
     val raw = base64DataUrl?.trim().orEmpty()
     if (raw.isEmpty()) return null
     val commaIdx = raw.indexOf(',')
+    val header = if (commaIdx >= 0) raw.substring(0, commaIdx).lowercase() else ""
+    val isJpeg = header.contains("image/jpeg") || header.contains("image/jpg")
+    val mimeType = if (isJpeg) "image/jpeg" else "image/png"
+    val ext = if (isJpeg) "jpg" else "png"
     val base64Part = if (commaIdx >= 0) raw.substring(commaIdx + 1) else raw
     return try {
       val decoded = Base64.decode(base64Part, Base64.DEFAULT)
-      if (decoded.isEmpty()) null else decoded
+      if (decoded.isEmpty()) null else Triple(decoded, mimeType, ext)
     } catch (_: Exception) {
       null
     }
   }
-
-  private fun sanitizePngFileName(fileName: String?): String =
-    sanitizeExtensionFileName(fileName, "png", "receipt_hd_${System.currentTimeMillis()}")
 
   private fun sanitizeExtensionFileName(fileName: String?, ext: String, fallbackPrefix: String): String {
     val base =
@@ -1058,10 +1397,137 @@ class AndroidAppBridge(
 
   private fun notifyImageResult(callbackId: String?, success: Boolean, message: String) {
     if (callbackId.isNullOrBlank()) return
+    val outgoing =
+      if (success && message.length > 220_000) {
+        val token = UUID.randomUUID().toString()
+        pendingLargeResults[token] = message
+        "__CHUNKED_RESULT__:$token:${message.length}"
+      } else {
+        message
+      }
     val js =
       "window.onAndroidImageResult && window.onAndroidImageResult(" +
-        "${JSONObject.quote(callbackId)}, $success, ${JSONObject.quote(message)});"
+        "${JSONObject.quote(callbackId)}, $success, ${JSONObject.quote(outgoing)});"
     webView.post { webView.evaluateJavascript(js, null) }
+  }
+}
+
+private fun decodeFileToOrientedJpegDataUrl(file: File, maxDim: Int): String? {
+  return try {
+    val exifOrientation =
+      runCatching {
+        ExifInterface(file.absolutePath).getAttributeInt(
+          ExifInterface.TAG_ORIENTATION,
+          ExifInterface.ORIENTATION_NORMAL,
+        )
+      }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.absolutePath, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+    val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    val rawBitmap = BitmapFactory.decodeFile(file.absolutePath, decodeOpts) ?: return null
+    encodeOrientedBitmapToDataUrl(rawBitmap, exifOrientation, maxDim)
+  } catch (_: Exception) {
+    null
+  }
+}
+
+private fun decodeUriToOrientedJpegDataUrl(context: Context, uri: Uri, maxDim: Int): String? {
+  return try {
+    val resolver = context.contentResolver
+    val exifOrientation =
+      resolver.openInputStream(uri)?.use { stream ->
+        runCatching {
+          ExifInterface(stream).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL,
+          )
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+      } ?: ExifInterface.ORIENTATION_NORMAL
+
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { stream ->
+      BitmapFactory.decodeStream(stream, null, bounds)
+    }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+    val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    val rawBitmap =
+      resolver.openInputStream(uri)?.use { stream ->
+        BitmapFactory.decodeStream(stream, null, decodeOpts)
+      } ?: return null
+
+    encodeOrientedBitmapToDataUrl(rawBitmap, exifOrientation, maxDim)
+  } catch (_: Exception) {
+    null
+  }
+}
+
+private fun calculateInSampleSize(width: Int, height: Int, maxDim: Int): Int {
+  var inSampleSize = 1
+  var longest = max(width, height)
+  while (longest / inSampleSize > maxDim) {
+    inSampleSize *= 2
+  }
+  return max(1, inSampleSize)
+}
+
+private fun encodeOrientedBitmapToDataUrl(rawBitmap: Bitmap, exifOrientation: Int, maxDim: Int): String? {
+  var rotated: Bitmap? = null
+  var scaled: Bitmap? = null
+  return try {
+    val matrix = Matrix()
+    when (exifOrientation) {
+      ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+      ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+      ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+      ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+      ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+      ExifInterface.ORIENTATION_TRANSPOSE -> {
+        matrix.postRotate(90f)
+        matrix.postScale(-1f, 1f)
+      }
+      ExifInterface.ORIENTATION_TRANSVERSE -> {
+        matrix.postRotate(270f)
+        matrix.postScale(-1f, 1f)
+      }
+    }
+    rotated =
+      if (!matrix.isIdentity) {
+        Bitmap.createBitmap(rawBitmap, 0, 0, rawBitmap.width, rawBitmap.height, matrix, true)
+      } else {
+        rawBitmap
+      }
+    val longest = max(rotated.width, rotated.height)
+    scaled =
+      if (longest > maxDim) {
+        val ratio = maxDim.toFloat() / longest.toFloat()
+        val targetW = max(1, (rotated.width * ratio).roundToInt())
+        val targetH = max(1, (rotated.height * ratio).roundToInt())
+        Bitmap.createScaledBitmap(rotated, targetW, targetH, true)
+      } else {
+        rotated
+      }
+    val baos = ByteArrayOutputStream()
+    var quality = 90
+    scaled.compress(Bitmap.CompressFormat.JPEG, quality, baos)
+    while (baos.size() > 480_000 && quality > 72) {
+      baos.reset()
+      quality -= 8
+      scaled.compress(Bitmap.CompressFormat.JPEG, quality, baos)
+    }
+    val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+    "data:image/jpeg;base64,$b64"
+  } catch (_: Exception) {
+    null
+  } finally {
+    if (scaled != null && scaled !== rotated && scaled !== rawBitmap) scaled.recycle()
+    if (rotated != null && rotated !== rawBitmap) rotated.recycle()
+    rawBitmap.recycle()
   }
 }
 

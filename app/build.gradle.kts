@@ -49,8 +49,8 @@ android {
     applicationId = "com.aistudio.smartnotes80mm.qrxmzk"
     minSdk = 24
     targetSdk = 36
-    versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: 1110
-    versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.17"
+    versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: 1111
+    versionName = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.18"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

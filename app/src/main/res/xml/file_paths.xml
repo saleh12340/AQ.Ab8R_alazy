@@ -3,4 +3,7 @@
     <cache-path
         name="shared_receipts"
         path="receipts/" />
+    <cache-path
+        name="camera_captures"
+        path="camera/" />
 </paths>

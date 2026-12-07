@@ -1320,8 +1320,8 @@
       max-width: 1040px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
     }
 
     .nav-tab-btn {
@@ -1827,6 +1827,326 @@
       font-weight: 700;
       color: #000000;
     }
+
+    /* شاشة صور الفواتير (الأحدث أولاً + بطاقات / شبكة + استوديو اقتصاص HD) */
+    .invoices-source-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .invoice-source-btn {
+      min-height: 38px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--brand);
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .invoice-source-btn.is-secondary {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border-color: var(--brand-border);
+    }
+
+    .invoices-view-toggle {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px;
+      background: #f8fafc;
+      gap: 2px;
+    }
+
+    .view-mode-pill {
+      min-height: 26px;
+      padding: 1px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .view-mode-pill.is-active {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .invoices-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .invoice-row-card {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .invoice-row-card:hover {
+      border-color: var(--brand);
+    }
+
+    .invoice-row-thumb-wrap {
+      position: relative;
+      width: 82px;
+      min-width: 82px;
+      height: 102px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .invoice-row-thumb,
+    .invoice-grid-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .invoice-row-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .invoice-row-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .invoice-title-text {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .invoice-date-text {
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-weight: 700;
+    }
+
+    .invoice-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .invoices-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .invoice-grid-card {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .invoice-grid-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .invoice-serial-overlay {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(13, 122, 95, 0.92);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .invoice-hd-overlay {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #a7f3d0;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .invoice-grid-meta {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* استوديو الاقتصاص والتدوير والتراجع/التقدم */
+    .crop-studio-dialog {
+      width: min(97vw, 520px);
+      max-height: 94dvh;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid var(--brand);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .crop-stage {
+      position: relative;
+      width: 100%;
+      height: min(44dvh, 360px);
+      background: #0f172a;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #invoiceCropCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .crop-controls-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 7px 8px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .crop-tool-btn {
+      min-height: 34px;
+      padding: 2px 4px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .crop-tool-btn.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .crop-tool-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .crop-export-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .viewer-hd-body {
+      padding: 10px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      overflow: auto;
+    }
+
+    .viewer-hd-img {
+      max-width: 100%;
+      max-height: 55dvh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+      display: block;
+    }
+
+    .backup-folder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .backup-folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
   </style>
   <style id="dynamicPrintPageStyle"></style>
 </head>
@@ -1994,10 +2314,13 @@
         <p id="backupSummaryInfo" style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;"></p>
 
         <div class="backup-section-box">
-          <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">تصدير نسخة احتياطية كاملة (JSON)</div>
+          <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px;">تصدير نسخة احتياطية كاملة (JSON)</div>
+          <div style="font-size:11px;color:#047857;font-weight:700;margin-bottom:6px;">
+            مجلد الحفظ الموحد: Download/مجلد النواقص (صور النواقص • صور الفواتير • النسخ الاحتياطية)
+          </div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
             <button type="button" onclick="saveBackupToDevice()" class="btn-chip btn-chip-primary" style="min-height:36px;">
-              حفظ ملف JSON
+              حفظ في مجلد النسخ
             </button>
             <button type="button" onclick="shareBackupFileAction()" class="btn-chip action-btn-share" style="min-height:36px;">
               مشاركة الملف
@@ -2023,6 +2346,10 @@
           <button type="button" onclick="pickBackupFileForRestore()" class="btn-chip btn-chip-emerald" style="width:100%;min-height:36px;">
             اختيار ملف النسخة (.json) من الجهاز
           </button>
+          <div id="appFolderBackupsBox" class="hidden" style="margin-top:8px;">
+            <div style="font-size:11.5px;font-weight:700;color:#065f46;">ملفات النسخ في Download/مجلد النواقص/النسخ الاحتياطية:</div>
+            <div id="appFolderBackupsList" class="backup-folder-list custom-scroll"></div>
+          </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;">
             <span style="font-size:11.5px;font-weight:700;color:#475569;">أو الصق نص النسخة الاحتياطية:</span>
             <button type="button" onclick="pasteBackupJsonFromClipboard()" class="btn-chip" style="min-height:28px;padding:2px 9px;">
@@ -2122,8 +2449,83 @@
     </div>
   </div>
 
+  <!-- نافذة استوديو اقتصاص الفاتورة التلقائي وتحسين HD -->
+  <div id="invoiceCropModalBackdrop" class="no-print hidden modal-backdrop" style="z-index:54;">
+    <div onclick="event.stopPropagation()" class="crop-studio-dialog" role="dialog" aria-modal="true" aria-labelledby="cropStudioTitle">
+      <div class="modal-head">
+        <h3 id="cropStudioTitle" style="margin:0;font-size:14.5px;font-weight:700;">اقتصاص وتحسين الفاتورة HD</h3>
+        <button type="button" onclick="closeInvoiceCropModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="invoiceCropStage" class="crop-stage">
+        <canvas id="invoiceCropCanvas"></canvas>
+      </div>
+      <div class="crop-controls-bar" role="toolbar" aria-label="أدوات الاقتصاص والتراجع والتدوير">
+        <button type="button" id="cropUndoBtn" onclick="cropUndo()" class="crop-tool-btn">↶ تراجع</button>
+        <button type="button" id="cropRedoBtn" onclick="cropRedo()" class="crop-tool-btn">↷ تقدم</button>
+        <button type="button" onclick="cropRotate90()" class="crop-tool-btn">⟳ تدوير</button>
+        <button type="button" onclick="cropRunAutoDetect()" class="crop-tool-btn is-active">تلقائي</button>
+        <button type="button" onclick="cropResetFullFrame()" class="crop-tool-btn">كامل</button>
+      </div>
+      <div style="padding:8px 10px 10px;background:#ffffff;overflow-y:auto;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="text" id="cropInvoiceTitleInput" class="note-title-input" maxlength="140"
+                 style="flex:1;height:34px;text-align:right;padding:4px 9px;"
+                 placeholder="اسم الفاتورة (أو اتركه لاسم تلقائي)" aria-label="اسم الفاتورة" />
+          <button type="button" id="cropHdToggleBtn" onclick="toggleCropHdEnhance()" class="crop-tool-btn is-active" style="padding:0 10px;height:34px;flex-shrink:0;">
+            تحسين HD: مفعّل
+          </button>
+        </div>
+        <div id="cropAutoTitleHint" style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:4px;"></div>
+        <label class="crop-export-toggle">
+          <input type="checkbox" id="cropAutoExportHdCheckbox" checked />
+          <span>حفظ نسخة HD تلقائياً في Download/مجلد النواقص/صور الفواتير</span>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-top:8px;">
+          <button type="button" onclick="closeInvoiceCropModal()" class="btn-chip" style="min-height:38px;">إلغاء</button>
+          <button type="button" id="cropSaveHdBtn" onclick="commitCroppedInvoiceHd()" class="btn-chip btn-chip-primary" style="min-height:38px;font-size:13px;">
+            حفظ الفاتورة HD
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الفاتورة HD وتعديل الاسم -->
+  <div id="invoiceViewerModalBackdrop" onclick="closeInvoiceViewer()" class="no-print hidden modal-backdrop" style="z-index:53;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:480px;max-height:92dvh;" role="dialog" aria-modal="true" aria-labelledby="viewerModalHeading">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <span id="viewerInvoiceSerialBadge" class="pill-badge" style="background:rgba(255,255,255,0.2);color:#fff;border-color:transparent;">#1</span>
+          <h3 id="viewerModalHeading" style="margin:0;font-size:14.5px;font-weight:700;">عرض الفاتورة HD</h3>
+        </div>
+        <button type="button" onclick="closeInvoiceViewer()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div style="padding:7px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="text" id="viewerInvoiceTitleInput" class="note-title-input" maxlength="140"
+                 style="flex:1;height:32px;text-align:right;padding:2px 8px;" aria-label="تعديل اسم الفاتورة" />
+          <button type="button" onclick="saveViewerInvoiceTitle()" class="btn-chip btn-chip-primary" style="min-height:32px;padding:2px 10px;">
+            حفظ الاسم
+          </button>
+        </div>
+        <div id="viewerInvoiceMetaLabel" style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:3px;"></div>
+      </div>
+      <div class="viewer-hd-body custom-scroll">
+        <img id="viewerInvoiceHdImg" class="viewer-hd-img" alt="صورة الفاتورة HD" />
+      </div>
+      <div style="padding:8px 10px;background:#ffffff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
+        <button type="button" onclick="saveActiveViewerInvoiceHd()" class="btn-chip btn-chip-primary" style="min-height:36px;">حفظ HD</button>
+        <button type="button" onclick="recropActiveViewerInvoice()" class="btn-chip btn-chip-amber" style="min-height:36px;">اقتصاص</button>
+        <button type="button" onclick="shareActiveViewerInvoice()" class="btn-chip action-btn-share" style="min-height:36px;">مشاركة</button>
+        <button type="button" onclick="deleteActiveViewerInvoice()" class="btn-chip btn-chip-danger" style="min-height:36px;">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="invoiceFallbackFileInput" accept="image/*" class="hidden" onchange="handleInvoiceFallbackFileSelected(event)" />
+
   <!-- نافذة تأكيد موحدة (لحذف ملاحظة أو تفريغ الإيصال) -->
-  <div id="confirmModalBackdrop" onclick="closeConfirmModal()" class="no-print hidden modal-backdrop">
+  <div id="confirmModalBackdrop" onclick="closeConfirmModal()" class="no-print hidden modal-backdrop" style="z-index:58;">
     <div onclick="event.stopPropagation()" id="confirmModalDialog" class="modal-dialog is-danger" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
       <div class="modal-head">
         <h3 id="confirmModalTitle" style="margin:0;font-size:16px;font-weight:700;">تأكيد</h3>
@@ -2329,6 +2731,59 @@
       </div>
     </section>
 
+    <!-- 3) شاشة صور الفواتير المستقلة (مرتبة حسب الأحدث أولاً) -->
+    <section id="invoicesView" class="no-print hidden" aria-label="صور الفواتير">
+      <div class="history-header-card">
+        <div class="history-title-bar">
+          <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
+            <h1 style="margin:0;font-size:14px;font-weight:700;color:#0f172a;">صور الفواتير HD</h1>
+            <p id="invoicesTotalCountLabel" style="margin:0;font-size:11px;color:#64748b;">مرتبة حسب الأحدث أولاً</p>
+          </div>
+          <div class="invoices-view-toggle" role="tablist" aria-label="نمط عرض الفواتير">
+            <button type="button" id="invViewModeCardsBtn" onclick="setInvoicesViewMode('cards')" class="view-mode-pill is-active">بطاقات</button>
+            <button type="button" id="invViewModeGridBtn" onclick="setInvoicesViewMode('grid')" class="view-mode-pill">شبكة معرض</button>
+          </div>
+        </div>
+
+        <div class="invoices-source-bar">
+          <button type="button" id="captureInvoiceBtn" onclick="captureNewInvoicePhoto()" class="invoice-source-btn">
+            📷 تصوير فاتورة (كاميرا)
+          </button>
+          <button type="button" id="pickInvoiceBtn" onclick="pickNewInvoicePhoto()" class="invoice-source-btn is-secondary">
+            🖼️ اختيار من الاستوديو
+          </button>
+        </div>
+
+        <div class="history-search-wrap">
+          <span class="search-icon-right" aria-hidden="true">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </span>
+          <input type="search" id="invoicesSearchInput" class="history-search-input"
+                 oninput="handleInvoicesSearchInput()"
+                 placeholder="ابحث باسم الفاتورة أو #الرقم أو التاريخ..." aria-label="بحث في الفواتير" />
+          <button type="button" id="clearInvoicesSearchBtn" onclick="clearInvoicesSearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
+        </div>
+      </div>
+
+      <div id="invoicesGalleryContainer" class="invoices-cards-list"></div>
+
+      <div id="invoicesEmptyState" class="empty-editor-state hidden">
+        <p id="invoicesEmptyTitle" style="margin:0 0 6px;font-size:16px;font-weight:700;color:#0f172a;">لا توجد صور فواتير محفوظة بعد</p>
+        <p id="invoicesEmptySubtitle" style="margin:0 0 14px;font-size:12.5px;color:#64748b;">التقط صورة فاتورة بالكاميرا أو اخترها من الاستوديو ليتم اقتصاصها تلقائياً وحفظها بدقة HD.</p>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="captureNewInvoicePhoto()" class="btn-chip btn-chip-primary" style="min-height:40px;padding:6px 14px;">
+            📷 تصوير فاتورة الآن
+          </button>
+          <button type="button" onclick="pickNewInvoicePhoto()" class="btn-chip btn-chip-emerald" style="min-height:40px;padding:6px 14px;">
+            🖼️ اختيار من الاستوديو
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- شريط التنقل السريع بأسهم الكيبورد فوق الكيبورد -->
@@ -2361,10 +2816,13 @@
   <nav class="no-print bottom-nav" aria-label="التنقل الرئيسي">
     <div class="bottom-nav-inner">
       <button type="button" id="navEditorBtn" onclick="switchView('editor')" class="nav-tab-btn is-active">
-        <span>الملاحظة الحالية</span>
+        <span>الملاحظة</span>
       </button>
       <button type="button" id="navHistoryBtn" onclick="switchView('history')" class="nav-tab-btn">
-        <span>سجل الملاحظات (<span id="notesCountNavBadge">0</span>)</span>
+        <span>السجل (<span id="notesCountNavBadge">0</span>)</span>
+      </button>
+      <button type="button" id="navInvoicesBtn" onclick="switchView('invoices')" class="nav-tab-btn">
+        <span>الفواتير (<span id="invoicesCountNavBadge">0</span>)</span>
       </button>
       <button type="button" onclick="toggleSuggestionsBox()" class="nav-tab-btn" style="color:#0d7a5f;">
         <span>الصندوق</span>
@@ -2375,6 +2833,7 @@
     </div>
   </nav>
 
+  <script src="./invoices.js"></script>
   <script>
     "use strict";
 
@@ -2383,9 +2842,10 @@
     const FALLBACK_STORAGE_KEY = "smart_notes_80mm_fallback_v1";
 
     const DB_NAME = "SmartNotes80mmDB";
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     const STORE_NOTES = "notes";
     const STORE_META = "meta";
+    const STORE_INVOICES = "invoices";
 
     const DEFAULT_SAVED_ITEMS = [
       "حليب الموز صغير",
@@ -2456,6 +2916,10 @@
             if (!db.objectStoreNames.contains(STORE_META)) {
               db.createObjectStore(STORE_META, { keyPath: "key" });
             }
+            if (!db.objectStoreNames.contains(STORE_INVOICES)) {
+              const invStore = db.createObjectStore(STORE_INVOICES, { keyPath: "id" });
+              invStore.createIndex("by_createdAt", "createdAt", { unique: false });
+            }
           };
           request.onsuccess = (event) => {
             dbInstance = event.target.result;
@@ -2481,6 +2945,7 @@
           if (parsed && typeof parsed === "object") {
             return {
               notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
               meta: parsed.meta && typeof parsed.meta === "object" ? parsed.meta : {}
             };
           }
@@ -2488,7 +2953,7 @@
       } catch (err) {
         console.error("Fallback read error:", err);
       }
-      return { notes: [], meta: {} };
+      return { notes: [], invoices: [], meta: {} };
     }
 
     function writeFallbackState(state) {
@@ -2623,6 +3088,65 @@
       });
     }
 
+    function idbGetAllInvoices() {
+      if (useLocalFallback) {
+        return Promise.resolve(readFallbackState().invoices || []);
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_INVOICES, "readonly");
+          const req = tx.objectStore(STORE_INVOICES).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbPutInvoice(invoice) {
+      if (useLocalFallback) {
+        const state = readFallbackState();
+        if (!Array.isArray(state.invoices)) state.invoices = [];
+        const idx = state.invoices.findIndex(i => i.id === invoice.id);
+        if (idx >= 0) state.invoices[idx] = invoice;
+        else state.invoices.push(invoice);
+        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_INVOICES, "readwrite");
+          tx.objectStore(STORE_INVOICES).put(invoice);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error("Transaction aborted"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbDeleteInvoice(invoiceId) {
+      if (useLocalFallback) {
+        const state = readFallbackState();
+        state.invoices = (state.invoices || []).filter(i => i.id !== invoiceId);
+        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = dbInstance.transaction(STORE_INVOICES, "readwrite");
+          tx.objectStore(STORE_INVOICES).delete(invoiceId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error("Transaction aborted"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     function idbCreateNoteAtomic(initialData = {}) {
       const now = Date.now();
       if (useLocalFallback) {
@@ -2727,12 +3251,18 @@
 
       await loadSavedItems();
       await loadAndMigrateNotes();
+      if (typeof loadInvoicesFromStorage === "function") {
+        await loadInvoicesFromStorage();
+      }
 
       bindGlobalInputs();
       renderCurrentNoteIntoEditor();
       updateNotesCountBadges();
       updateSavedCountBadge();
       renderHistoryList();
+      if (typeof renderInvoicesGallery === "function") {
+        renderInvoicesGallery();
+      }
     }
 
     async function loadSavedItems() {
@@ -3216,33 +3746,38 @@
     /* ---------------- التنقل بين الصفحات ---------------- */
 
     function switchView(view) {
-      if (view !== "editor" && view !== "history") return;
-      if (view === "history") {
+      if (view !== "editor" && view !== "history" && view !== "invoices") return;
+      if (view !== "editor") {
         flushSaveActiveNote();
         hideInlineWordBar();
+        if (typeof hideCellNavBar === "function") hideCellNavBar();
       }
       currentView = view;
 
       const editorEl = document.getElementById("editorView");
       const historyEl = document.getElementById("historyView");
+      const invoicesEl = document.getElementById("invoicesView");
       const navEditor = document.getElementById("navEditorBtn");
       const navHistory = document.getElementById("navHistoryBtn");
+      const navInvoices = document.getElementById("navInvoicesBtn");
+
+      editorEl.classList.toggle("hidden", view !== "editor");
+      historyEl.classList.toggle("hidden", view !== "history");
+      if (invoicesEl) invoicesEl.classList.toggle("hidden", view !== "invoices");
+
+      navEditor.classList.toggle("is-active", view === "editor");
+      navHistory.classList.toggle("is-active", view === "history");
+      if (navInvoices) navInvoices.classList.toggle("is-active", view === "invoices");
 
       if (view === "editor") {
-        editorEl.classList.remove("hidden");
-        historyEl.classList.add("hidden");
-        navEditor.classList.add("is-active");
-        navHistory.classList.remove("is-active");
         renderCurrentNoteIntoEditor();
         requestAnimationFrame(() => {
           if (typeof recomputeAllCellHeights === "function") recomputeAllCellHeights();
         });
-      } else {
-        editorEl.classList.add("hidden");
-        historyEl.classList.remove("hidden");
-        navEditor.classList.remove("is-active");
-        navHistory.classList.add("is-active");
+      } else if (view === "history") {
         renderHistoryList();
+      } else if (view === "invoices") {
+        if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
       }
       window.scrollTo({ top: 0, behavior: "auto" });
     }
@@ -4545,13 +5080,54 @@
       return normalized;
     }
 
+    function unpackChunkedBridgeMessage(msg) {
+      const raw = String(msg || "");
+      const prefix = "__CHUNKED_RESULT__:";
+      if (!raw.startsWith(prefix)) return raw;
+      const parts = raw.slice(prefix.length).split(":");
+      const token = parts[0];
+      const totalLen = Number(parts[1]) || 0;
+      if (!token || !window.AndroidBridge || typeof window.AndroidBridge.readBridgeResultChunk !== "function") {
+        return raw;
+      }
+      const chunkSize = 160000;
+      let out = "";
+      try {
+        for (let offset = 0; offset < totalLen; offset += chunkSize) {
+          out += window.AndroidBridge.readBridgeResultChunk(token, offset, Math.min(totalLen, offset + chunkSize));
+        }
+      } finally {
+        if (typeof window.AndroidBridge.releaseBridgeResult === "function") {
+          window.AndroidBridge.releaseBridgeResult(token);
+        }
+      }
+      return out;
+    }
+
+    function uploadLargeBridgePayload(str) {
+      if (!window.AndroidBridge || typeof window.AndroidBridge.beginLargeTransfer !== "function" ||
+          typeof window.AndroidBridge.appendLargeTransferChunk !== "function") {
+        return "";
+      }
+      const tid = "tr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      if (!window.AndroidBridge.beginLargeTransfer(tid)) return "";
+      const chunkSize = 160000;
+      for (let i = 0; i < str.length; i += chunkSize) {
+        if (!window.AndroidBridge.appendLargeTransferChunk(tid, str.slice(i, i + chunkSize))) {
+          return "";
+        }
+      }
+      return tid;
+    }
+
     window.onAndroidImageResult = function (callbackId, success, message) {
+      const unpacked = Boolean(success) ? unpackChunkedBridgeMessage(message) : String(message || "");
       const resolver = nativeImageCallbacks.get(callbackId);
       if (resolver) {
         nativeImageCallbacks.delete(callbackId);
-        resolver({ success: Boolean(success), message: String(message || "") });
-      } else if (message) {
-        showToast(message);
+        resolver({ success: Boolean(success), message: unpacked });
+      } else if (unpacked) {
+        showToast(unpacked);
       }
     };
 
@@ -6540,19 +7116,23 @@
     async function buildBackupPayloadJson() {
       await flushSaveActiveNote();
       const notes = await idbGetAllNotes();
+      const invoicesList = typeof idbGetAllInvoices === "function" ? await idbGetAllInvoices() : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const savedItemsMeta = (await idbGetMeta("savedItems")) || savedItems;
+      const finalInvoices = invoicesList.length > 0 ? invoicesList : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const payload = {
         app: "SmartNotes80mm",
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         lastSerialNumber: lastSerialNumber,
         savedItems: savedItemsMeta,
-        notes: notes.length > 0 ? notes : allNotes
+        notes: notes.length > 0 ? notes : allNotes,
+        invoices: finalInvoices
       };
       return {
         jsonStr: JSON.stringify(payload, null, 2),
         fileName: `AlEzzi_Notes_Backup_${new Date().toISOString().slice(0, 10)}.json`,
-        notesCount: payload.notes.length
+        notesCount: payload.notes.length,
+        invoicesCount: payload.invoices.length
       };
     }
 
@@ -6567,23 +7147,75 @@
           pkgRow.textContent =
             `ID: ${info.applicationId} | Ver: v${info.versionName} (${info.versionCode}) | Key: ${info.signatureShort} (${info.signingType})`;
           hintEl.textContent =
-            "هذه النسخة موقعة بالتوقيع الموحد وتقبل التحديث المباشر فوق أي إصدار أحدث يحمل نفس المعرّف والبصمة مع حفظ الملاحظات.";
+            "هذه النسخة موقعة بالتوقيع الموحد وتقبل التحديث المباشر فوق أي إصدار أحدث يحمل نفس المعرّف والبصمة مع حفظ الملاحظات والفواتير.";
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.17)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.18)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
+    }
+
+    function renderAppFolderBackupsList() {
+      const box = document.getElementById("appFolderBackupsBox");
+      const listEl = document.getElementById("appFolderBackupsList");
+      if (!box || !listEl) return;
+      if (!window.AndroidBridge || typeof window.AndroidBridge.listAppFolderBackupsJson !== "function") {
+        box.classList.add("hidden");
+        return;
+      }
+      try {
+        const raw = window.AndroidBridge.listAppFolderBackupsJson();
+        const files = JSON.parse(raw || "[]");
+        if (!Array.isArray(files) || files.length === 0) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        listEl.innerHTML = "";
+        files.forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "backup-folder-row";
+          const kb = Math.max(1, Math.round((Number(f.size) || 0) / 1024));
+          row.innerHTML = `
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f.name)} (${kb} KB)</span>
+            <button type="button" class="mini-action-btn image" style="flex-shrink:0;">استعادة</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => restoreBackupFromAppFolderUri(f.uri));
+          listEl.appendChild(row);
+        });
+      } catch (_) {
+        box.classList.add("hidden");
+      }
+    }
+
+    async function restoreBackupFromAppFolderUri(uriStr) {
+      if (!window.AndroidBridge || typeof window.AndroidBridge.readBackupContentUri !== "function") return;
+      const callbackId = `bkp_uri_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const resultPromise = waitNativeImageResult(callbackId, 60000);
+      const started = window.AndroidBridge.readBackupContentUri(uriStr, callbackId);
+      if (started) {
+        const res = await resultPromise;
+        if (!res.success) {
+          showToast(res.message || "تعذر قراءة ملف النسخة الاحتياطية");
+          return;
+        }
+        await parseAndConfirmBackupText(res.message);
+      } else {
+        nativeImageCallbacks.delete(callbackId);
+      }
     }
 
     function openBackupModal() {
       flushSaveActiveNote();
+      const invCount = typeof allInvoices !== "undefined" ? allInvoices.length : 0;
       const infoEl = document.getElementById("backupSummaryInfo");
       if (infoEl) {
-        infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${savedItems.length} صنف محفوظ`;
+        infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${invCount} فاتورة HD • ${savedItems.length} صنف محفوظ`;
       }
       const pasteEl = document.getElementById("backupRestorePasteArea");
       if (pasteEl) pasteEl.value = "";
       renderAppDiagnosticsInModal();
+      renderAppFolderBackupsList();
       document.getElementById("backupModalBackdrop").classList.remove("hidden");
     }
 
@@ -6603,9 +7235,15 @@
         if (window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === "function") {
           const callbackId = `bkp_save_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
           const resultPromise = waitNativeImageResult(callbackId, 60000);
-          const started = window.AndroidBridge.saveBackupFile(jsonStr, fileName, callbackId);
+          const started = jsonStr.length > 200000 && typeof window.AndroidBridge.finishSaveBackupTransfer === "function"
+            ? (() => {
+                const tid = uploadLargeBridgePayload(jsonStr);
+                return tid ? window.AndroidBridge.finishSaveBackupTransfer(tid, fileName, callbackId) : false;
+              })()
+            : window.AndroidBridge.saveBackupFile(jsonStr, fileName, callbackId);
           if (started) {
             const res = await resultPromise;
+            renderAppFolderBackupsList();
             showToast(res.message || (res.success ? "تم حفظ النسخة الاحتياطية" : "تعذر الحفظ"));
             return;
           }
@@ -6634,7 +7272,12 @@
         if (window.AndroidBridge && typeof window.AndroidBridge.shareBackupFile === "function") {
           const callbackId = `bkp_share_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
           const resultPromise = waitNativeImageResult(callbackId, 30000);
-          const started = window.AndroidBridge.shareBackupFile(jsonStr, fileName, callbackId);
+          const started = jsonStr.length > 200000 && typeof window.AndroidBridge.finishShareBackupTransfer === "function"
+            ? (() => {
+                const tid = uploadLargeBridgePayload(jsonStr);
+                return tid ? window.AndroidBridge.finishShareBackupTransfer(tid, fileName, callbackId) : false;
+              })()
+            : window.AndroidBridge.shareBackupFile(jsonStr, fileName, callbackId);
           if (started) {
             const res = await resultPromise;
             if (!res.success && res.message) showToast(res.message);
@@ -6746,9 +7389,10 @@
       }
 
       const mode = getSelectedRestoreMode();
+      const invCount = Array.isArray(parsed.invoices) ? parsed.invoices.length : 0;
       const modeLabel = mode === "replace"
-        ? `سيتم استبدال جميع الملاحظات الحالية بـ ${parsed.notes.length} ملاحظة من النسخة الاحتياطية.`
-        : `سيتم دمج ${parsed.notes.length} ملاحظة من النسخة الاحتياطية مع ملاحظاتك الحالية دون حذفها.`;
+        ? `سيتم استبدال جميع البيانات الحالية بـ ${parsed.notes.length} ملاحظة و${invCount} فاتورة HD من النسخة الاحتياطية.`
+        : `سيتم دمج ${parsed.notes.length} ملاحظة و${invCount} فاتورة HD من النسخة الاحتياطية مع بياناتك الحالية دون حذفها.`;
 
       openConfirmModal({
         title: "تأكيد استعادة النسخة الاحتياطية",
@@ -6764,17 +7408,22 @@
     async function applyRestoredBackupPayload(parsed, mode) {
       try {
         const incomingNotes = parsed.notes.map(normalizeLoadedNote);
+        const incomingInvoices = Array.isArray(parsed.invoices) && typeof normalizeInvoiceRecord === "function"
+          ? parsed.invoices.map((inv, idx) => normalizeInvoiceRecord(inv, idx + 1))
+          : [];
         const incomingItems = Array.isArray(parsed.savedItems)
           ? parsed.savedItems.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 300))
           : [];
 
         let finalNotes = [];
         let finalSerial = 0;
+        let finalInvoices = [];
 
         if (mode === "replace") {
           finalNotes = incomingNotes;
           const maxIncoming = finalNotes.reduce((m, n) => Math.max(m, n.serialNumber), 0);
           finalSerial = Math.max(Number(parsed.lastSerialNumber) || 0, maxIncoming);
+          finalInvoices = incomingInvoices;
         } else {
           const existingMap = new Map(allNotes.map(n => [n.id, n]));
           const usedSerials = new Set(allNotes.map(n => n.serialNumber));
@@ -6799,6 +7448,14 @@
           }
           finalNotes = Array.from(existingMap.values());
           finalSerial = maxSerial;
+
+          const existingInvMap = new Map((typeof allInvoices !== "undefined" ? allInvoices : []).map(i => [i.id, i]));
+          for (const inv of incomingInvoices) {
+            if (!existingInvMap.has(inv.id) || inv.updatedAt > existingInvMap.get(inv.id).updatedAt) {
+              existingInvMap.set(inv.id, inv);
+            }
+          }
+          finalInvoices = Array.from(existingInvMap.values());
         }
 
         // دمج الاقتراحات المحفوظة
@@ -6823,6 +7480,7 @@
         if (useLocalFallback) {
           const state = readFallbackState();
           state.notes = finalNotes;
+          state.invoices = finalInvoices;
           state.meta.lastSerialNumber = finalSerial;
           state.meta.activeNoteId = nextActiveId || "";
           state.meta.savedItems = savedItems;
@@ -6830,11 +7488,14 @@
           if (!writeFallbackState(state)) throw new Error("Fallback write failed");
         } else {
           await new Promise((resolve, reject) => {
-            const tx = dbInstance.transaction([STORE_NOTES, STORE_META], "readwrite");
+            const tx = dbInstance.transaction([STORE_NOTES, STORE_META, STORE_INVOICES], "readwrite");
             const notesStore = tx.objectStore(STORE_NOTES);
             const metaStore = tx.objectStore(STORE_META);
+            const invStore = tx.objectStore(STORE_INVOICES);
             notesStore.clear();
             finalNotes.forEach(n => notesStore.put(n));
+            invStore.clear();
+            finalInvoices.forEach(i => invStore.put(i));
             metaStore.put({ key: "lastSerialNumber", value: finalSerial });
             metaStore.put({ key: "activeNoteId", value: nextActiveId || "" });
             metaStore.put({ key: "savedItems", value: savedItems });
@@ -6850,13 +7511,17 @@
         lastSerialNumber = finalSerial;
         allNotes = finalNotes;
         activeNoteId = nextActiveId;
+        if (typeof allInvoices !== "undefined" && typeof sortInvoicesNewestFirst === "function") {
+          allInvoices = sortInvoicesNewestFirst(finalInvoices);
+        }
 
         updateSavedCountBadge();
         updateNotesCountBadges();
         renderCurrentNoteIntoEditor();
         renderHistoryList();
+        if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
         closeBackupModal();
-        showToast(`تمت استعادة ${finalNotes.length} ملاحظة بنجاح`);
+        showToast(`تمت استعادة ${finalNotes.length} ملاحظة و${finalInvoices.length} فاتورة بنجاح`);
       } catch (err) {
         console.error("applyRestoredBackupPayload error:", err);
         showToast("تعذر حفظ البيانات المستعادة");
@@ -6867,10 +7532,25 @@
 
     window.onAppUpgraded = function (prevCode, newCode, versionName) {
       const label = versionName ? `v${versionName}` : `#${newCode}`;
-      showToast(`تم تحديث التطبيق بنجاح إلى ${label} مع حفظ جميع الملاحظات`);
+      showToast(`تم تحديث التطبيق بنجاح إلى ${label} مع حفظ جميع الملاحظات والفواتير`);
     };
 
     window.handleAndroidBack = function () {
+      const confirmBackdrop = document.getElementById("confirmModalBackdrop");
+      if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) {
+        closeConfirmModal();
+        return true;
+      }
+      const cropBackdrop = document.getElementById("invoiceCropModalBackdrop");
+      if (cropBackdrop && !cropBackdrop.classList.contains("hidden")) {
+        if (typeof closeInvoiceCropModal === "function") closeInvoiceCropModal();
+        return true;
+      }
+      const viewerBackdrop = document.getElementById("invoiceViewerModalBackdrop");
+      if (viewerBackdrop && !viewerBackdrop.classList.contains("hidden")) {
+        if (typeof closeInvoiceViewer === "function") closeInvoiceViewer();
+        return true;
+      }
       const smartPanel = document.getElementById("smartSearchInlinePanel");
       if (smartPanel && !smartPanel.classList.contains("hidden")) {
         closeSmartSearchPanel();
@@ -6896,11 +7576,6 @@
         closeReceiptImageModal();
         return true;
       }
-      const confirmBackdrop = document.getElementById("confirmModalBackdrop");
-      if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) {
-        closeConfirmModal();
-        return true;
-      }
       const variantBackdrop = document.getElementById("variantModalBackdrop");
       if (variantBackdrop && !variantBackdrop.classList.contains("hidden")) {
         closeVariantModal();
@@ -6916,7 +7591,7 @@
         hideInlineWordBar();
         return true;
       }
-      if (currentView === "history") {
+      if (currentView === "history" || currentView === "invoices") {
         switchView("editor");
         return true;
       }
@@ -6945,6 +7620,8 @@
         closeBackupModal();
         closeCopyPasteModal();
         closeSmartSearchPanel();
+        if (typeof closeInvoiceCropModal === "function") closeInvoiceCropModal();
+        if (typeof closeInvoiceViewer === "function") closeInvoiceViewer();
       }
     });
 
