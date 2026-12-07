@@ -34,7 +34,7 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1111)
+    assertTrue(BuildConfig.VERSION_CODE >= 1112)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
@@ -177,7 +177,7 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `invoices gallery screen, crop studio controls, and unified backup v2 exist in assets`() {
+  fun `invoices gallery screen, crop studio controls, startup optimizations, and backup v2 exist in assets`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
     val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
@@ -193,11 +193,19 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("DB_VERSION = 2"))
     assertTrue(html.contains("./invoices.js"))
     assertTrue(html.contains("Download/مجلد النواقص"))
+    assertTrue(html.contains("WARM_BOOT_SNAPSHOT_KEY"))
+    assertTrue(html.contains("ensureDatabaseReady"))
+    assertTrue(html.contains("getSmartGroupsCached"))
+    assertTrue(html.contains("batchResizeTextareas"))
+    assertTrue(html.contains("notifyNativeAppReady"))
 
     assertTrue(invoicesJs.contains("detectReceiptAutoCropCorners"))
     assertTrue(invoicesJs.contains("sortInvoicesNewestFirst"))
     assertTrue(invoicesJs.contains("generateDefaultInvoiceTitle"))
     assertTrue(invoicesJs.contains("commitCroppedInvoiceHd"))
+    assertTrue(invoicesJs.contains("ensureInvoicesLoaded"))
+    assertTrue(invoicesJs.contains("buildCropPreviewCanvas"))
+    assertTrue(invoicesJs.contains("scheduleCropCanvasRender"))
     assertTrue(invoicesJs.contains("cropUndo"))
     assertTrue(invoicesJs.contains("cropRedo"))
     assertFalse("Avoid ctx.roundRect for Android WebView < 99 compatibility", invoicesJs.contains("roundRect("))
@@ -211,6 +219,7 @@ class ExampleRobolectricTest {
     val webView = WebView(context)
     val executor = Executors.newSingleThreadExecutor()
     try {
+      var readyNotified = false
       val bridge =
         AndroidAppBridge(
           context = context,
@@ -219,13 +228,20 @@ class ExampleRobolectricTest {
           onRequestLegacyCreateImage = { _, _, _ -> },
           onRequestCreateBackup = { _, _, _ -> },
           onRequestPickBackup = { _ -> },
+          onAppReady = { readyNotified = true },
         )
+
+      bridge.notifyAppReady()
+      assertTrue(readyNotified)
 
       assertFalse(bridge.beginLargeTransfer(""))
       assertFalse(bridge.appendLargeTransferChunk("missing", "abc"))
       assertTrue(bridge.beginLargeTransfer("tx_1"))
       assertTrue(bridge.appendLargeTransferChunk("tx_1", "hello "))
       assertTrue(bridge.appendLargeTransferChunk("tx_1", "world"))
+      assertTrue(bridge.abortLargeTransfer("tx_1"))
+      assertFalse(bridge.abortLargeTransfer("tx_1"))
+      assertFalse(bridge.appendLargeTransferChunk("tx_1", "after_abort"))
       assertEquals("", bridge.readBridgeResultChunk("unknown", 0, 10))
       assertFalse(bridge.releaseBridgeResult("unknown"))
 

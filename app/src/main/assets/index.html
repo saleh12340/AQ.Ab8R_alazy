@@ -79,6 +79,7 @@
     button, .btn-chip, .action-btn, .mini-action-btn, .cell-nav-btn, .nav-tab-btn {
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     input, textarea, .copyable-text-box, .history-card-title, .history-card-snippet, .print-note-banner {
@@ -88,6 +89,19 @@
 
     .hidden {
       display: none !important;
+    }
+
+    .view-fade-in {
+      animation: viewFadeIn 0.14s ease-out;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0.94; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view-fade-in { animation: none; }
     }
 
     /* الشريط العلوي (مضغوط لاستغلال الشاشة) */
@@ -751,6 +765,7 @@
       flex-direction: column;
       justify-content: space-between;
       transition: border-color 0.15s ease, background-color 0.15s ease;
+      contain: layout style;
     }
 
     .history-card:hover {
@@ -1527,6 +1542,7 @@
       padding: 8px 10px;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
+      contain: layout style;
     }
 
     .smart-result-card:hover {
@@ -1901,6 +1917,7 @@
       gap: 10px;
       cursor: pointer;
       transition: border-color 0.15s ease;
+      contain: layout style;
     }
 
     .invoice-row-card:hover {
@@ -1981,6 +1998,7 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      contain: layout style;
     }
 
     .invoice-grid-thumb-wrap {
@@ -2873,7 +2891,10 @@
       "ك بزاليا"
     ];
 
+    const WARM_BOOT_SNAPSHOT_KEY = "smart_notes_warm_boot_v1";
+
     let dbInstance = null;
+    let dbOpenPromise = null;
     let useLocalFallback = false;
 
     let allNotes = [];
@@ -2881,6 +2902,7 @@
     let lastSerialNumber = 0;
 
     let savedItems = [];
+    let cachedSmartGroups = null;
     let rightRows = [{ name: "", qty: "" }];
     let leftRows = [{ name: "", qty: "" }];
     let activeTarget = { side: "right", index: 0 };
@@ -2889,17 +2911,87 @@
     let currentView = "editor";
 
     let saveDebounceTimer = null;
+    let smartSearchDebounceTimer = null;
+    let historySearchDebounceTimer = null;
+    let saveQueuePromise = Promise.resolve();
     let isDirty = false;
+    let historyRenderDirty = true;
+    let invoicesRenderDirty = true;
     let toastTimer = null;
     let pendingConfirmAction = null;
+    let nativeAppReadyNotified = false;
 
     let deferredInstallPrompt = null;
     let waitingWorker = null;
 
+    window.addEventListener("error", (event) => {
+      console.error("Unhandled app error:", event.error || event.message);
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      console.error("Unhandled promise rejection:", event.reason);
+    });
+
+    function invalidateSmartGroupsCache() {
+      cachedSmartGroups = null;
+    }
+
+    function getSmartGroupsCached() {
+      if (!cachedSmartGroups) {
+        cachedSmartGroups = buildSmartGroups(savedItems);
+      }
+      return cachedSmartGroups;
+    }
+
+    function notifyNativeAppReady() {
+      if (nativeAppReadyNotified) return;
+      nativeAppReadyNotified = true;
+      if (window.AndroidBridge && typeof window.AndroidBridge.notifyAppReady === "function") {
+        try {
+          window.AndroidBridge.notifyAppReady();
+        } catch (_) {}
+      }
+    }
+
+    function readWarmBootSnapshot() {
+      try {
+        const raw = localStorage.getItem(WARM_BOOT_SNAPSHOT_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveWarmBootSnapshot() {
+      try {
+        const note = getActiveNote();
+        const existing = readWarmBootSnapshot();
+        const invCount = (typeof invoicesLoaded !== "undefined" && invoicesLoaded && typeof allInvoices !== "undefined")
+          ? allInvoices.length
+          : (existing ? (Number(existing.invoicesCount) || 0) : 0);
+        const snap = {
+          notesCount: allNotes.length,
+          invoicesCount: invCount,
+          lastSerialNumber: lastSerialNumber,
+          activeNoteId: activeNoteId || "",
+          activeNote: note ? normalizeLoadedNote(note) : null
+        };
+        localStorage.setItem(WARM_BOOT_SNAPSHOT_KEY, JSON.stringify(snap));
+      } catch (_) {}
+    }
+
+    function syncWarmBootCounts() {
+      saveWarmBootSnapshot();
+    }
+
     /* ---------------- طبقة التخزين الموثوقة (IndexedDB + حماية الأخطاء) ---------------- */
 
     function openDatabase() {
-      return new Promise((resolve, reject) => {
+      if (dbInstance) return Promise.resolve(dbInstance);
+      if (dbOpenPromise) return dbOpenPromise;
+      dbOpenPromise = new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) {
           reject(new Error("IndexedDB غير مدعوم في هذا المتصفح"));
           return;
@@ -2924,7 +3016,10 @@
           request.onsuccess = (event) => {
             dbInstance = event.target.result;
             dbInstance.onversionchange = () => {
-              dbInstance.close();
+              if (dbInstance) dbInstance.close();
+              dbInstance = null;
+            };
+            dbInstance.onclose = () => {
               dbInstance = null;
             };
             resolve(dbInstance);
@@ -2934,8 +3029,29 @@
         } catch (err) {
           reject(err);
         }
+      }).finally(() => {
+        dbOpenPromise = null;
       });
+      return dbOpenPromise;
     }
+
+    async function ensureDatabaseReady() {
+      if (useLocalFallback) return null;
+      if (dbInstance) return dbInstance;
+      try {
+        return await openDatabase();
+      } catch (err) {
+        console.warn("Falling back to localStorage on reconnect:", err);
+        useLocalFallback = true;
+        return null;
+      }
+    }
+
+    const earlyDbOpenPromise = openDatabase().catch((err) => {
+      console.warn("Falling back to localStorage:", err);
+      useLocalFallback = true;
+      return null;
+    });
 
     function readFallbackState() {
       try {
@@ -2991,9 +3107,10 @@
       if (banner) banner.classList.add("hidden");
     }
 
-    function idbGetAllNotes() {
-      if (useLocalFallback) {
-        return Promise.resolve(readFallbackState().notes);
+    async function idbGetAllNotes() {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
+        return readFallbackState().notes;
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3008,9 +3125,10 @@
       });
     }
 
-    function idbGetMeta(key) {
-      if (useLocalFallback) {
-        return Promise.resolve(readFallbackState().meta[key]);
+    async function idbGetMeta(key) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
+        return readFallbackState().meta[key];
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3024,12 +3142,13 @@
       });
     }
 
-    function idbSetMeta(key, value) {
-      if (useLocalFallback) {
+    async function idbSetMeta(key, value) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
         const state = readFallbackState();
         state.meta[key] = value;
-        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
-        return Promise.resolve();
+        if (!writeFallbackState(state)) throw new Error("Fallback write failed");
+        return;
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3044,15 +3163,16 @@
       });
     }
 
-    function idbPutNote(note) {
-      if (useLocalFallback) {
+    async function idbPutNote(note) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
         const state = readFallbackState();
         const idx = state.notes.findIndex(n => n.id === note.id);
         if (idx >= 0) state.notes[idx] = note;
         else state.notes.push(note);
         state.meta.activeNoteId = note.id;
-        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
-        return Promise.resolve();
+        if (!writeFallbackState(state)) throw new Error("Fallback write failed");
+        return;
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3068,12 +3188,13 @@
       });
     }
 
-    function idbDeleteNote(noteId) {
-      if (useLocalFallback) {
+    async function idbDeleteNote(noteId) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
         const state = readFallbackState();
         state.notes = state.notes.filter(n => n.id !== noteId);
-        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
-        return Promise.resolve();
+        if (!writeFallbackState(state)) throw new Error("Fallback write failed");
+        return;
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3088,9 +3209,10 @@
       });
     }
 
-    function idbGetAllInvoices() {
-      if (useLocalFallback) {
-        return Promise.resolve(readFallbackState().invoices || []);
+    async function idbGetAllInvoices() {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
+        return readFallbackState().invoices || [];
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3104,15 +3226,16 @@
       });
     }
 
-    function idbPutInvoice(invoice) {
-      if (useLocalFallback) {
+    async function idbPutInvoice(invoice) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
         const state = readFallbackState();
         if (!Array.isArray(state.invoices)) state.invoices = [];
         const idx = state.invoices.findIndex(i => i.id === invoice.id);
         if (idx >= 0) state.invoices[idx] = invoice;
         else state.invoices.push(invoice);
-        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
-        return Promise.resolve();
+        if (!writeFallbackState(state)) throw new Error("Fallback write failed");
+        return;
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3127,12 +3250,13 @@
       });
     }
 
-    function idbDeleteInvoice(invoiceId) {
-      if (useLocalFallback) {
+    async function idbDeleteInvoice(invoiceId) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
         const state = readFallbackState();
         state.invoices = (state.invoices || []).filter(i => i.id !== invoiceId);
-        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback write failed"));
-        return Promise.resolve();
+        if (!writeFallbackState(state)) throw new Error("Fallback write failed");
+        return;
       }
       return new Promise((resolve, reject) => {
         try {
@@ -3147,9 +3271,10 @@
       });
     }
 
-    function idbCreateNoteAtomic(initialData = {}) {
+    async function idbCreateNoteAtomic(initialData = {}) {
       const now = Date.now();
-      if (useLocalFallback) {
+      await ensureDatabaseReady();
+      if (useLocalFallback || !dbInstance) {
         const state = readFallbackState();
         const maxInNotes = state.notes.reduce((m, n) => Math.max(m, Number(n.serialNumber) || 0), 0);
         const currentMeta = Number(state.meta.lastSerialNumber) || 0;
@@ -3159,9 +3284,9 @@
         state.meta.lastSerialNumber = nextSerial;
         state.meta.activeNoteId = newNote.id;
         state.meta.initializedOnce = true;
-        if (!writeFallbackState(state)) return Promise.reject(new Error("Fallback create failed"));
+        if (!writeFallbackState(state)) throw new Error("Fallback create failed");
         lastSerialNumber = nextSerial;
-        return Promise.resolve(newNote);
+        return newNote;
       }
 
       return new Promise((resolve, reject) => {
@@ -3241,27 +3366,77 @@
     async function initApp() {
       setupPwaLifecycle();
       renderDate();
+      bindGlobalInputs();
+
+      const warmSnap = readWarmBootSnapshot();
+      let hydratedFromWarm = false;
+      if (warmSnap && warmSnap.activeNote) {
+        try {
+          const snapNote = normalizeLoadedNote(warmSnap.activeNote);
+          allNotes = [snapNote];
+          activeNoteId = snapNote.id;
+          lastSerialNumber = Math.max(Number(warmSnap.lastSerialNumber) || 0, snapNote.serialNumber);
+          hydratedFromWarm = true;
+          renderCurrentNoteIntoEditor();
+          updateNotesCountBadges(Number(warmSnap.notesCount) || 1);
+          if (typeof updateInvoicesCountBadges === "function") {
+            updateInvoicesCountBadges(Number(warmSnap.invoicesCount) || 0);
+          }
+          notifyNativeAppReady();
+        } catch (_) {}
+      }
 
       try {
-        await openDatabase();
+        const db = await earlyDbOpenPromise;
+        if (!db) await ensureDatabaseReady();
       } catch (err) {
         console.warn("Falling back to localStorage:", err);
         useLocalFallback = true;
       }
 
-      await loadSavedItems();
-      await loadAndMigrateNotes();
-      if (typeof loadInvoicesFromStorage === "function") {
-        await loadInvoicesFromStorage();
+      const prevWarmNote = hydratedFromWarm ? getActiveNote() : null;
+      await Promise.all([loadSavedItems(), loadAndMigrateNotes()]);
+
+      // إذا كان المستخدم قد بدأ التعديل أثناء تحميل قاعدة البيانات، احتفظ بتعديله الفوري وادفعه للحفظ
+      if (hydratedFromWarm && prevWarmNote && isDirty) {
+        const matchingLoaded = allNotes.find(n => n.id === prevWarmNote.id);
+        if (matchingLoaded) {
+          matchingLoaded.title = resolveNonEmptyTitle(prevWarmNote.title, matchingLoaded.serialNumber);
+          matchingLoaded.rightRows = sanitizeRows(rightRows);
+          matchingLoaded.leftRows = sanitizeRows(leftRows);
+          matchingLoaded.bodyText = String(prevWarmNote.bodyText ?? "");
+          matchingLoaded.updatedAt = Math.max(matchingLoaded.updatedAt, prevWarmNote.updatedAt || Date.now());
+          activeNoteId = matchingLoaded.id;
+          flushSaveActiveNote();
+        }
+      } else {
+        const activeAfterLoad = getActiveNote();
+        const sameRendered = hydratedFromWarm && prevWarmNote && activeAfterLoad &&
+          prevWarmNote.id === activeAfterLoad.id &&
+          prevWarmNote.updatedAt === activeAfterLoad.updatedAt &&
+          prevWarmNote.title === activeAfterLoad.title;
+        if (!sameRendered) {
+          renderCurrentNoteIntoEditor();
+        }
       }
 
-      bindGlobalInputs();
-      renderCurrentNoteIntoEditor();
       updateNotesCountBadges();
       updateSavedCountBadge();
-      renderHistoryList();
-      if (typeof renderInvoicesGallery === "function") {
-        renderInvoicesGallery();
+      historyRenderDirty = true;
+      invoicesRenderDirty = true;
+      saveWarmBootSnapshot();
+      notifyNativeAppReady();
+
+      // تحميل الفواتير بالخلفية بعد أول إطار عرض حتى يفتح التطبيق فوراً دون تأخير
+      if (typeof ensureInvoicesLoaded === "function") {
+        setTimeout(() => {
+          ensureInvoicesLoaded().then(() => {
+            if (currentView === "invoices" && typeof renderInvoicesGallery === "function") {
+              renderInvoicesGallery();
+              invoicesRenderDirty = false;
+            }
+          }).catch(() => {});
+        }, 120);
       }
     }
 
@@ -3291,17 +3466,21 @@
 
       if (localList && localList.length > 0) {
         savedItems = localList;
+        invalidateSmartGroupsCache();
         idbSetMeta("savedItems", savedItems).catch(() => {});
       } else if (idbList && idbList.length > 0) {
         savedItems = idbList;
+        invalidateSmartGroupsCache();
         try { localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems)); } catch (_) {}
       } else {
         savedItems = [...DEFAULT_SAVED_ITEMS];
+        invalidateSmartGroupsCache();
         saveItemsToStorage();
       }
     }
 
     function saveItemsToStorage() {
+      invalidateSmartGroupsCache();
       try {
         localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems));
       } catch (err) {
@@ -3315,7 +3494,7 @@
 
     function updateSavedCountBadge() {
       const badge = document.getElementById("savedCountBadge");
-      if (badge) badge.textContent = String(buildSmartGroups(savedItems).length);
+      if (badge) badge.textContent = String(getSmartGroupsCached().length);
     }
 
     async function loadAndMigrateNotes() {
@@ -3467,7 +3646,11 @@
       searchInput.addEventListener("input", () => {
         const clearBtn = document.getElementById("clearSearchBtn");
         if (clearBtn) clearBtn.classList.toggle("hidden", searchInput.value.trim() === "");
-        renderHistoryList();
+        if (historySearchDebounceTimer) clearTimeout(historySearchDebounceTimer);
+        historySearchDebounceTimer = setTimeout(() => {
+          historySearchDebounceTimer = null;
+          renderHistoryList();
+        }, 40);
       });
 
       document.addEventListener("visibilitychange", () => {
@@ -3524,39 +3707,49 @@
       }, 350);
     }
 
-    async function flushSaveActiveNote(showConfirmToast = false) {
+    function flushSaveActiveNote(showConfirmToast = false) {
       if (saveDebounceTimer) {
         clearTimeout(saveDebounceTimer);
         saveDebounceTimer = null;
       }
 
-      const note = getActiveNote();
-      if (!note) return true;
+      const task = saveQueuePromise.then(async () => {
+        const note = getActiveNote();
+        if (!note) return true;
 
-      note.title = resolveNonEmptyTitle(note.title, note.serialNumber);
-      note.rightRows = rightRows;
-      note.leftRows = leftRows;
+        note.title = resolveNonEmptyTitle(note.title, note.serialNumber);
+        note.rightRows = rightRows;
+        note.leftRows = leftRows;
 
-      const titleInput = document.getElementById("noteTitleInput");
-      if (titleInput && document.activeElement !== titleInput) {
-        titleInput.value = note.title;
-      }
-      updatePrintBanner(note);
+        const titleInput = document.getElementById("noteTitleInput");
+        if (titleInput && document.activeElement !== titleInput) {
+          titleInput.value = note.title;
+        }
+        updatePrintBanner(note);
 
-      try {
-        await idbPutNote(note);
-        isDirty = false;
-        hideStorageErrorBanner();
-        setSaveStatus("saved", "تم الحفظ");
-        updateUpdatedLabel(note);
-        updateNotesCountBadges();
-        if (currentView === "history") renderHistoryList();
-        if (showConfirmToast) showToast("تم حفظ الملاحظة");
-        return true;
-      } catch (err) {
-        handleStorageFailure(err);
-        return false;
-      }
+        try {
+          await idbPutNote(note);
+          isDirty = false;
+          hideStorageErrorBanner();
+          setSaveStatus("saved", "تم الحفظ");
+          updateUpdatedLabel(note);
+          updateNotesCountBadges();
+          saveWarmBootSnapshot();
+          historyRenderDirty = true;
+          if (currentView === "history") {
+            renderHistoryList();
+            historyRenderDirty = false;
+          }
+          if (showConfirmToast) showToast("تم حفظ الملاحظة");
+          return true;
+        } catch (err) {
+          handleStorageFailure(err);
+          return false;
+        }
+      });
+
+      saveQueuePromise = task.catch(() => false);
+      return task;
     }
 
     async function manualSaveActiveNote() {
@@ -3663,7 +3856,8 @@
         updateNotesCountBadges();
         switchView("editor");
         renderCurrentNoteIntoEditor();
-        renderHistoryList();
+        historyRenderDirty = true;
+        saveWarmBootSnapshot();
         showToast(`تم إنشاء ${newNote.title} (#${newNote.serialNumber})`);
       } catch (err) {
         handleStorageFailure(err);
@@ -3680,6 +3874,7 @@
       idbSetMeta("activeNoteId", activeNoteId).catch(() => {});
       switchView("editor");
       renderCurrentNoteIntoEditor();
+      saveWarmBootSnapshot();
     }
 
     function focusTitleRename() {
@@ -3732,10 +3927,14 @@
 
         updateNotesCountBadges();
         renderCurrentNoteIntoEditor();
-        renderHistoryList();
+        historyRenderDirty = true;
+        saveWarmBootSnapshot();
 
         if (allNotes.length === 0) {
           switchView("history");
+        } else if (currentView === "history") {
+          renderHistoryList();
+          historyRenderDirty = false;
         }
         showToast(`تم حذف ${deletedTitle} (#${deletedSerial})`);
       } catch (err) {
@@ -3744,6 +3943,13 @@
     }
 
     /* ---------------- التنقل بين الصفحات ---------------- */
+
+    function triggerViewFade(el) {
+      if (!el) return;
+      el.classList.remove("view-fade-in");
+      void el.offsetWidth;
+      el.classList.add("view-fade-in");
+    }
 
     function switchView(view) {
       if (view !== "editor" && view !== "history" && view !== "invoices") return;
@@ -3770,20 +3976,35 @@
       if (navInvoices) navInvoices.classList.toggle("is-active", view === "invoices");
 
       if (view === "editor") {
+        triggerViewFade(editorEl);
         renderCurrentNoteIntoEditor();
         requestAnimationFrame(() => {
           if (typeof recomputeAllCellHeights === "function") recomputeAllCellHeights();
         });
       } else if (view === "history") {
+        triggerViewFade(historyEl);
         renderHistoryList();
+        historyRenderDirty = false;
       } else if (view === "invoices") {
-        if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
+        triggerViewFade(invoicesEl);
+        if (typeof invoicesLoaded !== "undefined" && !invoicesLoaded && typeof ensureInvoicesLoaded === "function") {
+          ensureInvoicesLoaded().then(() => {
+            if (currentView === "invoices" && typeof renderInvoicesGallery === "function") {
+              renderInvoicesGallery();
+              invoicesRenderDirty = false;
+            }
+          }).catch(() => {});
+        } else if (typeof renderInvoicesGallery === "function") {
+          renderInvoicesGallery();
+          invoicesRenderDirty = false;
+        }
       }
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
-    function updateNotesCountBadges() {
-      const countStr = String(allNotes.length);
+    function updateNotesCountBadges(overrideCount = null) {
+      const count = overrideCount !== null && overrideCount !== undefined ? overrideCount : allNotes.length;
+      const countStr = String(count);
       const hBadge = document.getElementById("notesCountHeaderBadge");
       const nBadge = document.getElementById("notesCountNavBadge");
       if (hBadge) hBadge.textContent = countStr;
@@ -4141,7 +4362,11 @@
       if (clearBtn && input) {
         clearBtn.classList.toggle("hidden", input.value.trim() === "");
       }
-      openInlineSmartSearchPanel();
+      if (smartSearchDebounceTimer) clearTimeout(smartSearchDebounceTimer);
+      smartSearchDebounceTimer = setTimeout(() => {
+        smartSearchDebounceTimer = null;
+        openInlineSmartSearchPanel();
+      }, 55);
     }
 
     function clearSmartSearchInput() {
@@ -4506,7 +4731,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.17";
+          : " • v1.0.19";
         summaryLabel.textContent = hasQuery
           ? `نتائج البحث الذكي: ${scoredEntries.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -5110,14 +5335,25 @@
         return "";
       }
       const tid = "tr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-      if (!window.AndroidBridge.beginLargeTransfer(tid)) return "";
-      const chunkSize = 160000;
-      for (let i = 0; i < str.length; i += chunkSize) {
-        if (!window.AndroidBridge.appendLargeTransferChunk(tid, str.slice(i, i + chunkSize))) {
-          return "";
+      try {
+        if (!window.AndroidBridge.beginLargeTransfer(tid)) return "";
+        const chunkSize = 160000;
+        for (let i = 0; i < str.length; i += chunkSize) {
+          if (!window.AndroidBridge.appendLargeTransferChunk(tid, str.slice(i, i + chunkSize))) {
+            if (typeof window.AndroidBridge.abortLargeTransfer === "function") {
+              window.AndroidBridge.abortLargeTransfer(tid);
+            }
+            return "";
+          }
         }
+        return tid;
+      } catch (err) {
+        console.error("uploadLargeBridgePayload error:", err);
+        if (typeof window.AndroidBridge.abortLargeTransfer === "function") {
+          try { window.AndroidBridge.abortLargeTransfer(tid); } catch (_) {}
+        }
+        return "";
       }
-      return tid;
     }
 
     window.onAndroidImageResult = function (callbackId, success, message) {
@@ -6102,7 +6338,7 @@
 
     function showInlineWordBar(inputEl, text, side, index) {
       const bar = document.getElementById("inlineWordBar");
-      const groups = buildSmartGroups(savedItems)
+      const groups = getSmartGroupsCached()
         .map(g => {
           const baseScore = scoreTextSmartMatch(g.baseTitle, text);
           let bestScore = baseScore.matched ? baseScore.score : 0;
@@ -6238,7 +6474,7 @@
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
 
-      const allGroups = buildSmartGroups(savedItems);
+      const allGroups = getSmartGroupsCached();
       const groups = rawQuery
         ? allGroups
             .map(g => {
@@ -6412,15 +6648,20 @@
             ensureTrailingEmptyRow("left");
 
             const destinationList = destinationSide === "right" ? rightRows : leftRows;
+            const finalDestIdx = Math.min(Math.max(0, destinationIndex), destinationList.length - 1);
             activeTarget = {
               side: destinationSide,
-              index: Math.min(Math.max(0, destinationIndex), destinationList.length - 1)
+              index: finalDestIdx
             };
 
             markNoteDirty();
             flushSaveActiveNote();
             renderBothSides();
             updateTotals();
+            const mergedCell = document.querySelector(`[data-side="${destinationSide}"][data-row-name="${finalDestIdx}"]`);
+            if (mergedCell) {
+              flashJumpHighlight(mergedCell.closest("tr") || mergedCell);
+            }
             showToast(`تم دمج الكمية (${candidate.qty}) لصنف: ${itemName}`);
             return true;
           }
@@ -6436,8 +6677,23 @@
       textarea.style.height = `${Math.max(23, textarea.scrollHeight)}px`;
     }
 
+    function batchResizeTextareas(areas) {
+      const list = Array.isArray(areas) ? areas.filter(Boolean) : Array.from(areas || []);
+      if (list.length === 0) return;
+      for (let i = 0; i < list.length; i++) {
+        list[i].style.height = "auto";
+      }
+      const heights = new Array(list.length);
+      for (let i = 0; i < list.length; i++) {
+        heights[i] = Math.max(23, list[i].scrollHeight);
+      }
+      for (let i = 0; i < list.length; i++) {
+        list[i].style.height = `${heights[i]}px`;
+      }
+    }
+
     function recomputeAllCellHeights() {
-      document.querySelectorAll(".name-cell-area").forEach(area => autoResizeTextarea(area));
+      batchResizeTextareas(document.querySelectorAll(".name-cell-area"));
       autoResizeFreeformArea(document.getElementById("noteBodyTextarea"));
     }
 
@@ -6455,14 +6711,18 @@
       ensureTrailingEmptyRow(side);
       tbody.innerHTML = "";
 
+      const frag = document.createDocumentFragment();
+      const textAreas = [];
       list.forEach((row, idx) => {
         const tr = createRowElement(side, idx, row);
-        tbody.appendChild(tr);
+        frag.appendChild(tr);
         const area = tr.querySelector(".name-cell-area");
-        if (area) {
-          requestAnimationFrame(() => autoResizeTextarea(area));
-        }
+        if (area) textAreas.push(area);
       });
+      tbody.appendChild(frag);
+      if (textAreas.length > 0) {
+        requestAnimationFrame(() => batchResizeTextareas(textAreas));
+      }
     }
 
     function focusCell(side, rowIndex, colType) {
@@ -7115,6 +7375,9 @@
 
     async function buildBackupPayloadJson() {
       await flushSaveActiveNote();
+      if (typeof ensureInvoicesLoaded === "function") {
+        await ensureInvoicesLoaded();
+      }
       const notes = await idbGetAllNotes();
       const invoicesList = typeof idbGetAllInvoices === "function" ? await idbGetAllInvoices() : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const savedItemsMeta = (await idbGetMeta("savedItems")) || savedItems;
@@ -7151,7 +7414,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.18)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.19)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -7207,10 +7470,20 @@
 
     function openBackupModal() {
       flushSaveActiveNote();
-      const invCount = typeof allInvoices !== "undefined" ? allInvoices.length : 0;
+      const warmSnap = readWarmBootSnapshot();
+      const initialInvCount = (typeof invoicesLoaded !== "undefined" && invoicesLoaded && typeof allInvoices !== "undefined")
+        ? allInvoices.length
+        : (warmSnap ? (Number(warmSnap.invoicesCount) || 0) : 0);
       const infoEl = document.getElementById("backupSummaryInfo");
       if (infoEl) {
-        infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${invCount} فاتورة HD • ${savedItems.length} صنف محفوظ`;
+        infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${initialInvCount} فاتورة HD • ${savedItems.length} صنف محفوظ`;
+      }
+      if (typeof invoicesLoaded !== "undefined" && !invoicesLoaded && typeof ensureInvoicesLoaded === "function") {
+        ensureInvoicesLoaded().then(() => {
+          if (infoEl && typeof allInvoices !== "undefined") {
+            infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${allInvoices.length} فاتورة HD • ${savedItems.length} صنف محفوظ`;
+          }
+        }).catch(() => {});
       }
       const pasteEl = document.getElementById("backupRestorePasteArea");
       if (pasteEl) pasteEl.value = "";
@@ -7477,7 +7750,8 @@
           ? [...finalNotes].sort((a, b) => b.updatedAt - a.updatedAt)[0].id
           : null;
 
-        if (useLocalFallback) {
+        await ensureDatabaseReady();
+        if (useLocalFallback || !dbInstance) {
           const state = readFallbackState();
           state.notes = finalNotes;
           state.invoices = finalInvoices;
@@ -7511,15 +7785,27 @@
         lastSerialNumber = finalSerial;
         allNotes = finalNotes;
         activeNoteId = nextActiveId;
+        invalidateSmartGroupsCache();
         if (typeof allInvoices !== "undefined" && typeof sortInvoicesNewestFirst === "function") {
           allInvoices = sortInvoicesNewestFirst(finalInvoices);
+          if (typeof invoicesLoaded !== "undefined") invoicesLoaded = true;
         }
 
         updateSavedCountBadge();
         updateNotesCountBadges();
+        if (typeof updateInvoicesCountBadges === "function") updateInvoicesCountBadges();
         renderCurrentNoteIntoEditor();
-        renderHistoryList();
-        if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
+        historyRenderDirty = true;
+        invoicesRenderDirty = true;
+        saveWarmBootSnapshot();
+        if (currentView === "history") {
+          renderHistoryList();
+          historyRenderDirty = false;
+        }
+        if (currentView === "invoices" && typeof renderInvoicesGallery === "function") {
+          renderInvoicesGallery();
+          invoicesRenderDirty = false;
+        }
         closeBackupModal();
         showToast(`تمت استعادة ${finalNotes.length} ملاحظة و${finalInvoices.length} فاتورة بنجاح`);
       } catch (err) {

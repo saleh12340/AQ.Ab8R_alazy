@@ -56,6 +56,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -164,7 +165,8 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   var hasPageError by remember { mutableStateOf(false) }
   var showExitConfirmDialog by remember { mutableStateOf(false) }
   var reloadGeneration by remember { mutableIntStateOf(0) }
-  val ioExecutor = remember { Executors.newSingleThreadExecutor() }
+  var autoCrashRecoveries by remember { mutableIntStateOf(0) }
+  val ioExecutor = remember { Executors.newFixedThreadPool(2) }
   val prefs = remember { context.getSharedPreferences(WRAPPER_PREFS_NAME, Context.MODE_PRIVATE) }
   val upgradeFromVersionCode = remember {
     val prev = prefs.getInt(KEY_LAST_VERSION_CODE, -1)
@@ -404,6 +406,9 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
               displayZoomControls = false
               cacheMode = WebSettings.LOAD_DEFAULT
               mediaPlaybackRequiresUserGesture = true
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                offscreenPreRaster = true
+              }
             }
 
             val bridge =
@@ -487,6 +492,14 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                     }
                   }
                 },
+                onAppReady = {
+                  post {
+                    if (!hasPageError) {
+                      isPageReady = true
+                      autoCrashRecoveries = 0
+                    }
+                  }
+                },
               )
             addJavascriptInterface(bridge, "AndroidBridge")
 
@@ -530,12 +543,21 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                   if (rawPath.isEmpty()) Uri.parse(LOCAL_APP_URL) else url
 
                 val response = assetLoader.shouldInterceptRequest(targetUri) ?: return null
-                if (rawPath.lowercase().endsWith(".webmanifest")) {
+                val lowerPath = rawPath.lowercase()
+                if (lowerPath.endsWith(".webmanifest")) {
                   response.mimeType = "application/manifest+json"
                 }
+                val cacheHeader =
+                  when {
+                    lowerPath.endsWith(".ttf") || lowerPath.endsWith(".png") ->
+                      "public, max-age=31536000, immutable"
+                    lowerPath.endsWith(".js") || lowerPath.endsWith(".webmanifest") ->
+                      "public, max-age=86400"
+                    else -> "no-cache"
+                  }
                 val mergedHeaders =
                   (response.responseHeaders?.toMutableMap() ?: mutableMapOf()).apply {
-                    put("Cache-Control", "no-store, no-cache, must-revalidate")
+                    put("Cache-Control", cacheHeader)
                   }
                 response.responseHeaders = mergedHeaders
                 return response
@@ -572,6 +594,14 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 view: WebView,
                 detail: RenderProcessGoneDetail,
               ): Boolean {
+                val killedByOs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) !detail.didCrash() else false
+                if (killedByOs && autoCrashRecoveries < 2) {
+                  autoCrashRecoveries += 1
+                  hasPageError = false
+                  isPageReady = false
+                  reloadGeneration += 1
+                  return true
+                }
                 hasPageError = true
                 isPageReady = false
                 return true
@@ -581,6 +611,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 super.onPageFinished(view, url)
                 if (!hasPageError) {
                   isPageReady = true
+                  autoCrashRecoveries = 0
                 }
                 prefs.edit().putInt(KEY_LAST_VERSION_CODE, BuildConfig.VERSION_CODE).apply()
                 if (upgradeFromVersionCode > 0 && !upgradeNotifiedThisSession) {
@@ -603,8 +634,8 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
 
     AnimatedVisibility(
       visible = !isPageReady && !hasPageError,
-      enter = fadeIn(),
-      exit = fadeOut(),
+      enter = fadeIn(animationSpec = tween(80)),
+      exit = fadeOut(animationSpec = tween(120)),
     ) {
       Box(
         modifier =
@@ -754,16 +785,32 @@ class AndroidAppBridge(
   private val onRequestPickBackup: ((Boolean, String) -> Unit) -> Unit,
   private val onRequestCaptureInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
   private val onRequestPickInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
+  private val onAppReady: () -> Unit = {},
 ) {
   private val incomingTransfers = ConcurrentHashMap<String, StringBuilder>()
   private val pendingLargeResults = ConcurrentHashMap<String, String>()
 
   @JavascriptInterface
+  fun notifyAppReady() {
+    onAppReady()
+  }
+
+  @JavascriptInterface
   fun beginLargeTransfer(transferId: String?): Boolean {
     val id = transferId?.trim().orEmpty()
     if (id.isEmpty()) return false
+    if (incomingTransfers.size > 6) {
+      incomingTransfers.clear()
+    }
     incomingTransfers[id] = StringBuilder()
     return true
+  }
+
+  @JavascriptInterface
+  fun abortLargeTransfer(transferId: String?): Boolean {
+    val id = transferId?.trim().orEmpty()
+    if (id.isEmpty()) return false
+    return incomingTransfers.remove(id) != null
   }
 
   @JavascriptInterface
@@ -1399,6 +1446,9 @@ class AndroidAppBridge(
     if (callbackId.isNullOrBlank()) return
     val outgoing =
       if (success && message.length > 220_000) {
+        if (pendingLargeResults.size > 6) {
+          pendingLargeResults.clear()
+        }
         val token = UUID.randomUUID().toString()
         pendingLargeResults[token] = message
         "__CHUNKED_RESULT__:$token:${message.length}"
@@ -1413,7 +1463,7 @@ class AndroidAppBridge(
 }
 
 private fun decodeFileToOrientedJpegDataUrl(file: File, maxDim: Int): String? {
-  return try {
+  fun attempt(targetMaxDim: Int): String? {
     val exifOrientation =
       runCatching {
         ExifInterface(file.absolutePath).getAttributeInt(
@@ -1426,17 +1476,23 @@ private fun decodeFileToOrientedJpegDataUrl(file: File, maxDim: Int): String? {
     BitmapFactory.decodeFile(file.absolutePath, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
 
-    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, targetMaxDim)
     val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
     val rawBitmap = BitmapFactory.decodeFile(file.absolutePath, decodeOpts) ?: return null
-    encodeOrientedBitmapToDataUrl(rawBitmap, exifOrientation, maxDim)
-  } catch (_: Exception) {
+    return encodeOrientedBitmapToDataUrl(rawBitmap, exifOrientation, targetMaxDim)
+  }
+
+  return try {
+    attempt(maxDim)
+  } catch (_: OutOfMemoryError) {
+    runCatching { attempt(min(maxDim, 1280)) }.getOrNull()
+  } catch (_: Throwable) {
     null
   }
 }
 
 private fun decodeUriToOrientedJpegDataUrl(context: Context, uri: Uri, maxDim: Int): String? {
-  return try {
+  fun attempt(targetMaxDim: Int): String? {
     val resolver = context.contentResolver
     val exifOrientation =
       resolver.openInputStream(uri)?.use { stream ->
@@ -1454,15 +1510,21 @@ private fun decodeUriToOrientedJpegDataUrl(context: Context, uri: Uri, maxDim: I
     }
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
 
-    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, targetMaxDim)
     val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
     val rawBitmap =
       resolver.openInputStream(uri)?.use { stream ->
         BitmapFactory.decodeStream(stream, null, decodeOpts)
       } ?: return null
 
-    encodeOrientedBitmapToDataUrl(rawBitmap, exifOrientation, maxDim)
-  } catch (_: Exception) {
+    return encodeOrientedBitmapToDataUrl(rawBitmap, exifOrientation, targetMaxDim)
+  }
+
+  return try {
+    attempt(maxDim)
+  } catch (_: OutOfMemoryError) {
+    runCatching { attempt(min(maxDim, 1280)) }.getOrNull()
+  } catch (_: Throwable) {
     null
   }
 }

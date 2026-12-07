@@ -12,6 +12,9 @@ let allInvoices = [];
 let invoicesViewMode = "cards"; // "cards" | "grid"
 let invoicesSearchQuery = "";
 let activeViewerInvoiceId = null;
+let invoicesLoaded = false;
+let invoicesLoadPromise = null;
+let cropRenderRafId = 0;
 
 // حالة استوديو الاقتصاص والتدوير والتراجع/التقدم
 let cropSession = null;
@@ -83,6 +86,15 @@ function sortInvoicesNewestFirst(list) {
   });
 }
 
+function ensureInvoicesLoaded() {
+  if (invoicesLoaded) return Promise.resolve(allInvoices);
+  if (invoicesLoadPromise) return invoicesLoadPromise;
+  invoicesLoadPromise = loadInvoicesFromStorage().finally(() => {
+    invoicesLoadPromise = null;
+  });
+  return invoicesLoadPromise;
+}
+
 async function loadInvoicesFromStorage() {
   try {
     const savedMode = localStorage.getItem(INVOICES_VIEW_MODE_KEY);
@@ -97,23 +109,27 @@ async function loadInvoicesFromStorage() {
       allInvoices = sortInvoicesNewestFirst(
         loaded.map((inv, idx) => normalizeInvoiceRecord(inv, idx + 1))
       );
+      invoicesLoaded = true;
     }
   } catch (err) {
     console.error("Failed loading invoices:", err);
     allInvoices = [];
   }
   updateInvoicesCountBadges();
+  if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
+  return allInvoices;
 }
 
-function updateInvoicesCountBadges() {
-  const countStr = String(allInvoices.length);
+function updateInvoicesCountBadges(overrideCount = null) {
+  const countNum = overrideCount !== null ? Number(overrideCount) || 0 : allInvoices.length;
+  const countStr = String(countNum);
   const navBadge = document.getElementById("invoicesCountNavBadge");
   const headerBadge = document.getElementById("invoicesCountHeaderBadge");
   const countLabel = document.getElementById("invoicesTotalCountLabel");
   if (navBadge) navBadge.textContent = countStr;
   if (headerBadge) headerBadge.textContent = countStr;
   if (countLabel) {
-    countLabel.textContent = `${allInvoices.length} فاتورة • مرتبة حسب الأحدث أولاً`;
+    countLabel.textContent = `${countNum} فاتورة • مرتبة حسب الأحدث أولاً`;
   }
 }
 
@@ -567,27 +583,57 @@ function rotateCornersClockwise90(corners) {
   };
 }
 
+function buildCropPreviewCanvas(rotatedCanvas, hdEnhanced) {
+  const srcW = rotatedCanvas.width || 1;
+  const srcH = rotatedCanvas.height || 1;
+  const maxPreviewEdge = 960;
+  const scale = Math.min(1, maxPreviewEdge / Math.max(srcW, srcH));
+  const pW = Math.max(48, Math.round(srcW * scale));
+  const pH = Math.max(48, Math.round(srcH * scale));
+  const preview = document.createElement("canvas");
+  preview.width = pW;
+  preview.height = pH;
+  const pCtx = preview.getContext("2d");
+  if (hdEnhanced && "filter" in pCtx) {
+    pCtx.filter = "contrast(1.12) brightness(1.04) saturate(1.05)";
+  }
+  pCtx.drawImage(rotatedCanvas, 0, 0, pW, pH);
+  return preview;
+}
+
+function scheduleCropCanvasRender() {
+  if (cropRenderRafId) return;
+  cropRenderRafId = requestAnimationFrame(() => {
+    cropRenderRafId = 0;
+    renderInvoiceCropCanvas();
+  });
+}
+
 async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = null) {
   try {
+    await ensureInvoicesLoaded();
     const img = await loadHtmlImage(dataUrl);
     const existing = editingInvoiceId ? allInvoices.find((i) => i.id === editingInvoiceId) : null;
     const nextSerial = existing ? existing.serialNumber : getNextInvoiceSerialNumber();
     const nowTs = existing ? existing.createdAt : Date.now();
     const autoName = generateDefaultInvoiceTitle(nextSerial, nowTs);
+    const hdEnabled = existing ? existing.hdEnhanced : true;
 
     const rotatedCanvas = buildRotatedSourceCanvas(img, 0);
-    const autoCorners = detectReceiptAutoCropCorners(rotatedCanvas);
+    const previewCanvas = buildCropPreviewCanvas(rotatedCanvas, hdEnabled);
+    const autoCorners = detectReceiptAutoCropCorners(previewCanvas);
 
     cropSession = {
       sourceImg: img,
       sourceDataUrl: dataUrl,
       rotatedCanvas,
+      previewCanvas,
       editingInvoiceId: existing ? existing.id : null,
       serialNumber: nextSerial,
       createdAt: nowTs,
       autoTitle: autoName,
       rotationDeg: 0,
-      hdEnhanced: existing ? existing.hdEnhanced : true,
+      hdEnhanced: hdEnabled,
       corners: cloneCorners(autoCorners),
       history: [],
       historyIndex: -1,
@@ -660,30 +706,52 @@ function cropRedo() {
 
 function applyCropHistorySnapshot(snap) {
   if (!cropSession || !snap) return;
+  let needsPreviewRebuild = cropSession.hdEnhanced !== snap.hdEnhanced;
   if (cropSession.rotationDeg !== snap.rotationDeg) {
     cropSession.rotationDeg = snap.rotationDeg;
+    if (cropSession.rotatedCanvas) {
+      cropSession.rotatedCanvas.width = 0;
+      cropSession.rotatedCanvas.height = 0;
+    }
     cropSession.rotatedCanvas = buildRotatedSourceCanvas(cropSession.sourceImg, cropSession.rotationDeg);
+    needsPreviewRebuild = true;
   }
   cropSession.corners = cloneCorners(snap.corners);
   cropSession.hdEnhanced = snap.hdEnhanced;
+  if (needsPreviewRebuild) {
+    if (cropSession.previewCanvas) {
+      cropSession.previewCanvas.width = 0;
+      cropSession.previewCanvas.height = 0;
+    }
+    cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.hdEnhanced);
+  }
   updateCropStudioControlsUi();
-  renderInvoiceCropCanvas();
+  scheduleCropCanvasRender();
 }
 
 function cropRotate90() {
   if (!cropSession) return;
   cropSession.rotationDeg = (cropSession.rotationDeg + 90) % 360;
+  if (cropSession.rotatedCanvas) {
+    cropSession.rotatedCanvas.width = 0;
+    cropSession.rotatedCanvas.height = 0;
+  }
   cropSession.rotatedCanvas = buildRotatedSourceCanvas(cropSession.sourceImg, cropSession.rotationDeg);
+  if (cropSession.previewCanvas) {
+    cropSession.previewCanvas.width = 0;
+    cropSession.previewCanvas.height = 0;
+  }
+  cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.hdEnhanced);
   cropSession.corners = rotateCornersClockwise90(cropSession.corners);
   pushCropHistorySnapshot();
-  renderInvoiceCropCanvas();
+  scheduleCropCanvasRender();
 }
 
 function cropRunAutoDetect() {
   if (!cropSession) return;
-  cropSession.corners = detectReceiptAutoCropCorners(cropSession.rotatedCanvas);
+  cropSession.corners = detectReceiptAutoCropCorners(cropSession.previewCanvas || cropSession.rotatedCanvas);
   pushCropHistorySnapshot();
-  renderInvoiceCropCanvas();
+  scheduleCropCanvasRender();
   showToast("تم تحديد حدود الفاتورة تلقائياً");
 }
 
@@ -691,14 +759,19 @@ function cropResetFullFrame() {
   if (!cropSession) return;
   cropSession.corners = getDefaultInsetCorners(0.015);
   pushCropHistorySnapshot();
-  renderInvoiceCropCanvas();
+  scheduleCropCanvasRender();
 }
 
 function toggleCropHdEnhance() {
   if (!cropSession) return;
   cropSession.hdEnhanced = !cropSession.hdEnhanced;
+  if (cropSession.previewCanvas) {
+    cropSession.previewCanvas.width = 0;
+    cropSession.previewCanvas.height = 0;
+  }
+  cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.hdEnhanced);
   pushCropHistorySnapshot();
-  renderInvoiceCropCanvas();
+  scheduleCropCanvasRender();
 }
 
 function updateCropStudioControlsUi() {
@@ -718,8 +791,22 @@ function updateCropStudioControlsUi() {
 }
 
 function closeInvoiceCropModal() {
+  if (cropRenderRafId) {
+    cancelAnimationFrame(cropRenderRafId);
+    cropRenderRafId = 0;
+  }
   const backdrop = document.getElementById("invoiceCropModalBackdrop");
   if (backdrop) backdrop.classList.add("hidden");
+  if (cropSession) {
+    if (cropSession.previewCanvas) {
+      cropSession.previewCanvas.width = 0;
+      cropSession.previewCanvas.height = 0;
+    }
+    if (cropSession.rotatedCanvas) {
+      cropSession.rotatedCanvas.width = 0;
+      cropSession.rotatedCanvas.height = 0;
+    }
+  }
   cropSession = null;
 }
 
@@ -732,7 +819,7 @@ function renderInvoiceCropCanvas() {
   const rect = stage.getBoundingClientRect();
   const cssW = Math.max(220, Math.floor(rect.width));
   const cssH = Math.max(220, Math.floor(rect.height));
-  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  const dpr = Math.min(2.0, window.devicePixelRatio || 1);
 
   if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
     canvas.width = Math.round(cssW * dpr);
@@ -744,7 +831,7 @@ function renderInvoiceCropCanvas() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, cssW, cssH);
 
-  const src = cropSession.rotatedCanvas;
+  const src = cropSession.previewCanvas || cropSession.rotatedCanvas;
   const pad = 16;
   const availW = Math.max(60, cssW - pad * 2);
   const availH = Math.max(60, cssH - pad * 2);
@@ -755,12 +842,7 @@ function renderInvoiceCropCanvas() {
   const drawY = (cssH - drawH) / 2;
   cropSession.drawRect = { x: drawX, y: drawY, w: drawW, h: drawH };
 
-  ctx.save();
-  if (cropSession.hdEnhanced && "filter" in ctx) {
-    ctx.filter = "contrast(1.12) brightness(1.04) saturate(1.05)";
-  }
   ctx.drawImage(src, drawX, drawY, drawW, drawH);
-  ctx.restore();
 
   const toPx = (pt) => ({
     x: drawX + pt.x * drawW,
@@ -1014,7 +1096,7 @@ function initInvoiceCropPointerEvents() {
     const avgRight = (next.tr.x + next.br.x) / 2;
     if (avgBottom - avgTop >= 0.08 && avgRight - avgLeft >= 0.08) {
       cropSession.corners = next;
-      renderInvoiceCropCanvas();
+      scheduleCropCanvasRender();
     }
   });
 
@@ -1024,7 +1106,7 @@ function initInvoiceCropPointerEvents() {
     cropSession.dragStartPointer = null;
     cropSession.dragStartCorners = null;
     pushCropHistorySnapshot();
-    renderInvoiceCropCanvas();
+    scheduleCropCanvasRender();
   };
 
   canvas.addEventListener("pointerup", endDrag);
@@ -1277,6 +1359,11 @@ function renderCroppedHdResult(session) {
   tCtx.drawImage(outCanvas, 0, 0, tW, tH);
   const thumbDataUrl = thumbCanvas.toDataURL("image/jpeg", 0.82);
 
+  thumbCanvas.width = 0;
+  thumbCanvas.height = 0;
+  outCanvas.width = 0;
+  outCanvas.height = 0;
+
   return { hdDataUrl, thumbDataUrl, width: outW, height: outH };
 }
 
@@ -1319,6 +1406,8 @@ async function commitCroppedInvoiceHd() {
     if (idx >= 0) allInvoices[idx] = record;
     else allInvoices.unshift(record);
     allInvoices = sortInvoicesNewestFirst(allInvoices);
+    invoicesLoaded = true;
+    if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
 
     const autoExportChk = document.getElementById("cropAutoExportHdCheckbox");
     const shouldAutoExport = Boolean(autoExportChk && autoExportChk.checked && isRunningInsideAndroidWrapper());
@@ -1524,6 +1613,7 @@ function confirmDeleteInvoice(invoiceId) {
       try {
         if (typeof idbDeleteInvoice === "function") await idbDeleteInvoice(inv.id);
         allInvoices = allInvoices.filter((i) => i.id !== inv.id);
+        if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
         if (activeViewerInvoiceId === inv.id) closeInvoiceViewer();
         renderInvoicesGallery();
         showToast(`تم حذف ${inv.title}`);
