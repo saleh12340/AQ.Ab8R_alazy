@@ -932,29 +932,60 @@
       gap: 6px;
     }
 
-    /* اقتراحات كلمات خفيفة أثناء الكتابة */
+    /* اقتراحات كلمات ذكية وديناميكية أثناء الكتابة */
+    @keyframes inlineBarPopIn {
+      from { opacity: 0; transform: translateY(4px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes modalBoxPopIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .inline-word-bar {
       position: fixed;
       z-index: 45;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.98);
       border: 1.5px solid #0d7a5f;
-      border-radius: 10px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
-      padding: 4px 6px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+      padding: 5px 6px;
       display: flex;
       align-items: center;
-      gap: 4px;
-      max-width: min(94vw, 440px);
+      gap: 5px;
+      max-width: min(95vw, 480px);
       overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
       white-space: nowrap;
       direction: rtl;
+      animation: inlineBarPopIn 0.13s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .inline-word-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inline-bar-hint {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0d7a5f;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 2px 7px;
+      flex-shrink: 0;
     }
 
     .word-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
+      min-height: 29px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
@@ -963,6 +994,8 @@
       color: #0f172a;
       cursor: pointer;
       flex-shrink: 0;
+      scroll-snap-align: start;
+      transition: transform 0.11s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
     .word-chip:hover,
@@ -972,15 +1005,46 @@
       color: #0d7a5f;
     }
 
+    .word-chip:active {
+      transform: scale(0.94);
+    }
+
     .word-chip.has-variants {
       background: #fffbeb;
       border-color: #f59e0b;
       color: #78350f;
     }
 
+    .word-chip.is-in-note {
+      background: #f0fdf4;
+      border-color: #34d399;
+    }
+
+    .word-chip.is-quick-create {
+      background: #f0fdfa;
+      border: 1.5px dashed #0d7a5f;
+      color: #0d7a5f;
+    }
+
+    .word-chip .chip-pin-star {
+      color: #d97706;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .word-chip .chip-in-note-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: #0d7a5f;
+      color: #ffffff;
+      padding: 0 5px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
     .variant-pill-count {
       font-size: 10.5px;
-      background: rgba(120, 53, 15, 0.12);
+      background: rgba(120, 53, 15, 0.14);
       padding: 0 5px;
       border-radius: 999px;
     }
@@ -998,15 +1062,16 @@
     }
 
     .mini-center-box {
-      width: min(95vw, 580px);
-      max-height: min(75dvh, 360px);
+      width: min(96vw, 600px);
+      max-height: min(82dvh, 470px);
       background: #ffffff;
       border: 2px solid #0d7a5f;
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      animation: modalBoxPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .box-header {
@@ -1016,13 +1081,99 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .box-side-toggle {
+      cursor: pointer;
+      border: 1px solid #99f6e4;
+      background: #ecfdf5;
+      color: #0d7a5f;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .box-side-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .suggestions-filter-bar,
+    .suggestions-qty-bar {
+      padding: 5px 8px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .suggestions-filter-bar::-webkit-scrollbar,
+    .suggestions-qty-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .suggestions-qty-bar {
+      background: #ffffff;
+      padding: 4px 8px;
+    }
+
+    .sugg-pill-btn {
+      min-height: 26px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.11s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .sugg-pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    .sugg-pill-btn.is-active {
+      background: #0d7a5f;
+      border-color: #0d7a5f;
+      color: #ffffff;
+    }
+
+    .qty-quick-btn {
+      min-height: 24px;
+      min-width: 34px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.11s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .qty-quick-btn:active {
+      transform: scale(0.94);
+    }
+
+    .qty-quick-btn.is-active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
     }
 
     .suggestions-grid {
       padding: 8px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       flex: 1;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
@@ -1032,30 +1183,105 @@
     }
 
     .suggestion-card {
+      position: relative;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 5px 6px;
+      border-radius: 10px;
+      padding: 6px 7px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       text-align: center;
-      min-height: 34px;
-      line-height: 1.2;
+      min-height: 38px;
+      line-height: 1.22;
       overflow-wrap: anywhere;
       word-break: break-word;
+      contain: layout style;
+      transition: transform 0.11s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .suggestion-card:active {
+      transform: scale(0.96);
     }
 
     .suggestion-card.has-variants {
-      background: rgba(255, 251, 235, 0.8);
+      background: rgba(255, 251, 235, 0.85);
       border-color: #fbbf24;
+    }
+
+    .suggestion-card.is-in-note {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .suggestion-card.is-pinned-card {
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
     }
 
     .suggestion-card:hover {
       border-color: var(--brand);
       background: var(--brand-soft);
+    }
+
+    .suggestion-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .sugg-mini-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      line-height: 1.45;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .sugg-mini-badge.is-note {
+      background: #0d7a5f;
+      color: #ffffff;
+    }
+
+    .sugg-mini-badge.is-pin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .suggestion-quick-create-card {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px dashed #0d7a5f;
+      background: #f0fdfa;
+      color: #0d7a5f;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .inline-word-bar,
+      .mini-center-box {
+        animation: none;
+      }
+      .word-chip,
+      .suggestion-card,
+      .sugg-pill-btn,
+      .qty-quick-btn {
+        transition: none;
+      }
     }
 
     .modal-dialog {
@@ -2227,24 +2453,40 @@
   <!-- شريط اقتراحات الكلمات أثناء الكتابة (بعد حرفين فأكثر) -->
   <div id="inlineWordBar" class="no-print hidden inline-word-bar" role="listbox"></div>
 
-  <!-- صندوق الاقتراحات العرضي المصغر -->
+  <!-- صندوق الاقتراحات العرضي المصغر والذكي -->
   <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)" class="no-print hidden modal-backdrop" style="background:rgba(15,23,42,0.22);z-index:40;">
     <div onclick="event.stopPropagation()" class="mini-center-box">
       <div class="box-header">
-        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-          <span style="font-weight:700;font-size:13.5px;color:#0f172a;">الاقتراحات المحفوظة</span>
-          <span id="boxTargetSideLabel" class="pill-badge">الشق الأيمن</span>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+          <span style="font-weight:700;font-size:13.5px;color:#0f172a;">الاقتراحات</span>
+          <button type="button" id="boxTargetSideLabel" onclick="toggleSuggestionsTargetSide()" class="pill-badge box-side-toggle" title="اضغط للتبديل بين العمود الأيمن والأيسر">الشق الأيمن ⇄</button>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          <button type="button" onclick="toggleSuggestionsMultiAdd()" id="multiAddToggleBtn" class="mini-action-btn" title="تفعيل الإضافة المتعددة دون إغلاق النافذة">متعدد</button>
           <button type="button" onclick="toggleManageMode()" id="manageModeBtn" class="mini-action-btn">إدارة</button>
           <button type="button" onclick="hideSuggestionsBox()" class="mini-action-btn" aria-label="إغلاق">✕</button>
         </div>
       </div>
       <div class="suggestions-search-bar">
         <input type="search" id="suggestionsSearchInput" class="suggestions-search-input"
-               oninput="renderSuggestionsBoxGrid()"
-               placeholder="بحث ذكي داخل الأصناف المحفوظة..." aria-label="بحث في الاقتراحات المحفوظة" />
+               oninput="handleSuggestionsBoxSearchInput()"
+               placeholder="بحث ذكي أو اكتب صنفاً جديداً لإضافته..." aria-label="بحث في الاقتراحات المحفوظة" />
         <button type="button" id="clearSuggestionsSearchBtn" onclick="clearSuggestionsBoxSearch()" class="mini-action-btn hidden" aria-label="مسح البحث">✕</button>
+      </div>
+      <div id="suggestionsFilterBar" class="suggestions-filter-bar" role="tablist" aria-label="تصفية الاقتراحات">
+        <button type="button" id="suggFilter_all" onclick="setSuggestionsFilter('all')" class="sugg-pill-btn is-active">الكل</button>
+        <button type="button" id="suggFilter_frequent" onclick="setSuggestionsFilter('frequent')" class="sugg-pill-btn">الأكثر طلباً</button>
+        <button type="button" id="suggFilter_pinned" onclick="setSuggestionsFilter('pinned')" class="sugg-pill-btn">المثبتة ★</button>
+        <button type="button" id="suggFilter_missing" onclick="setSuggestionsFilter('missing')" class="sugg-pill-btn">غير مضافة</button>
+        <button type="button" id="suggFilter_variants" onclick="setSuggestionsFilter('variants')" class="sugg-pill-btn">أنواع متعددة</button>
+      </div>
+      <div id="suggestionsQtyBar" class="suggestions-qty-bar" aria-label="اختيار الكمية السريعة">
+        <span style="font-size:11px;font-weight:700;color:#475569;flex-shrink:0;">الكمية:</span>
+        <button type="button" id="suggQty_1" onclick="setSuggestionsQuickQty(1)" class="qty-quick-btn is-active">1×</button>
+        <button type="button" id="suggQty_2" onclick="setSuggestionsQuickQty(2)" class="qty-quick-btn">2×</button>
+        <button type="button" id="suggQty_3" onclick="setSuggestionsQuickQty(3)" class="qty-quick-btn">3×</button>
+        <button type="button" id="suggQty_5" onclick="setSuggestionsQuickQty(5)" class="qty-quick-btn">5×</button>
+        <button type="button" id="suggQty_10" onclick="setSuggestionsQuickQty(10)" class="qty-quick-btn">10×</button>
       </div>
       <div id="suggestionsBoxGrid" class="suggestions-grid custom-scroll"></div>
     </div>
@@ -2892,6 +3134,7 @@
     ];
 
     const WARM_BOOT_SNAPSHOT_KEY = "smart_notes_warm_boot_v1";
+    const ITEM_STATS_STORAGE_KEY = "thermal_80mm_item_stats_v1";
 
     let dbInstance = null;
     let dbOpenPromise = null;
@@ -2902,7 +3145,13 @@
     let lastSerialNumber = 0;
 
     let savedItems = [];
+    let itemUsageStats = {};
     let cachedSmartGroups = null;
+    let suggestionsFilterMode = "all";
+    let suggestionsQuickQty = 1;
+    let suggestionsMultiAdd = false;
+    let suggestionsSearchDebounceTimer = null;
+    let itemStatsSaveTimer = null;
     let rightRows = [{ name: "", qty: "" }];
     let leftRows = [{ name: "", qty: "" }];
     let activeTarget = { side: "right", index: 0 };
@@ -3396,6 +3645,7 @@
 
       const prevWarmNote = hydratedFromWarm ? getActiveNote() : null;
       await Promise.all([loadSavedItems(), loadAndMigrateNotes()]);
+      seedItemStatsFromNotes(allNotes);
 
       // إذا كان المستخدم قد بدأ التعديل أثناء تحميل قاعدة البيانات، احتفظ بتعديله الفوري وادفعه للحفظ
       if (hydratedFromWarm && prevWarmNote && isDirty) {
@@ -3455,14 +3705,23 @@
       }
 
       let idbList = null;
+      let idbStats = null;
       try {
-        const stored = await idbGetMeta("savedItems");
+        const [stored, storedStats] = await Promise.all([
+          idbGetMeta("savedItems"),
+          idbGetMeta("itemStats")
+        ]);
         if (Array.isArray(stored) && stored.length > 0) {
           idbList = stored.filter(item => typeof item === "string" && item.trim()).map(item => item.trim().slice(0, 300));
+        }
+        if (storedStats && typeof storedStats === "object") {
+          idbStats = storedStats;
         }
       } catch (err) {
         console.error("Error loading saved items from IDB:", err);
       }
+
+      loadItemUsageStats(idbStats);
 
       if (localList && localList.length > 0) {
         savedItems = localList;
@@ -3476,6 +3735,95 @@
         savedItems = [...DEFAULT_SAVED_ITEMS];
         invalidateSmartGroupsCache();
         saveItemsToStorage();
+      }
+    }
+
+    function loadItemUsageStats(idbStats = null) {
+      let localStats = null;
+      try {
+        const raw = localStorage.getItem(ITEM_STATS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") localStats = parsed;
+        }
+      } catch (_) {}
+
+      const merged = {};
+      const applySource = (src) => {
+        if (!src || typeof src !== "object") return;
+        for (const [k, val] of Object.entries(src)) {
+          if (!val || typeof val !== "object") continue;
+          const normKey = normalizeArabic(k);
+          if (!normKey) continue;
+          const prev = merged[normKey];
+          const count = Math.max(0, Number(val.count) || 0);
+          const lastUsedAt = Math.max(0, Number(val.lastUsedAt) || 0);
+          const lastQty = Math.max(1, Number(val.lastQty) || 1);
+          const pinned = Boolean(val.pinned);
+          if (!prev) {
+            merged[normKey] = { count, lastUsedAt, lastQty, pinned };
+          } else {
+            merged[normKey] = {
+              count: Math.max(prev.count, count),
+              lastUsedAt: Math.max(prev.lastUsedAt, lastUsedAt),
+              lastQty: lastUsedAt >= prev.lastUsedAt ? lastQty : prev.lastQty,
+              pinned: prev.pinned || pinned
+            };
+          }
+        }
+      };
+      applySource(idbStats);
+      applySource(localStats);
+      itemUsageStats = merged;
+    }
+
+    function saveItemUsageStats(immediate = false) {
+      try {
+        localStorage.setItem(ITEM_STATS_STORAGE_KEY, JSON.stringify(itemUsageStats));
+      } catch (_) {}
+      const commitIdb = () => {
+        idbSetMeta("itemStats", itemUsageStats).catch(() => {});
+      };
+      if (immediate) {
+        if (itemStatsSaveTimer) {
+          clearTimeout(itemStatsSaveTimer);
+          itemStatsSaveTimer = null;
+        }
+        commitIdb();
+      } else {
+        if (itemStatsSaveTimer) clearTimeout(itemStatsSaveTimer);
+        itemStatsSaveTimer = setTimeout(() => {
+          itemStatsSaveTimer = null;
+          commitIdb();
+        }, 400);
+      }
+    }
+
+    function seedItemStatsFromNotes(notesList) {
+      if (!Array.isArray(notesList) || notesList.length === 0) return;
+      if (Object.keys(itemUsageStats).length > 0) return;
+      let seededCount = 0;
+      for (const note of notesList) {
+        const ts = Number(note.updatedAt || note.createdAt) || Date.now();
+        const rows = [...(note.rightRows || []), ...(note.leftRows || [])];
+        for (const r of rows) {
+          const clean = String((r && r.name) || "").trim().replace(/\s+/g, " ");
+          if (!clean) continue;
+          const norm = normalizeArabic(clean);
+          if (!norm) continue;
+          const q = Math.max(1, parseInt(normalizeDigits(r.qty || "1"), 10) || 1);
+          const cur = itemUsageStats[norm] || { count: 0, lastUsedAt: 0, lastQty: 1, pinned: false };
+          cur.count += 1;
+          if (ts >= cur.lastUsedAt) {
+            cur.lastUsedAt = ts;
+            cur.lastQty = q;
+          }
+          itemUsageStats[norm] = cur;
+          seededCount += 1;
+        }
+      }
+      if (seededCount > 0) {
+        saveItemUsageStats(true);
       }
     }
 
@@ -4731,7 +5079,7 @@
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.19";
+          : " • v1.0.20";
         summaryLabel.textContent = hasQuery
           ? `نتائج البحث الذكي: ${scoredEntries.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${sorted.length} (الأحدث تعديلًا أولًا)${ver}`;
@@ -5218,7 +5566,7 @@
         list.push({ name: cleanName, qty: String(qtyNum) });
       }
       ensureTrailingEmptyRow(targetSide);
-      rememberItem(cleanName);
+      rememberItem(cleanName, qtyNum);
     }
 
     async function applyPastedListToReceipt(mode) {
@@ -6329,6 +6677,144 @@
       return diff.length > 0 ? diff.join(" ") : fullVariantName;
     }
 
+    function getItemStatsEntry(itemName) {
+      const norm = normalizeArabic(itemName);
+      if (!norm) return { count: 0, lastUsedAt: 0, lastQty: 1, pinned: false };
+      return itemUsageStats[norm] || { count: 0, lastUsedAt: 0, lastQty: 1, pinned: false };
+    }
+
+    function recordItemUsage(itemName, qtyUsed = 1, countInc = 1) {
+      const norm = normalizeArabic(itemName);
+      if (!norm) return;
+      const cur = itemUsageStats[norm] || { count: 0, lastUsedAt: 0, lastQty: 1, pinned: false };
+      const safeQty = Math.max(1, parseInt(normalizeDigits(qtyUsed || "1"), 10) || 1);
+      itemUsageStats[norm] = {
+        count: (Number(cur.count) || 0) + Math.max(0, countInc),
+        lastUsedAt: Date.now(),
+        lastQty: safeQty,
+        pinned: Boolean(cur.pinned)
+      };
+      saveItemUsageStats();
+    }
+
+    function getActiveNoteItemQtyMap() {
+      const map = new Map();
+      const collect = (rows) => {
+        (rows || []).forEach(r => {
+          const clean = String((r && r.name) || "").trim();
+          if (!clean) return;
+          const norm = normalizeArabic(clean);
+          if (!norm) return;
+          const q = Math.max(1, parseInt(normalizeDigits(r.qty || "1"), 10) || 1);
+          map.set(norm, (map.get(norm) || 0) + q);
+        });
+      };
+      collect(rightRows);
+      collect(leftRows);
+      return map;
+    }
+
+    function getGroupDynamicMeta(group, activeMap) {
+      let totalUses = 0;
+      let latestUsedAt = 0;
+      let pinned = false;
+      let inNoteQty = 0;
+      let preferredQty = 1;
+      let latestQtyTime = -1;
+
+      group.variants.forEach(v => {
+        const norm = normalizeArabic(v);
+        const st = itemUsageStats[norm];
+        if (st) {
+          totalUses += Number(st.count) || 0;
+          if ((Number(st.lastUsedAt) || 0) > latestUsedAt) {
+            latestUsedAt = Number(st.lastUsedAt) || 0;
+          }
+          if ((Number(st.lastUsedAt) || 0) >= latestQtyTime) {
+            latestQtyTime = Number(st.lastUsedAt) || 0;
+            preferredQty = Math.max(1, Number(st.lastQty) || 1);
+          }
+          if (st.pinned) pinned = true;
+        }
+        if (activeMap && activeMap.has(norm)) {
+          inNoteQty += activeMap.get(norm);
+        }
+      });
+
+      const ageHours = latestUsedAt > 0 ? Math.max(0, (Date.now() - latestUsedAt) / 3600000) : 9999;
+      const recencyBonus = latestUsedAt > 0 ? Math.max(0, 60 - Math.min(60, ageHours * 0.6)) : 0;
+      const rankScore = (pinned ? 500 : 0) + Math.min(260, totalUses * 16) + recencyBonus;
+      return { totalUses, latestUsedAt, pinned, inNoteQty, preferredQty, rankScore };
+    }
+
+    function getDynamicSuggestionEntries(rawQuery = "", filterMode = "all") {
+      const cleanQuery = String(rawQuery || "").trim();
+      const activeMap = getActiveNoteItemQtyMap();
+      const allGroups = getSmartGroupsCached();
+
+      const enriched = allGroups.map((group, idx) => {
+        const meta = getGroupDynamicMeta(group, activeMap);
+        let matchScore = 1;
+        if (cleanQuery) {
+          const baseRes = scoreTextSmartMatch(group.baseTitle, cleanQuery);
+          let best = baseRes.matched ? baseRes.score : 0;
+          group.variants.forEach(v => {
+            const vr = scoreTextSmartMatch(v, cleanQuery);
+            if (vr.matched) best = Math.max(best, vr.score);
+          });
+          matchScore = best;
+        }
+        return { group, meta, matchScore, originalIdx: idx };
+      });
+
+      let filtered = cleanQuery
+        ? enriched.filter(e => e.matchScore > 0)
+        : enriched;
+
+      if (filterMode === "pinned") {
+        filtered = filtered.filter(e => e.meta.pinned);
+      } else if (filterMode === "variants") {
+        filtered = filtered.filter(e => e.group.variants.length > 1);
+      } else if (filterMode === "missing") {
+        filtered = filtered.filter(e => e.meta.inNoteQty === 0);
+      } else if (filterMode === "frequent") {
+        const onlyUsed = filtered.filter(e => e.meta.totalUses > 0);
+        if (onlyUsed.length > 0) filtered = onlyUsed;
+      }
+
+      filtered.sort((a, b) => {
+        if (cleanQuery) {
+          const totalA = a.matchScore * 3 + a.meta.rankScore * 0.45;
+          const totalB = b.matchScore * 3 + b.meta.rankScore * 0.45;
+          if (totalB !== totalA) return totalB - totalA;
+        } else if (filterMode === "frequent") {
+          if (b.meta.totalUses !== a.meta.totalUses) return b.meta.totalUses - a.meta.totalUses;
+          if (b.meta.latestUsedAt !== a.meta.latestUsedAt) return b.meta.latestUsedAt - a.meta.latestUsedAt;
+        } else {
+          if (a.meta.pinned !== b.meta.pinned) return a.meta.pinned ? -1 : 1;
+          if (Math.abs(b.meta.rankScore - a.meta.rankScore) >= 1) return b.meta.rankScore - a.meta.rankScore;
+        }
+        return a.originalIdx - b.originalIdx;
+      });
+
+      return filtered;
+    }
+
+    function toggleGroupPinned(group) {
+      if (!group || !Array.isArray(group.variants) || group.variants.length === 0) return;
+      const activeMap = getActiveNoteItemQtyMap();
+      const currentlyPinned = getGroupDynamicMeta(group, activeMap).pinned;
+      const nextPinned = !currentlyPinned;
+      group.variants.forEach(v => {
+        const norm = normalizeArabic(v);
+        if (!norm) return;
+        const cur = itemUsageStats[norm] || { count: 0, lastUsedAt: 0, lastQty: 1, pinned: false };
+        itemUsageStats[norm] = { ...cur, pinned: nextPinned };
+      });
+      saveItemUsageStats(true);
+      showToast(nextPinned ? `تم تثبيت ★ ${group.baseTitle}` : `تم إلغاء تثبيت ${group.baseTitle}`);
+    }
+
     function hideInlineWordBar() {
       const bar = document.getElementById("inlineWordBar");
       if (!bar) return;
@@ -6336,50 +6822,139 @@
       bar.innerHTML = "";
     }
 
-    function showInlineWordBar(inputEl, text, side, index) {
+    function showQuickPicksInlineBar(inputEl, side, index) {
       const bar = document.getElementById("inlineWordBar");
-      const groups = getSmartGroupsCached()
-        .map(g => {
-          const baseScore = scoreTextSmartMatch(g.baseTitle, text);
-          let bestScore = baseScore.matched ? baseScore.score : 0;
-          g.variants.forEach(v => {
-            const vr = scoreTextSmartMatch(v, text);
-            if (vr.matched) bestScore = Math.max(bestScore, vr.score);
-          });
-          return { group: g, score: bestScore };
-        })
-        .filter(entry => entry.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .map(entry => entry.group);
-
-      if (groups.length === 0) {
+      if (!bar || !inputEl) return;
+      const activeMap = getActiveNoteItemQtyMap();
+      let entries = getDynamicSuggestionEntries("", "all");
+      // قدّم الأصناف المثبتة أو الأكثر استخداماً غير المضافة أولاً
+      const missingOrPinned = entries.filter(e => e.meta.pinned || e.meta.inNoteQty === 0);
+      const picks = (missingOrPinned.length >= 4 ? missingOrPinned : entries).slice(0, 8);
+      if (picks.length === 0) {
         hideInlineWordBar();
         return;
       }
 
       bar.innerHTML = "";
-      groups.slice(0, 10).forEach(group => {
-        const hasMultiple = group.variants.length > 1;
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = hasMultiple ? "word-chip has-variants" : "word-chip";
-        chip.innerHTML = hasMultiple
-          ? `<span>${escapeHtml(group.baseTitle)}</span><span class="variant-pill-count">${group.variants.length}</span>`
-          : `<span>${escapeHtml(group.variants[0])}</span>`;
+      const frag = document.createDocumentFragment();
+      const hint = document.createElement("span");
+      hint.className = "inline-bar-hint";
+      hint.textContent = "اقتراحات سريعة";
+      frag.appendChild(hint);
 
-        const onPick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          activeTarget = { side, index };
-          hideInlineWordBar();
-          handleGroupSelection(group);
-        };
+      picks.forEach(({ group, meta }) => {
+        frag.appendChild(buildInlineWordChip(group, meta, "", side, index, activeMap));
+      });
+      bar.appendChild(frag);
+      bar.classList.remove("hidden");
+      positionInlineWordBar(inputEl, bar);
+    }
 
-        chip.addEventListener("mousedown", onPick);
-        chip.addEventListener("touchstart", onPick, { passive: false });
-        bar.appendChild(chip);
+    function attachSwipeSafeChipTap(el, handler) {
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+      let touchTriggered = false;
+
+      el.addEventListener("touchstart", (e) => {
+        const t = e.touches && e.touches[0];
+        if (t) {
+          startX = t.clientX;
+          startY = t.clientY;
+        }
+        moved = false;
+      }, { passive: true });
+
+      el.addEventListener("touchmove", (e) => {
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        if (Math.abs(t.clientX - startX) > 9 || Math.abs(t.clientY - startY) > 9) {
+          moved = true;
+        }
+      }, { passive: true });
+
+      el.addEventListener("touchend", (e) => {
+        if (moved) return;
+        e.preventDefault();
+        e.stopPropagation();
+        touchTriggered = true;
+        handler();
+      }, { passive: false });
+
+      el.addEventListener("mousedown", (e) => {
+        if (touchTriggered) {
+          touchTriggered = false;
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        handler();
+      });
+    }
+
+    function buildInlineWordChip(group, meta, rawQuery, side, index) {
+      const hasMultiple = group.variants.length > 1;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      const classes = ["word-chip"];
+      if (hasMultiple) classes.push("has-variants");
+      if (meta.inNoteQty > 0) classes.push("is-in-note");
+      chip.className = classes.join(" ");
+
+      const labelText = hasMultiple ? group.baseTitle : group.variants[0];
+      const renderedText = rawQuery ? highlightSmartMatches(labelText, rawQuery) : escapeHtml(labelText);
+      const pinBadge = meta.pinned ? `<span class="chip-pin-star">★</span>` : "";
+      const countBadge = hasMultiple ? `<span class="variant-pill-count">${group.variants.length}</span>` : "";
+      const inNoteBadge = meta.inNoteQty > 0 ? `<span class="chip-in-note-badge">✓ ${meta.inNoteQty}</span>` : "";
+
+      chip.innerHTML = `${pinBadge}<span>${renderedText}</span>${countBadge}${inNoteBadge}`;
+
+      attachSwipeSafeChipTap(chip, () => {
+        activeTarget = { side, index, colType: "name" };
+        hideInlineWordBar();
+        handleGroupSelection(group);
+      });
+      return chip;
+    }
+
+    function showInlineWordBar(inputEl, text, side, index) {
+      const bar = document.getElementById("inlineWordBar");
+      if (!bar || !inputEl) return;
+      const cleanText = String(text || "").trim();
+      if (!cleanText) {
+        showQuickPicksInlineBar(inputEl, side, index);
+        return;
+      }
+
+      const entries = getDynamicSuggestionEntries(cleanText, "all");
+      const exactExists = savedItems.some(it => normalizeArabic(it) === normalizeArabic(cleanText));
+      const canOfferQuickSave = cleanText.length >= 2 && !exactExists;
+
+      if (entries.length === 0 && !canOfferQuickSave) {
+        hideInlineWordBar();
+        return;
+      }
+
+      bar.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      entries.slice(0, 10).forEach(({ group, meta }) => {
+        frag.appendChild(buildInlineWordChip(group, meta, cleanText, side, index));
       });
 
+      if (canOfferQuickSave) {
+        const addChip = document.createElement("button");
+        addChip.type = "button";
+        addChip.className = "word-chip is-quick-create";
+        addChip.innerHTML = `<span>＋ حفظ «${escapeHtml(cleanText)}»</span>`;
+        attachSwipeSafeChipTap(addChip, () => {
+          activeTarget = { side, index, colType: "name" };
+          hideInlineWordBar();
+          applyNameToRow(cleanText);
+        });
+        frag.appendChild(addChip);
+      }
+
+      bar.appendChild(frag);
       bar.classList.remove("hidden");
       positionInlineWordBar(inputEl, bar);
     }
@@ -6387,13 +6962,25 @@
     function positionInlineWordBar(inputEl, bar) {
       const rect = inputEl.getBoundingClientRect();
       const barRect = bar.getBoundingClientRect();
-      let top = rect.bottom + 4;
-      if (top + barRect.height > window.innerHeight - 52) {
-        top = Math.max(52, rect.top - barRect.height - 4);
+      let top = rect.bottom + 5;
+      if (top + barRect.height > window.innerHeight - 54) {
+        top = Math.max(52, rect.top - barRect.height - 5);
       }
       const left = Math.max(6, Math.min(rect.left, window.innerWidth - barRect.width - 6));
       bar.style.top = `${Math.round(top)}px`;
       bar.style.left = `${Math.round(left)}px`;
+    }
+
+    function handleSuggestionsBoxSearchInput() {
+      const searchEl = document.getElementById("suggestionsSearchInput");
+      const clearEl = document.getElementById("clearSuggestionsSearchBtn");
+      const rawQuery = searchEl ? searchEl.value.trim() : "";
+      if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
+      if (suggestionsSearchDebounceTimer) clearTimeout(suggestionsSearchDebounceTimer);
+      suggestionsSearchDebounceTimer = setTimeout(() => {
+        suggestionsSearchDebounceTimer = null;
+        renderSuggestionsBoxGrid();
+      }, 35);
     }
 
     function clearSuggestionsBoxSearch() {
@@ -6403,6 +6990,48 @@
         input.focus();
       }
       renderSuggestionsBoxGrid();
+    }
+
+    function setSuggestionsFilter(mode) {
+      const valid = ["all", "frequent", "pinned", "missing", "variants"];
+      if (!valid.includes(mode)) return;
+      suggestionsFilterMode = mode;
+      valid.forEach(m => {
+        const btn = document.getElementById(`suggFilter_${m}`);
+        if (btn) btn.classList.toggle("is-active", suggestionsFilterMode === m);
+      });
+      renderSuggestionsBoxGrid();
+    }
+
+    function setSuggestionsQuickQty(qty) {
+      const normalized = Math.max(1, parseInt(qty, 10) || 1);
+      suggestionsQuickQty = normalized;
+      [1, 2, 3, 5, 10].forEach(q => {
+        const btn = document.getElementById(`suggQty_${q}`);
+        if (btn) btn.classList.toggle("is-active", suggestionsQuickQty === q);
+      });
+    }
+
+    function toggleSuggestionsTargetSide() {
+      const nextSide = activeTarget?.side === "left" ? "right" : "left";
+      const list = nextSide === "right" ? rightRows : leftRows;
+      activeTarget = { side: nextSide, index: Math.max(0, list.length - 1), colType: "name" };
+      const label = document.getElementById("boxTargetSideLabel");
+      if (label) {
+        label.textContent = nextSide === "right" ? "الشق الأيمن ⇄" : "الشق الأيسر ⇄";
+      }
+      showToast(nextSide === "right" ? "الإضافة الآن في الشق الأيمن" : "الإضافة الآن في الشق الأيسر");
+    }
+
+    function toggleSuggestionsMultiAdd() {
+      suggestionsMultiAdd = !suggestionsMultiAdd;
+      const btn = document.getElementById("multiAddToggleBtn");
+      if (btn) {
+        btn.style.background = suggestionsMultiAdd ? "#0d7a5f" : "";
+        btn.style.color = suggestionsMultiAdd ? "#ffffff" : "";
+        btn.style.borderColor = suggestionsMultiAdd ? "#0d7a5f" : "";
+      }
+      showToast(suggestionsMultiAdd ? "تم تفعيل الإضافة المتعددة المستمرة" : "إغلاق الصندوق تلقائياً بعد الاختيار");
     }
 
     function toggleSuggestionsBox() {
@@ -6425,8 +7054,9 @@
         ? activeTarget.index
         : list.length - 1;
 
-      activeTarget = { side, index: idx };
-      document.getElementById("boxTargetSideLabel").textContent = side === "right" ? "الشق الأيمن" : "الشق الأيسر";
+      activeTarget = { side, index: idx, colType: "name" };
+      const sideLabel = document.getElementById("boxTargetSideLabel");
+      if (sideLabel) sideLabel.textContent = side === "right" ? "الشق الأيمن ⇄" : "الشق الأيسر ⇄";
       const sInput = document.getElementById("suggestionsSearchInput");
       if (sInput) sInput.value = "";
       renderSuggestionsBoxGrid();
@@ -6471,57 +7101,119 @@
       const grid = document.getElementById("suggestionsBoxGrid");
       const searchEl = document.getElementById("suggestionsSearchInput");
       const clearEl = document.getElementById("clearSuggestionsSearchBtn");
+      if (!grid) return;
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
 
-      const allGroups = getSmartGroupsCached();
-      const groups = rawQuery
-        ? allGroups
-            .map(g => {
-              const titleRes = scoreTextSmartMatch(g.baseTitle, rawQuery);
-              let best = titleRes.matched ? titleRes.score : 0;
-              g.variants.forEach(v => {
-                const vr = scoreTextSmartMatch(v, rawQuery);
-                if (vr.matched) best = Math.max(best, vr.score);
-              });
-              return { group: g, score: best };
-            })
-            .filter(x => x.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .map(x => x.group)
-        : allGroups;
+      const entries = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
+      const exactExists = rawQuery && savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
 
       grid.innerHTML = "";
+      const frag = document.createDocumentFragment();
 
-      if (groups.length === 0) {
+      if (rawQuery.length >= 2 && !exactExists && !manageMode) {
+        const quickCard = document.createElement("button");
+        quickCard.type = "button";
+        quickCard.className = "suggestion-quick-create-card";
+        quickCard.innerHTML = `
+          <span>＋ إضافة وحفظ الصنف الجديد: «${escapeHtml(rawQuery)}»</span>
+          <span class="pill-badge">${suggestionsQuickQty}×</span>
+        `;
+        quickCard.onclick = () => {
+          applyNameToRow(rawQuery, suggestionsQuickQty);
+          if (searchEl) searchEl.value = "";
+          if (suggestionsMultiAdd) {
+            renderSuggestionsBoxGrid();
+          } else {
+            hideSuggestionsBox();
+          }
+        };
+        frag.appendChild(quickCard);
+      }
+
+      if (entries.length === 0) {
         const msg = document.createElement("div");
         msg.style.cssText = "grid-column:1/-1;text-align:center;padding:16px 8px;font-size:12.5px;font-weight:700;color:#64748b;";
-        msg.textContent = rawQuery ? `لا توجد أصناف مطابقة لـ «${rawQuery}»` : "لا توجد اقتراحات محفوظة بعد";
-        grid.appendChild(msg);
+        if (rawQuery) {
+          msg.textContent = `لا توجد أصناف محفوظة مطابقة لـ «${rawQuery}»`;
+        } else if (suggestionsFilterMode === "pinned") {
+          msg.textContent = "لا توجد أصناف مثبتة بعد — اضغط «إدارة» لتثبيت الأصناف المهمة ★";
+        } else if (suggestionsFilterMode === "missing") {
+          msg.textContent = "جميع الأصناف المحفوظة مضافة بالفعل في هذه الملاحظة!";
+        } else {
+          msg.textContent = "لا توجد اقتراحات محفوظة بعد";
+        }
+        frag.appendChild(msg);
+        grid.appendChild(frag);
         return;
       }
 
-      groups.forEach(group => {
+      entries.forEach(({ group, meta }) => {
         const hasMultiple = group.variants.length > 1;
         const card = document.createElement("div");
-        card.className = "suggestion-card" + (hasMultiple ? " has-variants" : "");
+        const cardClasses = ["suggestion-card"];
+        if (hasMultiple) cardClasses.push("has-variants");
+        if (meta.inNoteQty > 0) cardClasses.push("is-in-note");
+        if (meta.pinned) cardClasses.push("is-pinned-card");
+        card.className = cardClasses.join(" ");
 
         if (hasMultiple) {
           const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v)).join(" / ");
           card.innerHTML = `
             <div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.baseTitle, rawQuery) : escapeHtml(group.baseTitle)}</div>
-            <div style="font-weight:700;color:#92400e;font-size:11px;text-align:center;overflow-wrap:anywhere;margin-top:2px;">${rawQuery ? highlightSmartMatches(labels, rawQuery) : escapeHtml(labels)}</div>
+            <div style="font-weight:700;color:#92400e;font-size:11px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(labels, rawQuery) : escapeHtml(labels)}</div>
           `;
         } else {
           card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.variants[0], rawQuery) : escapeHtml(group.variants[0])}</div>`;
         }
 
+        if (meta.pinned || meta.inNoteQty > 0 || (meta.totalUses >= 2 && !manageMode)) {
+          const metaRow = document.createElement("div");
+          metaRow.className = "suggestion-meta-row";
+          if (meta.pinned) {
+            const pBadge = document.createElement("span");
+            pBadge.className = "sugg-mini-badge is-pin";
+            pBadge.textContent = "★ مثبت";
+            metaRow.appendChild(pBadge);
+          }
+          if (meta.inNoteQty > 0) {
+            const nBadge = document.createElement("span");
+            nBadge.className = "sugg-mini-badge is-note";
+            nBadge.textContent = `✓ ${meta.inNoteQty}×`;
+            metaRow.appendChild(nBadge);
+          } else if (meta.totalUses >= 2 && !manageMode) {
+            const uBadge = document.createElement("span");
+            uBadge.className = "sugg-mini-badge";
+            uBadge.textContent = `${meta.totalUses}×`;
+            metaRow.appendChild(uBadge);
+          }
+          card.appendChild(metaRow);
+        }
+
         if (manageMode) {
+          const actionsWrap = document.createElement("div");
+          actionsWrap.style.cssText = "display:flex;gap:4px;width:100%;margin-top:4px;";
+
+          const pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "mini-action-btn";
+          pinBtn.style.flex = "1";
+          if (meta.pinned) {
+            pinBtn.style.background = "#fef3c7";
+            pinBtn.style.borderColor = "#f59e0b";
+            pinBtn.style.color = "#92400e";
+          }
+          pinBtn.textContent = meta.pinned ? "★ مثبت" : "☆ تثبيت";
+          pinBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleGroupPinned(group);
+            renderSuggestionsBoxGrid();
+          };
+
           const del = document.createElement("button");
           del.type = "button";
           del.className = "mini-action-btn delete";
-          del.style.marginTop = "4px";
-          del.style.width = "100%";
+          del.style.flex = "1";
           del.textContent = "حذف";
           del.onclick = (e) => {
             e.stopPropagation();
@@ -6529,49 +7221,88 @@
             saveItemsToStorage();
             renderSuggestionsBoxGrid();
           };
-          card.appendChild(del);
+
+          actionsWrap.appendChild(pinBtn);
+          actionsWrap.appendChild(del);
+          card.appendChild(actionsWrap);
         } else {
-          card.onclick = () => handleGroupSelection(group);
+          card.onclick = () => {
+            const boxOpen = !document.getElementById("suggestionsBoxBackdrop").classList.contains("hidden");
+            handleGroupSelection(group, boxOpen ? suggestionsQuickQty : null);
+          };
         }
 
-        grid.appendChild(card);
+        frag.appendChild(card);
       });
+
+      grid.appendChild(frag);
     }
 
-    function handleGroupSelection(group) {
+    function handleGroupSelection(group, qtyOverride = null) {
       if (group.variants.length === 1) {
-        applyNameToRow(group.variants[0]);
-        hideSuggestionsBox();
+        applyNameToRow(group.variants[0], qtyOverride);
+        if (!suggestionsMultiAdd) {
+          hideSuggestionsBox();
+        } else if (!document.getElementById("suggestionsBoxBackdrop").classList.contains("hidden")) {
+          renderSuggestionsBoxGrid();
+        }
       } else {
-        openVariantModal(group);
+        openVariantModal(group, qtyOverride);
       }
     }
 
-    function openVariantModal(group) {
+    function openVariantModal(group, qtyOverride = null) {
       activeVariantGroup = group;
+      const activeMap = getActiveNoteItemQtyMap();
       document.getElementById("variantModalTitle").textContent = group.baseTitle;
-      const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v));
+
+      // ترتيب الأنواع ديناميكياً حسب الأكثر استخداماً وأحدثية الطلب
+      const sortedVariants = [...group.variants].sort((a, b) => {
+        const stA = getItemStatsEntry(a);
+        const stB = getItemStatsEntry(b);
+        if (stB.count !== stA.count) return stB.count - stA.count;
+        return stB.lastUsedAt - stA.lastUsedAt;
+      });
+
+      const labels = sortedVariants.map(v => getVariantLabel(group.baseTitle, v));
       document.getElementById("variantModalQuestion").textContent = labels.length === 2
         ? `هل تريد ${labels[0]} أم ${labels[1]}؟`
         : "اختر النوع المطلوب:";
 
       const container = document.getElementById("variantOptionsContainer");
       container.innerHTML = "";
+      const frag = document.createDocumentFragment();
 
-      group.variants.forEach(fullVariant => {
+      sortedVariants.forEach(fullVariant => {
         const label = getVariantLabel(group.baseTitle, fullVariant);
+        const st = getItemStatsEntry(fullVariant);
+        const inNoteQty = activeMap.get(normalizeArabic(fullVariant)) || 0;
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "variant-option-btn";
-        btn.textContent = label;
+        btn.style.flexDirection = "column";
+        btn.style.gap = "3px";
+        let subHtml = "";
+        if (inNoteQty > 0) {
+          subHtml = `<span class="sugg-mini-badge is-note">في الملاحظة (${inNoteQty}×)</span>`;
+        } else if (st.count >= 2) {
+          subHtml = `<span class="sugg-mini-badge">مُكرر ${st.count}×</span>`;
+        }
+        btn.innerHTML = `<span>${escapeHtml(label)}</span>${subHtml}`;
         btn.onclick = () => {
-          applyNameToRow(fullVariant);
+          applyNameToRow(fullVariant, qtyOverride);
           closeVariantModal();
-          hideSuggestionsBox();
+          if (!suggestionsMultiAdd) {
+            hideSuggestionsBox();
+          } else if (!document.getElementById("suggestionsBoxBackdrop").classList.contains("hidden")) {
+            renderSuggestionsBoxGrid();
+          }
         };
-        container.appendChild(btn);
+        frag.appendChild(btn);
       });
 
+      container.appendChild(frag);
       document.getElementById("variantModalBackdrop").classList.remove("hidden");
     }
 
@@ -6580,7 +7311,7 @@
       activeVariantGroup = null;
     }
 
-    function applyNameToRow(chosenName) {
+    function applyNameToRow(chosenName, qtyOverride = null) {
       if (!getActiveNote()) return;
       const side = activeTarget.side || "right";
       const list = side === "right" ? rightRows : leftRows;
@@ -6588,29 +7319,42 @@
         ? activeTarget.index
         : list.length - 1;
 
-      const addedQty = parseInt(normalizeDigits(list[idx]?.qty || "1"), 10) || 1;
-      rememberItem(chosenName);
+      const typedQty = parseInt(normalizeDigits(list[idx]?.qty || ""), 10);
+      const overrideNum = qtyOverride !== null && qtyOverride !== undefined
+        ? (parseInt(normalizeDigits(qtyOverride), 10) || 1)
+        : null;
+      const addedQty = (typedQty > 0)
+        ? typedQty
+        : (overrideNum !== null ? overrideNum : 1);
+
+      rememberItem(chosenName, addedQty);
 
       if (mergeOrAddRow(side, idx, chosenName, addedQty)) {
+        // أبقِ المؤشر مستعداً على السطر الفارغ الأخير عند الإضافة المتعددة
+        const latestList = side === "right" ? rightRows : leftRows;
+        if (suggestionsMultiAdd) {
+          activeTarget = { side, index: Math.max(0, latestList.length - 1), colType: "name" };
+        }
         return;
       }
 
       list[idx] = { name: chosenName, qty: String(addedQty) };
       ensureTrailingEmptyRow(side);
-      activeTarget = { side, index: list.length - 1 };
+      activeTarget = { side, index: list.length - 1, colType: "name" };
       markNoteDirty();
       flushSaveActiveNote();
       renderBothSides();
       updateTotals();
-      showToast(`تمت إضافة: ${chosenName}`);
+      showToast(`تمت إضافة: ${addedQty > 1 ? addedQty + " × " : ""}${chosenName}`);
     }
 
-    function rememberItem(itemName) {
+    function rememberItem(itemName, qtyUsed = null) {
       const clean = String(itemName || "").trim().replace(/\s+/g, " ");
       if (!clean) return;
       const norm = normalizeArabic(clean);
       savedItems = savedItems.filter(existing => normalizeArabic(existing) !== norm);
       savedItems.unshift(clean);
+      recordItemUsage(clean, qtyUsed || 1, 1);
       saveItemsToStorage();
     }
 
@@ -7040,6 +7784,12 @@
       nameInput.addEventListener("focus", function () {
         activeTarget = { side, index: rowIndex, colType: "name" };
         autoResizeTextarea(this);
+        const trimmed = this.value.trim();
+        if (trimmed.length >= 1) {
+          showInlineWordBar(this, trimmed, side, rowIndex);
+        } else {
+          showQuickPicksInlineBar(this, side, rowIndex);
+        }
       });
 
       nameInput.addEventListener("beforeinput", function (e) {
@@ -7090,8 +7840,12 @@
         activeTarget = { side, index: rowIndex, colType: "name" };
 
         const trimmed = val.trim();
-        if (!pressedEnterInIme && trimmed.length >= 2) {
-          showInlineWordBar(this, trimmed, side, rowIndex);
+        if (!pressedEnterInIme) {
+          if (trimmed.length >= 1) {
+            showInlineWordBar(this, trimmed, side, rowIndex);
+          } else {
+            showQuickPicksInlineBar(this, side, rowIndex);
+          }
         } else {
           hideInlineWordBar();
         }
@@ -7139,7 +7893,7 @@
         const first = items[0];
         if (isRowEmpty(list[rowIndex])) {
           list[rowIndex] = { name: first.name, qty: first.qty };
-          rememberItem(first.name);
+          rememberItem(first.name, first.qty);
         } else {
           insertItemIntoListWithMerge(side, first.name, first.qty);
         }
@@ -7155,7 +7909,8 @@
       });
 
       nameInput.addEventListener("blur", function () {
-        setTimeout(() => hideInlineWordBar(), 140);
+        setTimeout(() => hideInlineWordBar(), 180);
+        if (!this.isConnected) return;
         const clean = this.value.trim().replace(/\s+/g, " ");
         if (clean) {
           if (mergeOrAddRow(side, rowIndex, clean)) {
@@ -7165,7 +7920,7 @@
           list[rowIndex].name = clean;
           this.value = clean;
           autoResizeTextarea(this);
-          rememberItem(clean);
+          rememberItem(clean, list[rowIndex].qty);
           markNoteDirty();
           flushSaveActiveNote();
         }
@@ -7381,6 +8136,7 @@
       const notes = await idbGetAllNotes();
       const invoicesList = typeof idbGetAllInvoices === "function" ? await idbGetAllInvoices() : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const savedItemsMeta = (await idbGetMeta("savedItems")) || savedItems;
+      const savedStatsMeta = (await idbGetMeta("itemStats")) || itemUsageStats;
       const finalInvoices = invoicesList.length > 0 ? invoicesList : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const payload = {
         app: "SmartNotes80mm",
@@ -7388,6 +8144,7 @@
         exportedAt: new Date().toISOString(),
         lastSerialNumber: lastSerialNumber,
         savedItems: savedItemsMeta,
+        itemStats: savedStatsMeta,
         notes: notes.length > 0 ? notes : allNotes,
         invoices: finalInvoices
       };
@@ -7414,7 +8171,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.19)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.20)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -7745,6 +8502,12 @@
           }
         }
         savedItems = mergedSaved.length > 0 ? mergedSaved : [...DEFAULT_SAVED_ITEMS];
+        if (parsed.itemStats && typeof parsed.itemStats === "object") {
+          loadItemUsageStats(parsed.itemStats);
+          saveItemUsageStats(true);
+        } else {
+          seedItemStatsFromNotes(finalNotes);
+        }
 
         const nextActiveId = finalNotes.length > 0
           ? [...finalNotes].sort((a, b) => b.updatedAt - a.updatedAt)[0].id
@@ -7758,6 +8521,7 @@
           state.meta.lastSerialNumber = finalSerial;
           state.meta.activeNoteId = nextActiveId || "";
           state.meta.savedItems = savedItems;
+          state.meta.itemStats = itemUsageStats;
           state.meta.initializedOnce = true;
           if (!writeFallbackState(state)) throw new Error("Fallback write failed");
         } else {
@@ -7773,6 +8537,7 @@
             metaStore.put({ key: "lastSerialNumber", value: finalSerial });
             metaStore.put({ key: "activeNoteId", value: nextActiveId || "" });
             metaStore.put({ key: "savedItems", value: savedItems });
+            metaStore.put({ key: "itemStats", value: itemUsageStats });
             metaStore.put({ key: "initializedOnce", value: true });
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);

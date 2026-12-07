@@ -34,7 +34,7 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1112)
+    assertTrue(BuildConfig.VERSION_CODE >= 1113)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
@@ -196,6 +196,11 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("WARM_BOOT_SNAPSHOT_KEY"))
     assertTrue(html.contains("ensureDatabaseReady"))
     assertTrue(html.contains("getSmartGroupsCached"))
+    assertTrue(html.contains("getDynamicSuggestionEntries"))
+    assertTrue(html.contains("id=\"suggestionsFilterBar\""))
+    assertTrue(html.contains("id=\"suggestionsQtyBar\""))
+    assertTrue(html.contains("id=\"multiAddToggleBtn\""))
+    assertTrue(html.contains("showQuickPicksInlineBar"))
     assertTrue(html.contains("batchResizeTextareas"))
     assertTrue(html.contains("notifyNativeAppReady"))
 
