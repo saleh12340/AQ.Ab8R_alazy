@@ -7,19 +7,50 @@
 
 const INVOICES_VIEW_MODE_KEY = "smart_notes_invoices_view_mode_v1";
 const INVOICES_AUTO_EXPORT_KEY = "smart_notes_invoices_auto_export_v1";
+const INVOICES_SORT_MODE_KEY = "smart_notes_invoices_sort_mode_v1";
 
 let allInvoices = [];
 let invoicesViewMode = "cards"; // "cards" | "grid"
+let invoicesSortMode = "newest"; // "newest" | "oldest" | "title"
 let invoicesSearchQuery = "";
 let activeViewerInvoiceId = null;
+let viewerPhotoIdList = [];
+let viewerSourceNoteId = null;
+let viewerSavedScrollY = 0;
+let viewerZoomScale = 1;
+let viewerPanX = 0;
+let viewerPanY = 0;
 let invoicesLoaded = false;
 let invoicesLoadPromise = null;
 let cropRenderRafId = 0;
+let cropTargetNoteId = null;
+let pendingFallbackPhotoTargetNoteId = null;
 
 // حالة استوديو الاقتصاص والتدوير والتراجع/التقدم
 let cropSession = null;
 
+// إدارة استيراد الصور المتعدد (مع مؤشر التقدم وحماية الفشل الجزئي ومنع التكرار)
+const nativeMultiBatchHandlers = new Map();
+let activeBatchImportState = null;
+
 /* ---------------- أدوات المساعدة العامة والأسماء التلقائية ---------------- */
+
+function computeDataUrlFingerprint(dataUrl) {
+  const str = String(dataUrl || "");
+  if (!str) return "";
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  const len = str.length;
+  const step = Math.max(1, Math.floor(len / 512));
+  for (let i = 0; i < len; i += step) {
+    const ch = str.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + (i & 255);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return `fp_${len.toString(36)}_${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+}
 
 function normalizeInvoiceRecord(inv, fallbackIndex = 1) {
   const created = Number(inv && inv.createdAt) || Date.now();
@@ -27,6 +58,9 @@ function normalizeInvoiceRecord(inv, fallbackIndex = 1) {
   const serial = Math.max(1, Number(inv && inv.serialNumber) || fallbackIndex);
   const rawTitle = String((inv && inv.title) || "").trim();
   const autoTitle = generateDefaultInvoiceTitle(serial, created);
+  const hdDataUrl = String((inv && inv.hdDataUrl) || "");
+  const thumbDataUrl = String((inv && inv.thumbDataUrl) || hdDataUrl || "");
+  const rawHash = String((inv && inv.contentHash) || "").trim();
   return {
     id: String((inv && inv.id) || generateInvoiceId()),
     serialNumber: serial,
@@ -34,11 +68,12 @@ function normalizeInvoiceRecord(inv, fallbackIndex = 1) {
     isAutoTitle: Boolean(inv && inv.isAutoTitle) || !rawTitle,
     createdAt: created,
     updatedAt: updated,
-    hdDataUrl: String((inv && inv.hdDataUrl) || ""),
-    thumbDataUrl: String((inv && inv.thumbDataUrl) || (inv && inv.hdDataUrl) || ""),
+    hdDataUrl,
+    thumbDataUrl,
     width: Math.max(0, Number(inv && inv.width) || 0),
     height: Math.max(0, Number(inv && inv.height) || 0),
-    hdEnhanced: inv && typeof inv.hdEnhanced === "boolean" ? inv.hdEnhanced : true
+    hdEnhanced: inv && typeof inv.hdEnhanced === "boolean" ? inv.hdEnhanced : true,
+    contentHash: rawHash || computeDataUrlFingerprint(hdDataUrl)
   };
 }
 
@@ -86,6 +121,25 @@ function sortInvoicesNewestFirst(list) {
   });
 }
 
+function sortInvoicesByMode(list, mode = invoicesSortMode) {
+  const arr = [...(Array.isArray(list) ? list : [])];
+  if (mode === "oldest") {
+    return arr.sort((a, b) => {
+      const diffCreated = (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+      if (diffCreated !== 0) return diffCreated;
+      return (Number(a.serialNumber) || 0) - (Number(b.serialNumber) || 0);
+    });
+  }
+  if (mode === "title") {
+    return arr.sort((a, b) => {
+      const cmp = String(a.title || "").localeCompare(String(b.title || ""), "ar");
+      if (cmp !== 0) return cmp;
+      return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+    });
+  }
+  return sortInvoicesNewestFirst(arr);
+}
+
 function ensureInvoicesLoaded() {
   if (invoicesLoaded) return Promise.resolve(allInvoices);
   if (invoicesLoadPromise) return invoicesLoadPromise;
@@ -100,6 +154,10 @@ async function loadInvoicesFromStorage() {
     const savedMode = localStorage.getItem(INVOICES_VIEW_MODE_KEY);
     if (savedMode === "grid" || savedMode === "cards") {
       invoicesViewMode = savedMode;
+    }
+    const savedSort = localStorage.getItem(INVOICES_SORT_MODE_KEY);
+    if (savedSort === "newest" || savedSort === "oldest" || savedSort === "title") {
+      invoicesSortMode = savedSort;
     }
   } catch (_) {}
 
@@ -116,6 +174,7 @@ async function loadInvoicesFromStorage() {
     allInvoices = [];
   }
   updateInvoicesCountBadges();
+  if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
   if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
   return allInvoices;
 }
@@ -129,11 +188,16 @@ function updateInvoicesCountBadges(overrideCount = null) {
   if (navBadge) navBadge.textContent = countStr;
   if (headerBadge) headerBadge.textContent = countStr;
   if (countLabel) {
-    countLabel.textContent = `${countNum} فاتورة • مرتبة حسب الأحدث أولاً`;
+    const sortDesc = invoicesSortMode === "oldest"
+      ? "الأقدم أولاً"
+      : invoicesSortMode === "title"
+        ? "مرتبة حسب العنوان"
+        : "الأحدث أولاً";
+    countLabel.textContent = `${countNum} فاتورة • ${sortDesc}`;
   }
 }
 
-/* ---------------- التبديل بين عرض البطاقات وعرض الشبكة ---------------- */
+/* ---------------- التبديل بين العرض والترتيب والبحث ---------------- */
 
 function setInvoicesViewMode(mode) {
   invoicesViewMode = mode === "grid" ? "grid" : "cards";
@@ -143,11 +207,25 @@ function setInvoicesViewMode(mode) {
   renderInvoicesGallery();
 }
 
+function setInvoicesSortMode(mode) {
+  if (mode !== "newest" && mode !== "oldest" && mode !== "title") return;
+  invoicesSortMode = mode;
+  try {
+    localStorage.setItem(INVOICES_SORT_MODE_KEY, invoicesSortMode);
+  } catch (_) {}
+  renderInvoicesGallery();
+}
+
 function updateInvoicesViewModeButtons() {
   const cardsBtn = document.getElementById("invViewModeCardsBtn");
   const gridBtn = document.getElementById("invViewModeGridBtn");
   if (cardsBtn) cardsBtn.classList.toggle("is-active", invoicesViewMode === "cards");
   if (gridBtn) gridBtn.classList.toggle("is-active", invoicesViewMode === "grid");
+
+  ["newest", "oldest", "title"].forEach((s) => {
+    const btn = document.getElementById(`invSortBtn_${s}`);
+    if (btn) btn.classList.toggle("is-active", invoicesSortMode === s);
+  });
 }
 
 function handleInvoicesSearchInput() {
@@ -167,6 +245,32 @@ function clearInvoicesSearch() {
   renderInvoicesGallery();
 }
 
+function getLinkedNotesForInvoice(invoiceId) {
+  if (typeof allNotes === "undefined" || !Array.isArray(allNotes) || !invoiceId) return [];
+  return allNotes.filter((n) => Array.isArray(n.photoIds) && n.photoIds.includes(invoiceId));
+}
+
+function getFilteredSortedInvoices() {
+  const ordered = sortInvoicesByMode(allInvoices, invoicesSortMode);
+  const query = invoicesSearchQuery.trim();
+  const normQ = typeof normalizeArabic === "function" ? normalizeArabic(query) : query.toLowerCase();
+  if (!normQ) return ordered;
+
+  return ordered.filter((inv) => {
+    const linkedTitles = getLinkedNotesForInvoice(inv.id).map((n) => `${n.title} #${n.serialNumber}`).join(" ");
+    const hay = [
+      inv.title,
+      `#${inv.serialNumber}`,
+      String(inv.serialNumber),
+      formatInvoiceDateShort(inv.createdAt),
+      formatInvoiceDateTime(inv.createdAt),
+      linkedTitles
+    ].join(" ");
+    const normHay = typeof normalizeArabic === "function" ? normalizeArabic(hay) : hay.toLowerCase();
+    return normHay.includes(normQ);
+  });
+}
+
 function renderInvoicesGallery() {
   updateInvoicesCountBadges();
   updateInvoicesViewModeButtons();
@@ -175,23 +279,8 @@ function renderInvoicesGallery() {
   const emptyState = document.getElementById("invoicesEmptyState");
   if (!container || !emptyState) return;
 
-  const ordered = sortInvoicesNewestFirst(allInvoices);
   const query = invoicesSearchQuery.trim();
-  const normQ = typeof normalizeArabic === "function" ? normalizeArabic(query) : query.toLowerCase();
-
-  const filtered = !normQ
-    ? ordered
-    : ordered.filter((inv) => {
-        const hay = [
-          inv.title,
-          `#${inv.serialNumber}`,
-          String(inv.serialNumber),
-          formatInvoiceDateShort(inv.createdAt),
-          formatInvoiceDateTime(inv.createdAt)
-        ].join(" ");
-        const normHay = typeof normalizeArabic === "function" ? normalizeArabic(hay) : hay.toLowerCase();
-        return normHay.includes(normQ);
-      });
+  const filtered = getFilteredSortedInvoices();
 
   container.className = invoicesViewMode === "grid"
     ? "invoices-gallery-grid"
@@ -207,28 +296,33 @@ function renderInvoicesGallery() {
       if (subEl) subEl.textContent = "جرّب كتابة اسم فاتورة آخر أو رقم تسلسلي مثل #1 أو التاريخ.";
     } else {
       if (titleEl) titleEl.textContent = "لا توجد صور فواتير محفوظة بعد";
-      if (subEl) subEl.textContent = "التقط صورة فاتورة بالكاميرا أو اخترها من الاستوديو ليتم اقتصاصها تلقائياً وحفظها بدقة HD.";
+      if (subEl) subEl.textContent = "أضف صور الفواتير من الاستوديو دفعة واحدة أو التقط فاتورة بالكاميرا لحفظها بدقة HD.";
     }
     return;
   }
 
   emptyState.classList.add("hidden");
   container.innerHTML = "";
+  const galleryIds = filtered.map((x) => x.id);
 
   filtered.forEach((inv) => {
     const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
     const dateLabel = formatInvoiceDateTime(inv.createdAt);
     const dimsText = inv.width && inv.height ? `${inv.width}×${inv.height} HD` : "HD";
     const thumbSrc = inv.thumbDataUrl || inv.hdDataUrl;
+    const linkedNotes = getLinkedNotesForInvoice(inv.id);
+    const linkedBadgeHtml = linkedNotes.length > 0
+      ? `<span class="invoice-linked-pill">مربوطة بـ ${linkedNotes.length === 1 ? `#${linkedNotes[0].serialNumber}` : `${linkedNotes.length} ملاحظات`}</span>`
+      : "";
 
     const card = document.createElement("article");
     card.className = invoicesViewMode === "grid" ? "invoice-grid-card" : "invoice-row-card";
     card.setAttribute("tabindex", "0");
-    card.addEventListener("click", () => openInvoiceViewer(inv.id));
+    card.addEventListener("click", () => openInvoiceViewer(inv.id, { photoIds: galleryIds, noteId: null }));
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openInvoiceViewer(inv.id);
+        openInvoiceViewer(inv.id, { photoIds: galleryIds, noteId: null });
       }
     });
 
@@ -242,6 +336,7 @@ function renderInvoicesGallery() {
         <div class="invoice-grid-meta">
           <div class="invoice-title-text">${safeTitle}</div>
           <div class="invoice-date-text">${dateLabel}</div>
+          ${linkedBadgeHtml}
         </div>
       `;
     } else {
@@ -256,10 +351,11 @@ function renderInvoicesGallery() {
             ${inv.hdEnhanced ? '<span class="pill-badge" style="font-size:9.5px;">HD</span>' : ""}
           </div>
           <div class="invoice-date-text">${dateLabel} • ${dimsText}</div>
+          ${linkedBadgeHtml}
           <div class="invoice-row-actions">
             <button type="button" class="mini-action-btn image" onclick="event.stopPropagation(); saveInvoiceHdToDeviceById('${inv.id}')">حفظ HD</button>
             <button type="button" class="mini-action-btn share" onclick="event.stopPropagation(); shareInvoiceById('${inv.id}')">مشاركة</button>
-            <button type="button" class="mini-action-btn" onclick="event.stopPropagation(); openInvoiceViewer('${inv.id}')">عرض</button>
+            <button type="button" class="mini-action-btn" onclick="event.stopPropagation(); openInvoiceViewer('${inv.id}', { noteId: null })">عرض</button>
             <button type="button" class="mini-action-btn delete" onclick="event.stopPropagation(); confirmDeleteInvoice('${inv.id}')">حذف</button>
           </div>
         </div>
@@ -269,9 +365,339 @@ function renderInvoicesGallery() {
   });
 }
 
-/* ---------------- استيراد صورة فاتورة (كاميرا مباشرة أو استوديو) ---------------- */
+/* ---------------- استيراد صورة/صور الفواتير + التقدم + منع التكرار ---------------- */
 
-async function captureNewInvoicePhoto() {
+function updateBatchProgressUi(visible, current = 0, total = 0, labelText = "") {
+  const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+  const targets = [
+    {
+      box: document.getElementById("noteBatchImportProgress"),
+      text: document.getElementById("noteBatchProgressText"),
+      fill: document.getElementById("noteBatchProgressFill")
+    },
+    {
+      box: document.getElementById("galleryBatchImportProgress"),
+      text: document.getElementById("galleryBatchProgressText"),
+      fill: document.getElementById("galleryBatchProgressFill")
+    }
+  ];
+  targets.forEach((t) => {
+    if (!t.box) return;
+    t.box.classList.toggle("hidden", !visible);
+    if (visible) {
+      if (t.text) t.textContent = labelText || `جارٍ تجهيز صورة ${current} من ${total}...`;
+      if (t.fill) t.fill.style.width = `${pct}%`;
+    }
+  });
+}
+
+function findExistingInvoiceForCandidate(contentHash, hdDataUrl) {
+  if (!Array.isArray(allInvoices) || allInvoices.length === 0) return null;
+  const fp = computeDataUrlFingerprint(hdDataUrl);
+  return allInvoices.find((inv) =>
+    (contentHash && inv.contentHash && inv.contentHash === contentHash) ||
+    (fp && inv.contentHash && inv.contentHash === fp) ||
+    (hdDataUrl && inv.hdDataUrl === hdDataUrl)
+  ) || null;
+}
+
+function isInvoiceAlreadyInNote(note, candidateId, candidateHash, candidateHdDataUrl, invoicesList = allInvoices) {
+  if (!note || !Array.isArray(note.photoIds)) return false;
+  if (candidateId && note.photoIds.includes(candidateId)) return true;
+  const fp = computeDataUrlFingerprint(candidateHdDataUrl);
+  const pool = Array.isArray(invoicesList) ? invoicesList : [];
+  return note.photoIds.some((pid) => {
+    const inv = pool.find((i) => i.id === pid);
+    if (!inv) return false;
+    if (candidateHash && inv.contentHash && inv.contentHash === candidateHash) return true;
+    if (fp && inv.contentHash && inv.contentHash === fp) return true;
+    if (candidateHdDataUrl && inv.hdDataUrl && inv.hdDataUrl === candidateHdDataUrl) return true;
+    return false;
+  });
+}
+
+async function processSingleImportedPhotoForBatch({ hdDataUrl, thumbDataUrl, width, height, contentHash }, targetNoteId = null) {
+  await ensureInvoicesLoaded();
+  const fp = contentHash || computeDataUrlFingerprint(hdDataUrl);
+  const existingInv = findExistingInvoiceForCandidate(fp, hdDataUrl);
+  const targetNote = targetNoteId && typeof allNotes !== "undefined"
+    ? allNotes.find((n) => n.id === targetNoteId)
+    : null;
+
+  if (targetNote) {
+    if (isInvoiceAlreadyInNote(targetNote, existingInv ? existingInv.id : null, fp, hdDataUrl)) {
+      return { status: "duplicate", invoiceId: existingInv ? existingInv.id : null };
+    }
+  } else if (existingInv) {
+    return { status: "duplicate", invoiceId: existingInv.id };
+  }
+
+  let savedRecord = existingInv;
+  if (!savedRecord) {
+    const serial = getNextInvoiceSerialNumber();
+    const now = Date.now();
+    savedRecord = normalizeInvoiceRecord({
+      id: generateInvoiceId(),
+      serialNumber: serial,
+      title: generateDefaultInvoiceTitle(serial, now),
+      isAutoTitle: true,
+      createdAt: now,
+      updatedAt: now,
+      hdDataUrl,
+      thumbDataUrl: thumbDataUrl || hdDataUrl,
+      width: Number(width) || 0,
+      height: Number(height) || 0,
+      hdEnhanced: false,
+      contentHash: fp
+    });
+    if (typeof idbPutInvoice === "function") {
+      await idbPutInvoice(savedRecord);
+    }
+    allInvoices.unshift(savedRecord);
+    allInvoices = sortInvoicesNewestFirst(allInvoices);
+    invoicesLoaded = true;
+  }
+
+  if (targetNote) {
+    if (!Array.isArray(targetNote.photoIds)) targetNote.photoIds = [];
+    if (!targetNote.photoIds.includes(savedRecord.id)) {
+      targetNote.photoIds.push(savedRecord.id);
+      targetNote.updatedAt = Date.now();
+    }
+  }
+
+  return { status: "added", invoiceId: savedRecord.id, record: savedRecord };
+}
+
+async function onAndroidMultiPhotoBatch(callbackId, phase, current, total, payloadOrToken, errorMsg) {
+  const handler = nativeMultiBatchHandlers.get(callbackId);
+  if (!handler) return;
+  await handler(phase, Number(current) || 0, Number(total) || 0, String(payloadOrToken || ""), String(errorMsg || ""));
+}
+if (typeof window !== "undefined") {
+  window.onAndroidMultiPhotoBatch = onAndroidMultiPhotoBatch;
+}
+
+async function startMultiPhotoPickerFlow(targetNoteId = null) {
+  await ensureInvoicesLoaded();
+
+  if (window.AndroidBridge && typeof window.AndroidBridge.pickMultipleInvoicePhotos === "function") {
+    const callbackId = `inv_multi_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    let addedCount = 0;
+    let duplicateCount = 0;
+    let failedCount = 0;
+    let itemQueue = Promise.resolve();
+
+    const finishBatchSummary = async () => {
+      updateBatchProgressUi(false);
+      nativeMultiBatchHandlers.delete(callbackId);
+      activeBatchImportState = null;
+
+      if (targetNoteId && addedCount > 0 && typeof flushSaveActiveNote === "function") {
+        if (typeof markNoteDirty === "function") markNoteDirty();
+        await flushSaveActiveNote();
+      }
+      updateInvoicesCountBadges();
+      if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
+      if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
+      if (typeof currentView !== "undefined" && currentView === "invoices") {
+        renderInvoicesGallery();
+      } else if (typeof invoicesRenderDirty !== "undefined") {
+        invoicesRenderDirty = true;
+      }
+
+      const parts = [];
+      if (addedCount > 0) {
+        parts.push(targetNoteId
+          ? `تمت إضافة ${addedCount} ${addedCount === 1 ? "صورة" : "صور"} للملاحظة`
+          : `تمت إضافة ${addedCount} ${addedCount === 1 ? "فاتورة" : "فواتير"}`);
+      }
+      if (duplicateCount > 0) parts.push(`تم تخطي ${duplicateCount} مكررة`);
+      if (failedCount > 0) parts.push(`تعذر تجهيز ${failedCount}`);
+      if (parts.length > 0 && typeof showToast === "function") {
+        showToast(parts.join(" • "));
+      }
+    };
+
+    nativeMultiBatchHandlers.set(callbackId, async (phase, current, total, payloadOrToken, errorMsg) => {
+      if (phase === "cancelled" || phase === "error") {
+        nativeMultiBatchHandlers.delete(callbackId);
+        activeBatchImportState = null;
+        updateBatchProgressUi(false);
+        if (errorMsg && typeof showToast === "function") showToast(errorMsg);
+        return;
+      }
+      if (phase === "start") {
+        activeBatchImportState = { total, current: 0, targetNoteId };
+        updateBatchProgressUi(true, 0, total, `جارٍ تجهيز ${total} صور...`);
+        return;
+      }
+      if (phase === "item") {
+        itemQueue = itemQueue.then(async () => {
+          updateBatchProgressUi(true, current, total, `جارٍ تجهيز صورة ${current} من ${total}...`);
+          if (!payloadOrToken) {
+            failedCount += 1;
+            return;
+          }
+          try {
+            const rawJson = typeof unpackChunkedBridgeMessage === "function"
+              ? unpackChunkedBridgeMessage(payloadOrToken)
+              : payloadOrToken;
+            const parsed = JSON.parse(rawJson);
+            if (!parsed || !parsed.ok || !parsed.hdDataUrl) {
+              failedCount += 1;
+              return;
+            }
+            const res = await processSingleImportedPhotoForBatch(parsed, targetNoteId);
+            if (res.status === "added") {
+              addedCount += 1;
+              if (typeof renderNotePhotosSection === "function" && targetNoteId) renderNotePhotosSection();
+            } else if (res.status === "duplicate") {
+              duplicateCount += 1;
+            }
+          } catch (err) {
+            console.error("batch item error:", err);
+            failedCount += 1;
+          }
+        });
+        await itemQueue;
+        return;
+      }
+      if (phase === "done") {
+        await itemQueue;
+        await finishBatchSummary();
+      }
+    });
+
+    const started = window.AndroidBridge.pickMultipleInvoicePhotos(callbackId);
+    if (started) return;
+    nativeMultiBatchHandlers.delete(callbackId);
+  }
+
+  // بديل المتصفح (يدعم اختيار عدة صور دفعة واحدة)
+  pendingFallbackPhotoTargetNoteId = targetNoteId || null;
+  const multiInput = document.getElementById("invoiceMultiFallbackFileInput");
+  if (multiInput) {
+    multiInput.value = "";
+    multiInput.click();
+    return;
+  }
+  const singleInput = document.getElementById("invoiceFallbackFileInput");
+  if (singleInput) {
+    singleInput.value = "";
+    singleInput.removeAttribute("capture");
+    singleInput.click();
+  }
+}
+
+async function encodeImageDataUrlForBatchBrowser(dataUrl, hdMaxDim = 1800, thumbMaxDim = 320) {
+  const img = await loadHtmlImage(dataUrl);
+  const srcW = img.naturalWidth || img.width || 1;
+  const srcH = img.naturalHeight || img.height || 1;
+  const scale = Math.min(1, hdMaxDim / Math.max(srcW, srcH));
+  const outW = Math.max(1, Math.round(srcW * scale));
+  const outH = Math.max(1, Math.round(srcH * scale));
+
+  const c = document.createElement("canvas");
+  c.width = outW;
+  c.height = outH;
+  c.getContext("2d").drawImage(img, 0, 0, outW, outH);
+  const hdDataUrl = c.toDataURL("image/jpeg", 0.88);
+
+  const tScale = Math.min(1, thumbMaxDim / Math.max(outW, outH));
+  const tW = Math.max(64, Math.round(outW * tScale));
+  const tH = Math.max(64, Math.round(outH * tScale));
+  const tc = document.createElement("canvas");
+  tc.width = tW;
+  tc.height = tH;
+  tc.getContext("2d").drawImage(c, 0, 0, tW, tH);
+  const thumbDataUrl = tc.toDataURL("image/jpeg", 0.8);
+
+  tc.width = 0; tc.height = 0;
+  c.width = 0; c.height = 0;
+  return {
+    hdDataUrl,
+    thumbDataUrl,
+    width: outW,
+    height: outH,
+    contentHash: computeDataUrlFingerprint(hdDataUrl)
+  };
+}
+
+async function handleInvoiceMultiFallbackFilesSelected(e) {
+  const files = e && e.target && e.target.files ? Array.from(e.target.files) : [];
+  const targetNoteId = pendingFallbackPhotoTargetNoteId;
+  pendingFallbackPhotoTargetNoteId = null;
+  if (files.length === 0) return;
+
+  if (files.length === 1 && !targetNoteId) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || "");
+      if (dataUrl.startsWith("data:image/")) {
+        await startInvoiceCropStudioFromDataUrl(dataUrl, null, null);
+      } else if (typeof showToast === "function") {
+        showToast("تعذر قراءة الصورة المختارة");
+      }
+    };
+    reader.onerror = () => typeof showToast === "function" && showToast("تعذر فتح ملف الصورة");
+    reader.readAsDataURL(files[0]);
+    return;
+  }
+
+  let added = 0;
+  let dupes = 0;
+  let failed = 0;
+  const total = files.length;
+  updateBatchProgressUi(true, 0, total, `جارٍ تجهيز ${total} صور...`);
+
+  for (let i = 0; i < total; i++) {
+    updateBatchProgressUi(true, i + 1, total, `جارٍ تجهيز صورة ${i + 1} من ${total}...`);
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("read error"));
+        reader.readAsDataURL(files[i]);
+      });
+      if (!dataUrl.startsWith("data:image/")) {
+        failed += 1;
+        continue;
+      }
+      const encoded = await encodeImageDataUrlForBatchBrowser(dataUrl);
+      const res = await processSingleImportedPhotoForBatch(encoded, targetNoteId);
+      if (res.status === "added") added += 1;
+      else if (res.status === "duplicate") dupes += 1;
+    } catch (_) {
+      failed += 1;
+    }
+  }
+
+  updateBatchProgressUi(false);
+  if (targetNoteId && added > 0 && typeof flushSaveActiveNote === "function") {
+    if (typeof markNoteDirty === "function") markNoteDirty();
+    await flushSaveActiveNote();
+  }
+  updateInvoicesCountBadges();
+  if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
+  if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
+  if (typeof currentView !== "undefined" && currentView === "invoices") {
+    renderInvoicesGallery();
+  } else if (typeof invoicesRenderDirty !== "undefined") {
+    invoicesRenderDirty = true;
+  }
+
+  const parts = [];
+  if (added > 0) parts.push(`تمت إضافة ${added} صور`);
+  if (dupes > 0) parts.push(`تم تخطي ${dupes} مكررة`);
+  if (failed > 0) parts.push(`تعذر ${failed}`);
+  if (parts.length > 0 && typeof showToast === "function") {
+    showToast(parts.join(" • "));
+  }
+}
+
+async function captureNewInvoicePhoto(targetNoteId = null) {
+  cropTargetNoteId = targetNoteId || null;
   if (window.AndroidBridge && typeof window.AndroidBridge.captureInvoicePhoto === "function") {
     const callbackId = `inv_cam_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const resultPromise = waitNativeImageResult(callbackId, 180000);
@@ -279,16 +705,18 @@ async function captureNewInvoicePhoto() {
     if (started) {
       const res = await resultPromise;
       if (!res.success) {
+        cropTargetNoteId = null;
         if (res.message) showToast(res.message);
         return;
       }
-      await startInvoiceCropStudioFromDataUrl(res.message, null);
+      await startInvoiceCropStudioFromDataUrl(res.message, null, targetNoteId);
       return;
     }
     nativeImageCallbacks.delete(callbackId);
   }
 
   // بديل المتصفح (يدعم الكاميرا على الهواتف عبر capture="environment")
+  pendingFallbackPhotoTargetNoteId = targetNoteId || null;
   const input = document.getElementById("invoiceFallbackFileInput");
   if (input) {
     input.value = "";
@@ -298,6 +726,11 @@ async function captureNewInvoicePhoto() {
 }
 
 async function pickNewInvoicePhoto() {
+  await startMultiPhotoPickerFlow(null);
+}
+
+async function pickSingleInvoicePhotoWithCrop(targetNoteId = null) {
+  cropTargetNoteId = targetNoteId || null;
   if (window.AndroidBridge && typeof window.AndroidBridge.pickInvoicePhoto === "function") {
     const callbackId = `inv_pick_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const resultPromise = waitNativeImageResult(callbackId, 180000);
@@ -305,15 +738,17 @@ async function pickNewInvoicePhoto() {
     if (started) {
       const res = await resultPromise;
       if (!res.success) {
+        cropTargetNoteId = null;
         if (res.message) showToast(res.message);
         return;
       }
-      await startInvoiceCropStudioFromDataUrl(res.message, null);
+      await startInvoiceCropStudioFromDataUrl(res.message, null, targetNoteId);
       return;
     }
     nativeImageCallbacks.delete(callbackId);
   }
 
+  pendingFallbackPhotoTargetNoteId = targetNoteId || null;
   const input = document.getElementById("invoiceFallbackFileInput");
   if (input) {
     input.value = "";
@@ -324,12 +759,14 @@ async function pickNewInvoicePhoto() {
 
 function handleInvoiceFallbackFileSelected(e) {
   const file = e && e.target && e.target.files && e.target.files[0];
+  const targetNoteId = pendingFallbackPhotoTargetNoteId;
+  pendingFallbackPhotoTargetNoteId = null;
   if (!file) return;
   const reader = new FileReader();
   reader.onload = async () => {
     const dataUrl = String(reader.result || "");
     if (dataUrl.startsWith("data:image/")) {
-      await startInvoiceCropStudioFromDataUrl(dataUrl, null);
+      await startInvoiceCropStudioFromDataUrl(dataUrl, null, targetNoteId);
     } else {
       showToast("تعذر قراءة الصورة المختارة");
     }
@@ -609,7 +1046,7 @@ function scheduleCropCanvasRender() {
   });
 }
 
-async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = null) {
+async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = null, targetNoteId = null) {
   try {
     await ensureInvoicesLoaded();
     const img = await loadHtmlImage(dataUrl);
@@ -629,6 +1066,7 @@ async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = nul
       rotatedCanvas,
       previewCanvas,
       editingInvoiceId: existing ? existing.id : null,
+      targetNoteId: targetNoteId || cropTargetNoteId || null,
       serialNumber: nextSerial,
       createdAt: nowTs,
       autoTitle: autoName,
@@ -642,6 +1080,7 @@ async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = nul
       dragStartCorners: null,
       drawRect: { x: 0, y: 0, w: 1, h: 1 }
     };
+    cropTargetNoteId = null;
 
     pushCropHistorySnapshot();
 
@@ -1384,6 +1823,7 @@ async function commitCroppedInvoiceHd() {
     const finalTitle = typedTitle || cropSession.autoTitle;
     const now = Date.now();
 
+    const targetNoteId = cropSession.targetNoteId || null;
     const record = normalizeInvoiceRecord({
       id: cropSession.editingInvoiceId || generateInvoiceId(),
       serialNumber: cropSession.serialNumber,
@@ -1395,7 +1835,8 @@ async function commitCroppedInvoiceHd() {
       thumbDataUrl: rendered.thumbDataUrl,
       width: rendered.width,
       height: rendered.height,
-      hdEnhanced: cropSession.hdEnhanced
+      hdEnhanced: cropSession.hdEnhanced,
+      contentHash: computeDataUrlFingerprint(rendered.hdDataUrl)
     });
 
     if (typeof idbPutInvoice === "function") {
@@ -1409,6 +1850,19 @@ async function commitCroppedInvoiceHd() {
     invoicesLoaded = true;
     if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
 
+    if (targetNoteId && typeof allNotes !== "undefined") {
+      const targetNote = allNotes.find((n) => n.id === targetNoteId);
+      if (targetNote) {
+        if (!Array.isArray(targetNote.photoIds)) targetNote.photoIds = [];
+        if (!targetNote.photoIds.includes(record.id)) {
+          targetNote.photoIds.push(record.id);
+          targetNote.updatedAt = Date.now();
+        }
+        if (typeof markNoteDirty === "function") markNoteDirty();
+        if (typeof flushSaveActiveNote === "function") await flushSaveActiveNote();
+      }
+    }
+
     const autoExportChk = document.getElementById("cropAutoExportHdCheckbox");
     const shouldAutoExport = Boolean(autoExportChk && autoExportChk.checked && isRunningInsideAndroidWrapper());
     if (autoExportChk) {
@@ -1416,14 +1870,22 @@ async function commitCroppedInvoiceHd() {
     }
 
     closeInvoiceCropModal();
-    switchView("invoices");
-    renderInvoicesGallery();
+    if (targetNoteId) {
+      if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
+      if (typeof invoicesRenderDirty !== "undefined") invoicesRenderDirty = true;
+      updateInvoicesCountBadges();
+    } else {
+      switchView("invoices");
+      renderInvoicesGallery();
+    }
 
     if (shouldAutoExport) {
       const exportedMsg = await exportInvoiceHdImageNativeOrDownload(record, true);
       showToast(exportedMsg || `تم حفظ ${record.title} بدقة HD`);
     } else {
-      showToast(`تم حفظ ${record.title} بدقة HD (${record.width}×${record.height})`);
+      showToast(targetNoteId
+        ? `تم إرفاق ${record.title} بالملاحظة بدقة HD`
+        : `تم حفظ ${record.title} بدقة HD (${record.width}×${record.height})`);
     }
   } catch (err) {
     console.error("commitCroppedInvoiceHd error:", err);
@@ -1436,12 +1898,368 @@ async function commitCroppedInvoiceHd() {
   }
 }
 
-/* ---------------- عارض الفاتورة HD وإعادة التسمية والتصدير ---------------- */
+/* ---------------- ربط صور متعددة بالملاحظة وإزالتها بأمان ---------------- */
 
-function openInvoiceViewer(invoiceId) {
+function renderNotePhotosSection() {
+  const section = document.getElementById("notePhotosSection");
+  const countBadge = document.getElementById("notePhotosCountBadge");
+  const grid = document.getElementById("notePhotosThumbGrid");
+  const emptyHint = document.getElementById("notePhotosEmptyHint");
+  if (!section || !grid) return;
+
+  const note = typeof getActiveNote === "function" ? getActiveNote() : null;
+  if (!note) {
+    section.classList.add("hidden");
+    return;
+  }
+  section.classList.remove("hidden");
+
+  const photoIds = Array.isArray(note.photoIds) ? note.photoIds : [];
+  const attachedInvoices = photoIds
+    .map((pid) => allInvoices.find((i) => i.id === pid))
+    .filter(Boolean);
+
+  if (countBadge) {
+    const countVal = invoicesLoaded ? attachedInvoices.length : photoIds.length;
+    countBadge.textContent = String(countVal);
+  }
+
+  grid.innerHTML = "";
+  if (attachedInvoices.length === 0) {
+    if (emptyHint) emptyHint.classList.remove("hidden");
+    return;
+  }
+  if (emptyHint) emptyHint.classList.add("hidden");
+
+  const resolvedIds = attachedInvoices.map((i) => i.id);
+  attachedInvoices.forEach((inv, index) => {
+    const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
+    const thumbSrc = inv.thumbDataUrl || inv.hdDataUrl;
+    const item = document.createElement("div");
+    item.className = "note-photo-thumb-card";
+    item.setAttribute("tabindex", "0");
+    item.setAttribute("role", "button");
+    item.setAttribute("aria-label", `عرض ${inv.title}`);
+    item.innerHTML = `
+      <div class="note-photo-thumb-media">
+        <img src="${thumbSrc}" alt="${safeTitle}" class="note-photo-thumb-img" loading="lazy" />
+        <span class="note-photo-order-pill">${index + 1}</span>
+        <button type="button" class="note-photo-detach-btn" title="إزالة الصورة من هذه الملاحظة" aria-label="إزالة الصورة من الملاحظة">✕</button>
+      </div>
+      <div class="note-photo-thumb-caption">${safeTitle}</div>
+    `;
+    item.addEventListener("click", (e) => {
+      if (e.target.closest(".note-photo-detach-btn")) {
+        e.stopPropagation();
+        detachPhotoFromNote(note.id, inv.id);
+        return;
+      }
+      openInvoiceViewer(inv.id, { photoIds: resolvedIds, noteId: note.id });
+    });
+    item.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openInvoiceViewer(inv.id, { photoIds: resolvedIds, noteId: note.id });
+      }
+    });
+    grid.appendChild(item);
+  });
+}
+
+async function addMultiplePhotosToActiveNote() {
+  const note = typeof getActiveNote === "function" ? getActiveNote() : null;
+  if (!note) {
+    if (typeof showToast === "function") showToast("افتح ملاحظة أولاً لإضافة الصور إليها");
+    return;
+  }
+  await startMultiPhotoPickerFlow(note.id);
+}
+
+async function capturePhotoForActiveNote() {
+  const note = typeof getActiveNote === "function" ? getActiveNote() : null;
+  if (!note) {
+    if (typeof showToast === "function") showToast("افتح ملاحظة أولاً لتصوير فاتورة لها");
+    return;
+  }
+  await captureNewInvoicePhoto(note.id);
+}
+
+async function detachPhotoFromNote(noteId, photoId) {
+  if (typeof allNotes === "undefined") return;
+  const note = allNotes.find((n) => n.id === noteId);
+  if (!note || !Array.isArray(note.photoIds)) return;
+  const beforeLen = note.photoIds.length;
+  note.photoIds = note.photoIds.filter((id) => id !== photoId);
+  if (note.photoIds.length === beforeLen) return;
+  note.updatedAt = Date.now();
+  if (typeof markNoteDirty === "function") markNoteDirty();
+  if (typeof flushSaveActiveNote === "function") await flushSaveActiveNote();
+  renderNotePhotosSection();
+  if (typeof historyRenderDirty !== "undefined") historyRenderDirty = true;
+  if (typeof currentView !== "undefined" && currentView === "invoices") renderInvoicesGallery();
+  if (typeof showToast === "function") showToast("تمت إزالة الصورة من الملاحظة دون حذف بقية الصور");
+}
+
+async function openLinkExistingInvoicesModal() {
+  const note = typeof getActiveNote === "function" ? getActiveNote() : null;
+  if (!note) {
+    if (typeof showToast === "function") showToast("افتح ملاحظة أولاً");
+    return;
+  }
+  await ensureInvoicesLoaded();
+  renderLinkExistingInvoicesList();
+  const backdrop = document.getElementById("linkExistingInvoicesModalBackdrop");
+  if (backdrop) backdrop.classList.remove("hidden");
+}
+
+function closeLinkExistingInvoicesModal() {
+  const backdrop = document.getElementById("linkExistingInvoicesModalBackdrop");
+  if (backdrop) backdrop.classList.add("hidden");
+}
+
+function renderLinkExistingInvoicesList() {
+  const listEl = document.getElementById("linkExistingInvoicesList");
+  const note = typeof getActiveNote === "function" ? getActiveNote() : null;
+  if (!listEl || !note) return;
+  const notePhotoIds = new Set(Array.isArray(note.photoIds) ? note.photoIds : []);
+  const sorted = sortInvoicesNewestFirst(allInvoices);
+
+  listEl.innerHTML = "";
+  if (sorted.length === 0) {
+    listEl.innerHTML = `
+      <div style="text-align:center;padding:18px 10px;color:#64748b;font-size:12.5px;font-weight:700;">
+        لا توجد صور فواتير محفوظة في المعرض بعد. استخدم «إضافة صور» أو «تصوير» أولاً.
+      </div>
+    `;
+    return;
+  }
+
+  sorted.forEach((inv) => {
+    const isLinked = notePhotoIds.has(inv.id);
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "link-existing-invoice-row" + (isLinked ? " is-linked" : "");
+    const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
+    row.innerHTML = `
+      <img src="${inv.thumbDataUrl || inv.hdDataUrl}" alt="${safeTitle}" class="link-existing-thumb" />
+      <div style="flex:1;min-width:0;text-align:right;">
+        <div style="font-size:12.5px;font-weight:700;color:#0f172a;overflow-wrap:anywhere;">${safeTitle}</div>
+        <div style="font-size:10.5px;color:#64748b;">#${inv.serialNumber} • ${formatInvoiceDateTime(inv.createdAt)}</div>
+      </div>
+      <span class="pill-badge" style="flex-shrink:0;">${isLinked ? "✓ مرفقة" : "+ إرفاق"}</span>
+    `;
+    row.addEventListener("click", async () => {
+      if (!Array.isArray(note.photoIds)) note.photoIds = [];
+      if (note.photoIds.includes(inv.id)) {
+        await detachPhotoFromNote(note.id, inv.id);
+      } else {
+        note.photoIds.push(inv.id);
+        note.updatedAt = Date.now();
+        if (typeof markNoteDirty === "function") markNoteDirty();
+        if (typeof flushSaveActiveNote === "function") await flushSaveActiveNote();
+        renderNotePhotosSection();
+      }
+      renderLinkExistingInvoicesList();
+    });
+    listEl.appendChild(row);
+  });
+}
+
+/* ---------------- عارض الفاتورة HD: التكبير/التصغير + السابق/التالي + التعديل ---------------- */
+
+function applyViewerZoomTransform() {
+  const imgEl = document.getElementById("viewerInvoiceHdImg");
+  const zoomLabel = document.getElementById("viewerZoomResetBtn");
+  const stage = document.getElementById("viewerImageStage");
+  if (imgEl) {
+    imgEl.style.transform = `translate3d(${viewerPanX}px, ${viewerPanY}px, 0) scale(${viewerZoomScale})`;
+  }
+  if (zoomLabel) {
+    zoomLabel.textContent = `${Math.round(viewerZoomScale * 100)}%`;
+  }
+  if (stage) {
+    stage.classList.toggle("is-zoomed", viewerZoomScale > 1.02);
+  }
+}
+
+function viewerResetZoom() {
+  viewerZoomScale = 1;
+  viewerPanX = 0;
+  viewerPanY = 0;
+  applyViewerZoomTransform();
+}
+
+function viewerZoomIn() {
+  viewerZoomScale = Math.min(4, +(viewerZoomScale + 0.5).toFixed(2));
+  applyViewerZoomTransform();
+}
+
+function viewerZoomOut() {
+  viewerZoomScale = Math.max(1, +(viewerZoomScale - 0.5).toFixed(2));
+  if (viewerZoomScale <= 1) {
+    viewerPanX = 0;
+    viewerPanY = 0;
+  }
+  applyViewerZoomTransform();
+}
+
+function initViewerTouchGestures() {
+  const stage = document.getElementById("viewerImageStage");
+  if (!stage || stage.dataset.bound === "1") return;
+  stage.dataset.bound = "1";
+
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let panStartX = 0;
+  let panStartY = 0;
+  let startPanX = 0;
+  let startPanY = 0;
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let lastTapAt = 0;
+  let gestureMoved = false;
+
+  const touchDist = (t0, t1) => Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+
+  stage.addEventListener("touchstart", (e) => {
+    gestureMoved = false;
+    if (e.touches.length === 2) {
+      pinchStartDist = touchDist(e.touches[0], e.touches[1]) || 1;
+      pinchStartScale = viewerZoomScale;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      swipeStartX = t.clientX;
+      swipeStartY = t.clientY;
+      panStartX = t.clientX;
+      panStartY = t.clientY;
+      startPanX = viewerPanX;
+      startPanY = viewerPanY;
+    }
+  }, { passive: true });
+
+  stage.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      e.preventDefault();
+      gestureMoved = true;
+      const d = touchDist(e.touches[0], e.touches[1]);
+      viewerZoomScale = Math.max(1, Math.min(4, +(pinchStartScale * (d / pinchStartDist)).toFixed(2)));
+      if (viewerZoomScale <= 1) {
+        viewerPanX = 0;
+        viewerPanY = 0;
+      }
+      applyViewerZoomTransform();
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - swipeStartX, t.clientY - swipeStartY) > 10) {
+        gestureMoved = true;
+      }
+      if (viewerZoomScale > 1.05) {
+        e.preventDefault();
+        const maxPan = 220 * viewerZoomScale;
+        viewerPanX = Math.max(-maxPan, Math.min(maxPan, startPanX + (t.clientX - panStartX)));
+        viewerPanY = Math.max(-maxPan, Math.min(maxPan, startPanY + (t.clientY - panStartY)));
+        applyViewerZoomTransform();
+      }
+    }
+  }, { passive: false });
+
+  stage.addEventListener("touchend", (e) => {
+    pinchStartDist = 0;
+    if (e.touches.length === 0 && e.changedTouches.length === 1) {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - swipeStartX;
+      const dy = t.clientY - swipeStartY;
+      if (viewerZoomScale <= 1.05 && Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx > 0) viewerNavigatePrev();
+        else viewerNavigateNext();
+        return;
+      }
+      if (!gestureMoved) {
+        const now = Date.now();
+        if (now - lastTapAt < 280) {
+          lastTapAt = 0;
+          if (viewerZoomScale > 1.2) viewerResetZoom();
+          else {
+            viewerZoomScale = 2.2;
+            applyViewerZoomTransform();
+          }
+        } else {
+          lastTapAt = now;
+        }
+      }
+    }
+  }, { passive: true });
+}
+
+function updateViewerNavControls() {
+  const posPill = document.getElementById("viewerPositionPill");
+  const prevBtn = document.getElementById("viewerPrevBtn");
+  const nextBtn = document.getElementById("viewerNextBtn");
+  const detachBtn = document.getElementById("viewerDetachFromNoteBtn");
+  const idx = viewerPhotoIdList.indexOf(activeViewerInvoiceId);
+  const total = viewerPhotoIdList.length;
+
+  if (posPill) {
+    posPill.textContent = idx >= 0 && total > 0 ? `${idx + 1} / ${total}` : "1 / 1";
+  }
+  if (prevBtn) prevBtn.disabled = idx <= 0;
+  if (nextBtn) nextBtn.disabled = idx < 0 || idx >= total - 1;
+  if (detachBtn) detachBtn.classList.toggle("hidden", !viewerSourceNoteId);
+}
+
+function viewerNavigatePrev() {
+  const idx = viewerPhotoIdList.indexOf(activeViewerInvoiceId);
+  if (idx > 0) {
+    openInvoiceViewer(viewerPhotoIdList[idx - 1], { photoIds: viewerPhotoIdList, noteId: viewerSourceNoteId, preserveScroll: true });
+  }
+}
+
+function viewerNavigateNext() {
+  const idx = viewerPhotoIdList.indexOf(activeViewerInvoiceId);
+  if (idx >= 0 && idx < viewerPhotoIdList.length - 1) {
+    openInvoiceViewer(viewerPhotoIdList[idx + 1], { photoIds: viewerPhotoIdList, noteId: viewerSourceNoteId, preserveScroll: true });
+  }
+}
+
+async function detachActiveViewerPhotoFromNote() {
+  if (!viewerSourceNoteId || !activeViewerInvoiceId) return;
+  const noteId = viewerSourceNoteId;
+  const targetId = activeViewerInvoiceId;
+  const curIdx = viewerPhotoIdList.indexOf(targetId);
+  await detachPhotoFromNote(noteId, targetId);
+  viewerPhotoIdList = viewerPhotoIdList.filter((id) => id !== targetId);
+  if (viewerPhotoIdList.length === 0) {
+    closeInvoiceViewer();
+    return;
+  }
+  const nextId = viewerPhotoIdList[Math.min(curIdx, viewerPhotoIdList.length - 1)];
+  openInvoiceViewer(nextId, { photoIds: viewerPhotoIdList, noteId, preserveScroll: true });
+}
+
+function openInvoiceViewer(invoiceId, options = {}) {
   const inv = allInvoices.find((i) => i.id === invoiceId);
   if (!inv) return;
+  if (!options.preserveScroll) {
+    viewerSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  }
   activeViewerInvoiceId = inv.id;
+  if (Object.prototype.hasOwnProperty.call(options, "noteId")) {
+    viewerSourceNoteId = options.noteId || null;
+  } else if (!options.preserveScroll) {
+    viewerSourceNoteId = null;
+  }
+  if (Array.isArray(options.photoIds) && options.photoIds.length > 0) {
+    viewerPhotoIdList = options.photoIds.filter((id) => allInvoices.some((x) => x.id === id));
+  } else if (!viewerPhotoIdList.includes(inv.id)) {
+    viewerPhotoIdList = getFilteredSortedInvoices().map((x) => x.id);
+  }
+  if (!viewerPhotoIdList.includes(inv.id)) {
+    viewerPhotoIdList = [inv.id];
+  }
+
+  viewerZoomScale = 1;
+  viewerPanX = 0;
+  viewerPanY = 0;
 
   const badge = document.getElementById("viewerInvoiceSerialBadge");
   const titleInput = document.getElementById("viewerInvoiceTitleInput");
@@ -1459,13 +2277,25 @@ function openInvoiceViewer(invoiceId) {
     imgEl.alt = inv.title;
   }
 
+  applyViewerZoomTransform();
+  updateViewerNavControls();
+  initViewerTouchGestures();
   document.getElementById("invoiceViewerModalBackdrop").classList.remove("hidden");
 }
 
 function closeInvoiceViewer() {
   const backdrop = document.getElementById("invoiceViewerModalBackdrop");
+  const wasOpen = backdrop && !backdrop.classList.contains("hidden");
   if (backdrop) backdrop.classList.add("hidden");
   activeViewerInvoiceId = null;
+  viewerSourceNoteId = null;
+  viewerZoomScale = 1;
+  viewerPanX = 0;
+  viewerPanY = 0;
+  if (wasOpen) {
+    const restoreY = viewerSavedScrollY;
+    requestAnimationFrame(() => window.scrollTo({ top: restoreY, behavior: "auto" }));
+  }
 }
 
 async function saveViewerInvoiceTitle() {
@@ -1604,17 +2434,38 @@ async function shareActiveViewerInvoice() {
 function confirmDeleteInvoice(invoiceId) {
   const inv = allInvoices.find((i) => i.id === invoiceId);
   if (!inv) return;
+  const linkedCount = getLinkedNotesForInvoice(inv.id).length;
+  const linkedNotice = linkedCount > 0
+    ? ` هذه الصورة مرفقة حالياً بـ ${linkedCount === 1 ? "ملاحظة واحدة" : `${linkedCount} ملاحظات`} وستُزال منها أيضاً.`
+    : "";
   openConfirmModal({
     title: "حذف صورة الفاتورة",
-    message: `هل تريد حذف «${inv.title}» نهائياً؟ لا يمكن التراجع بعد الحذف.`,
+    message: `هل تريد حذف «${inv.title}» نهائياً؟${linkedNotice} لا يمكن التراجع بعد الحذف.`,
     approveText: "حذف الفاتورة",
     isDanger: true,
     onConfirm: async () => {
       try {
         if (typeof idbDeleteInvoice === "function") await idbDeleteInvoice(inv.id);
         allInvoices = allInvoices.filter((i) => i.id !== inv.id);
+        if (typeof allNotes !== "undefined" && Array.isArray(allNotes)) {
+          for (const note of allNotes) {
+            if (Array.isArray(note.photoIds) && note.photoIds.includes(inv.id)) {
+              note.photoIds = note.photoIds.filter((id) => id !== inv.id);
+              if (typeof idbPutNote === "function") await idbPutNote(note).catch(() => {});
+            }
+          }
+          if (typeof historyRenderDirty !== "undefined") historyRenderDirty = true;
+        }
         if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
-        if (activeViewerInvoiceId === inv.id) closeInvoiceViewer();
+        if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
+        if (activeViewerInvoiceId === inv.id) {
+          viewerPhotoIdList = viewerPhotoIdList.filter((id) => id !== inv.id);
+          if (viewerPhotoIdList.length > 0) {
+            openInvoiceViewer(viewerPhotoIdList[0], { photoIds: viewerPhotoIdList, noteId: viewerSourceNoteId, preserveScroll: true });
+          } else {
+            closeInvoiceViewer();
+          }
+        }
         renderInvoicesGallery();
         showToast(`تم حذف ${inv.title}`);
       } catch (err) {
@@ -1639,7 +2490,10 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     detectReceiptAutoCropCorners,
     sortInvoicesNewestFirst,
+    sortInvoicesByMode,
     generateDefaultInvoiceTitle,
-    normalizeInvoiceRecord
+    normalizeInvoiceRecord,
+    computeDataUrlFingerprint,
+    isInvoiceAlreadyInNote
   };
 }

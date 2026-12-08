@@ -34,7 +34,7 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1113)
+    assertTrue(BuildConfig.VERSION_CODE >= 1114)
     assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
   }
 
@@ -253,6 +253,80 @@ class ExampleRobolectricTest {
       assertFalse(bridge.readBackupContentUri("file:///etc/passwd", "cb_1"))
       assertFalse(bridge.readBackupContentUri("content://com.untrusted.provider/item/1", "cb_2"))
       assertFalse(bridge.readBackupContentUri("", "cb_3"))
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
+  }
+
+  @Test
+  fun `two-tab navigation, note photo attachments, gallery sorting, and HD viewer controls are wired`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
+
+    // 2 primary bottom tabs (Notes + Invoices), duplicate header/editor buttons removed
+    assertTrue(html.contains("id=\"navHistoryBtn\""))
+    assertTrue(html.contains("id=\"navInvoicesBtn\""))
+    assertTrue(html.contains("id=\"notesCountNavBadge\""))
+    assertTrue(html.contains("id=\"invoicesCountNavBadge\""))
+    assertFalse(html.contains("id=\"headerHistoryBtn\""))
+    assertFalse(html.contains("id=\"navEditorBtn\""))
+
+    // Notes screen, back flow, sorting, and multi-photo attachments
+    assertTrue(html.contains("id=\"editorBackToNotesBtn\""))
+    assertTrue(html.contains("id=\"notesSortBar\""))
+    assertTrue(html.contains("id=\"notePhotosSection\""))
+    assertTrue(html.contains("id=\"notePhotosThumbGrid\""))
+    assertTrue(html.contains("id=\"linkExistingInvoicesModalBackdrop\""))
+    assertTrue(html.contains("sanitizePhotoIds"))
+    assertTrue(html.contains("viewScrollPositions"))
+    assertTrue(html.contains("switchToPrimarySection"))
+    assertTrue(html.contains("window.handleAndroidBack"))
+
+    // Invoice gallery sorting, batch import progress, and HD viewer zoom + prev/next
+    assertTrue(html.contains("id=\"invSortBar\""))
+    assertTrue(html.contains("id=\"galleryBatchImportProgress\""))
+    assertTrue(html.contains("id=\"invoiceMultiFallbackFileInput\""))
+    assertTrue(html.contains("id=\"viewerPrevBtn\""))
+    assertTrue(html.contains("id=\"viewerNextBtn\""))
+    assertTrue(html.contains("id=\"viewerZoomInBtn\""))
+    assertTrue(html.contains("id=\"viewerZoomOutBtn\""))
+    assertTrue(html.contains("id=\"viewerZoomResetBtn\""))
+    assertTrue(html.contains("id=\"viewerDetachFromNoteBtn\""))
+
+    assertTrue(invoicesJs.contains("computeDataUrlFingerprint"))
+    assertTrue(invoicesJs.contains("sortInvoicesByMode"))
+    assertTrue(invoicesJs.contains("isInvoiceAlreadyInNote"))
+    assertTrue(invoicesJs.contains("window.onAndroidMultiPhotoBatch"))
+    assertTrue(invoicesJs.contains("addMultiplePhotosToActiveNote"))
+    assertTrue(invoicesJs.contains("detachPhotoFromNote"))
+    assertTrue(invoicesJs.contains("renderNotePhotosSection"))
+  }
+
+  @Test
+  fun `bridge multi-photo picker validates callbackId and invokes launcher`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      var capturedCallbackId = ""
+      val bridge =
+        AndroidAppBridge(
+          context = context,
+          webView = webView,
+          ioExecutor = executor,
+          onRequestLegacyCreateImage = { _, _, _ -> },
+          onRequestCreateBackup = { _, _, _ -> },
+          onRequestPickBackup = { _ -> },
+          onRequestPickMultipleInvoicePhotos = { cbId -> capturedCallbackId = cbId },
+        )
+
+      assertFalse(bridge.pickMultipleInvoicePhotos(""))
+      assertFalse(bridge.pickMultipleInvoicePhotos("   "))
+      assertFalse(bridge.pickMultipleInvoicePhotos(null))
+      assertTrue(bridge.pickMultipleInvoicePhotos("batch_cb_42"))
+      assertEquals("batch_cb_42", capturedCallbackId)
     } finally {
       webView.destroy()
       executor.shutdown()

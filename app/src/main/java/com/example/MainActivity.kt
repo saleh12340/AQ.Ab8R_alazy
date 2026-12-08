@@ -184,6 +184,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   var pendingWebFileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
 
   var pendingPhotoCallback by remember { mutableStateOf<((Boolean, String) -> Unit)?>(null) }
+  var pendingMultiPhotoCallbackId by remember { mutableStateOf<String?>(null) }
   var pendingCameraFile by remember { mutableStateOf<File?>(null) }
   var pendingCameraPermissionCallback by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
 
@@ -260,6 +261,70 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
         } else {
           callback?.invoke(false, "تعذر قراءة الصورة المختارة")
         }
+      }
+    }
+
+  val pickMultipleVisualMediaLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris: List<Uri> ->
+      val callbackId = pendingMultiPhotoCallbackId
+      pendingMultiPhotoCallbackId = null
+      val wv = webViewRef ?: return@rememberLauncherForActivityResult
+      if (callbackId.isNullOrBlank()) return@rememberLauncherForActivityResult
+      if (uris.isEmpty()) {
+        val cancelJs =
+          "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+            "${JSONObject.quote(callbackId)}, \"cancelled\", 0, 0, \"\", ${JSONObject.quote("تم إلغاء اختيار الصور")});"
+        wv.post { wv.evaluateJavascript(cancelJs, null) }
+        return@rememberLauncherForActivityResult
+      }
+      val total = uris.size
+      val startJs =
+        "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+          "${JSONObject.quote(callbackId)}, \"start\", 0, $total, \"\", \"\");"
+      wv.post { wv.evaluateJavascript(startJs, null) }
+
+      ioExecutor.execute {
+        uris.forEachIndexed { idx, uri ->
+          val current = idx + 1
+          try {
+            val encoded = decodeUriToEncodedBatchPhoto(context, uri, hdMaxDim = 1800, thumbMaxDim = 320)
+            if (encoded != null) {
+              val payloadJson =
+                JSONObject()
+                  .put("ok", true)
+                  .put("hdDataUrl", encoded.hdDataUrl)
+                  .put("thumbDataUrl", encoded.thumbDataUrl)
+                  .put("width", encoded.width)
+                  .put("height", encoded.height)
+                  .put("contentHash", encoded.contentHash)
+                  .toString()
+              val token = storeLargeMultiResult(payloadJson)
+              val itemJs =
+                "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+                  "${JSONObject.quote(callbackId)}, \"item\", $current, $total, ${JSONObject.quote(token)}, \"\");"
+              wv.post { wv.evaluateJavascript(itemJs, null) }
+            } else {
+              val itemJs =
+                "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+                  "${JSONObject.quote(callbackId)}, \"item\", $current, $total, \"\", ${JSONObject.quote("تعذر قراءة الصورة رقم $current")});"
+              wv.post { wv.evaluateJavascript(itemJs, null) }
+            }
+          } catch (_: OutOfMemoryError) {
+            val itemJs =
+              "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+                "${JSONObject.quote(callbackId)}, \"item\", $current, $total, \"\", ${JSONObject.quote("الصورة رقم $current كبيرة جداً على الذاكرة")});"
+            wv.post { wv.evaluateJavascript(itemJs, null) }
+          } catch (_: Exception) {
+            val itemJs =
+              "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+                "${JSONObject.quote(callbackId)}, \"item\", $current, $total, \"\", ${JSONObject.quote("تعذر تجهيز الصورة رقم $current")});"
+            wv.post { wv.evaluateJavascript(itemJs, null) }
+          }
+        }
+        val doneJs =
+          "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+            "${JSONObject.quote(callbackId)}, \"done\", $total, $total, \"\", \"\");"
+        wv.post { wv.evaluateJavascript(doneJs, null) }
       }
     }
 
@@ -489,6 +554,22 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                     } catch (_: Exception) {
                       pendingPhotoCallback = null
                       cb(false, "تعذر فتح منتقي الصور")
+                    }
+                  }
+                },
+                onRequestPickMultipleInvoicePhotos = { callbackId ->
+                  post {
+                    try {
+                      pendingMultiPhotoCallbackId = callbackId
+                      pickMultipleVisualMediaLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                      )
+                    } catch (_: Exception) {
+                      pendingMultiPhotoCallbackId = null
+                      val errJs =
+                        "window.onAndroidMultiPhotoBatch && window.onAndroidMultiPhotoBatch(" +
+                          "${JSONObject.quote(callbackId)}, \"error\", 0, 0, \"\", ${JSONObject.quote("تعذر فتح منتقي الصور المتعدد")});"
+                      evaluateJavascript(errJs, null)
                     }
                   }
                 },
@@ -785,10 +866,11 @@ class AndroidAppBridge(
   private val onRequestPickBackup: ((Boolean, String) -> Unit) -> Unit,
   private val onRequestCaptureInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
   private val onRequestPickInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
+  private val onRequestPickMultipleInvoicePhotos: (String) -> Unit = { _ -> },
   private val onAppReady: () -> Unit = {},
 ) {
   private val incomingTransfers = ConcurrentHashMap<String, StringBuilder>()
-  private val pendingLargeResults = ConcurrentHashMap<String, String>()
+  private val pendingLargeResults = sharedLargeBridgeResults
 
   @JavascriptInterface
   fun notifyAppReady() {
@@ -1074,6 +1156,14 @@ class AndroidAppBridge(
     onRequestPickInvoicePhoto { ok, dataUrlOrMessage ->
       notifyImageResult(callbackId, ok, dataUrlOrMessage)
     }
+    return true
+  }
+
+  @JavascriptInterface
+  fun pickMultipleInvoicePhotos(callbackId: String?): Boolean {
+    val id = callbackId?.trim().orEmpty()
+    if (id.isEmpty()) return false
+    onRequestPickMultipleInvoicePhotos(id)
     return true
   }
 
@@ -1590,6 +1680,148 @@ private fun encodeOrientedBitmapToDataUrl(rawBitmap: Bitmap, exifOrientation: In
     if (scaled != null && scaled !== rotated && scaled !== rawBitmap) scaled.recycle()
     if (rotated != null && rotated !== rawBitmap) rotated.recycle()
     rawBitmap.recycle()
+  }
+}
+
+private val sharedLargeBridgeResults = ConcurrentHashMap<String, String>()
+
+private fun storeLargeMultiResult(payload: String): String {
+  if (sharedLargeBridgeResults.size > 24) {
+    sharedLargeBridgeResults.clear()
+  }
+  val token = UUID.randomUUID().toString()
+  sharedLargeBridgeResults[token] = payload
+  return "__CHUNKED_RESULT__:$token:${payload.length}"
+}
+
+private data class EncodedBatchPhoto(
+  val hdDataUrl: String,
+  val thumbDataUrl: String,
+  val width: Int,
+  val height: Int,
+  val contentHash: String,
+)
+
+private fun decodeUriToEncodedBatchPhoto(
+  context: Context,
+  uri: Uri,
+  hdMaxDim: Int,
+  thumbMaxDim: Int,
+): EncodedBatchPhoto? {
+  fun attempt(targetMaxDim: Int): EncodedBatchPhoto? {
+    val resolver = context.contentResolver
+    val exifOrientation =
+      resolver.openInputStream(uri)?.use { stream ->
+        runCatching {
+          ExifInterface(stream).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL,
+          )
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+      } ?: ExifInterface.ORIENTATION_NORMAL
+
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { stream ->
+      BitmapFactory.decodeStream(stream, null, bounds)
+    }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, targetMaxDim)
+    val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    val rawBitmap =
+      resolver.openInputStream(uri)?.use { stream ->
+        BitmapFactory.decodeStream(stream, null, decodeOpts)
+      } ?: return null
+
+    var rotated: Bitmap? = null
+    var hdScaled: Bitmap? = null
+    var thumbScaled: Bitmap? = null
+    return try {
+      val matrix = Matrix()
+      when (exifOrientation) {
+        ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+        ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+        ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+        ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+        ExifInterface.ORIENTATION_TRANSPOSE -> {
+          matrix.postRotate(90f)
+          matrix.postScale(-1f, 1f)
+        }
+        ExifInterface.ORIENTATION_TRANSVERSE -> {
+          matrix.postRotate(270f)
+          matrix.postScale(-1f, 1f)
+        }
+      }
+      rotated =
+        if (!matrix.isIdentity) {
+          Bitmap.createBitmap(rawBitmap, 0, 0, rawBitmap.width, rawBitmap.height, matrix, true)
+        } else {
+          rawBitmap
+        }
+
+      val longest = max(rotated.width, rotated.height)
+      hdScaled =
+        if (longest > targetMaxDim) {
+          val ratio = targetMaxDim.toFloat() / longest.toFloat()
+          Bitmap.createScaledBitmap(
+            rotated,
+            max(1, (rotated.width * ratio).roundToInt()),
+            max(1, (rotated.height * ratio).roundToInt()),
+            true,
+          )
+        } else {
+          rotated
+        }
+
+      val hdBaos = ByteArrayOutputStream()
+      var quality = 88
+      hdScaled.compress(Bitmap.CompressFormat.JPEG, quality, hdBaos)
+      while (hdBaos.size() > 420_000 && quality > 70) {
+        hdBaos.reset()
+        quality -= 8
+        hdScaled.compress(Bitmap.CompressFormat.JPEG, quality, hdBaos)
+      }
+      val hdBytes = hdBaos.toByteArray()
+      val hdDataUrl = "data:image/jpeg;base64,${Base64.encodeToString(hdBytes, Base64.NO_WRAP)}"
+
+      val thumbScale = min(1f, thumbMaxDim.toFloat() / max(1, max(hdScaled.width, hdScaled.height)).toFloat())
+      val tW = max(64, (hdScaled.width * thumbScale).roundToInt())
+      val tH = max(64, (hdScaled.height * thumbScale).roundToInt())
+      thumbScaled = Bitmap.createScaledBitmap(hdScaled, tW, tH, true)
+      val thumbBaos = ByteArrayOutputStream()
+      thumbScaled.compress(Bitmap.CompressFormat.JPEG, 78, thumbBaos)
+      val thumbDataUrl =
+        "data:image/jpeg;base64,${Base64.encodeToString(thumbBaos.toByteArray(), Base64.NO_WRAP)}"
+
+      val digest = MessageDigest.getInstance("SHA-256").digest(hdBytes)
+      val contentHash = digest.take(16).joinToString("") { "%02x".format(it) }
+
+      EncodedBatchPhoto(
+        hdDataUrl = hdDataUrl,
+        thumbDataUrl = thumbDataUrl,
+        width = hdScaled.width,
+        height = hdScaled.height,
+        contentHash = contentHash,
+      )
+    } catch (_: Exception) {
+      null
+    } finally {
+      if (thumbScaled != null && thumbScaled !== hdScaled && thumbScaled !== rotated && thumbScaled !== rawBitmap) {
+        thumbScaled.recycle()
+      }
+      if (hdScaled != null && hdScaled !== rotated && hdScaled !== rawBitmap) hdScaled.recycle()
+      if (rotated != null && rotated !== rawBitmap) rotated.recycle()
+      rawBitmap.recycle()
+    }
+  }
+
+  return try {
+    attempt(hdMaxDim)
+  } catch (_: OutOfMemoryError) {
+    runCatching { attempt(min(hdMaxDim, 1100)) }.getOrNull()
+  } catch (_: Throwable) {
+    null
   }
 }
 
