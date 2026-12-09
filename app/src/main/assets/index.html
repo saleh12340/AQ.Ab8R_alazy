@@ -104,7 +104,7 @@
       .view-fade-in { animation: none; }
     }
 
-    /* الشريط العلوي (مضغوط لاستغلال الشاشة) */
+    /* الشريط العلوي (متجاوب ومختصر حسب الشاشة النشطة) */
     .app-header {
       background: var(--surface);
       border-bottom: 1px solid #e2e8f0;
@@ -114,21 +114,26 @@
       padding-top: env(safe-area-inset-top);
     }
 
+    body.view-history .editor-only-header,
+    body.view-invoices .editor-only-header {
+      display: none !important;
+    }
+
     .app-header-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 3px 6px;
+      padding: 5px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
       flex-shrink: 0;
     }
@@ -137,14 +142,14 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 3px;
+      gap: 4px;
       flex-wrap: wrap;
       flex: 1 1 auto;
     }
 
     .icon-btn {
-      width: 26px;
-      height: 26px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
       border: none;
       background: var(--brand);
@@ -164,7 +169,7 @@
 
     .brand-title {
       font-weight: 700;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text);
       white-space: nowrap;
     }
@@ -173,9 +178,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 0 6px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: var(--brand-soft);
       color: var(--brand-dark);
@@ -188,11 +193,11 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 3px;
-      min-height: 23px;
-      padding: 1px 8px;
+      gap: 4px;
+      min-height: 36px;
+      padding: 3px 11px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 700;
       line-height: 1.15;
       cursor: pointer;
@@ -868,10 +873,10 @@
     }
 
     .mini-action-btn {
-      min-height: 29px;
-      padding: 2px 9px;
-      border-radius: 6px;
-      font-size: 11px;
+      min-height: 34px;
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
       font-weight: 700;
       text-align: center;
       display: inline-flex;
@@ -1396,13 +1401,34 @@
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
-      max-width: 90vw;
+      max-width: 92vw;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       text-align: center;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
     }
 
     .toast-bar.visible {
       opacity: 1;
+    }
+
+    .toast-bar.has-action.visible {
+      pointer-events: auto;
+    }
+
+    .toast-action-btn {
+      min-height: 28px;
+      padding: 2px 11px;
+      border-radius: 999px;
+      border: none;
+      background: #10b981;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* شريط أسهم التنقل السريع فوق الكيبورد */
@@ -1434,8 +1460,8 @@
     }
 
     .cell-nav-btn {
-      min-height: 32px;
-      min-width: 36px;
+      min-height: 38px;
+      min-width: 38px;
       padding: 2px 6px;
       border-radius: 7px;
       border: 1px solid #334155;
@@ -1661,6 +1687,10 @@
       padding: 2px 4px;
       margin-bottom: 4px;
       box-shadow: var(--shadow-sm);
+    }
+
+    .inline-smart-search-card.is-collapsed {
+      display: none;
     }
 
     .inline-smart-search-card.is-open {
@@ -2230,8 +2260,20 @@
 
     .invoices-gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    @media (min-width: 600px) and (orientation: landscape), (min-width: 720px) {
+      .invoices-gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1000px) {
+      .invoices-gallery-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     .invoice-grid-card {
@@ -2286,25 +2328,37 @@
     }
 
     /* استوديو الاقتصاص والتدوير والتراجع/التقدم */
+    #invoiceCropModalBackdrop {
+      padding: 0;
+    }
+
     .crop-studio-dialog {
-      width: min(97vw, 520px);
-      max-height: 94dvh;
-      background: #ffffff;
-      border-radius: 14px;
-      border: 2px solid var(--brand);
-      box-shadow: var(--shadow-lg);
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: #0f172a;
+      color: #f1f5f9;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
+    .crop-studio-dialog .modal-head {
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+    }
+
     .crop-stage {
       position: relative;
       width: 100%;
-      height: min(44dvh, 360px);
-      background: #0f172a;
+      flex: 1 1 auto;
+      min-height: 36dvh;
+      background: #020617;
       overflow: hidden;
-      flex-shrink: 0;
     }
 
     #invoiceCropCanvas {
@@ -2317,17 +2371,27 @@
 
     .crop-controls-bar {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
       padding: 7px 8px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      border-bottom: 1px solid #e2e8f0;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    .crop-studio-footer {
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      background: #1e293b;
+      color: #f1f5f9;
+      overflow-y: auto;
+      max-height: 44dvh;
+      flex-shrink: 0;
     }
 
     .crop-tool-btn {
-      min-height: 34px;
-      padding: 2px 4px;
+      min-height: 36px;
+      padding: 2px 6px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
@@ -2339,6 +2403,30 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+    }
+
+    .crop-studio-dialog .crop-tool-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .crop-studio-dialog .crop-tool-btn.is-active {
+      background: #0d7a5f;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .crop-studio-dialog .note-title-input,
+    .crop-studio-dialog .compact-meta-input,
+    .crop-studio-dialog .compact-meta-select {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .crop-studio-dialog #cropAutoTitleHint {
+      color: #94a3b8 !important;
     }
 
     .crop-tool-btn.is-active {
@@ -2688,6 +2776,691 @@
       font-weight: 700;
       color: var(--text);
     }
+
+    /* تحسينات العرض والتفاعلية الجديدة: إخفاء التنقل السفلي أثناء الكتابة وتوسيع الشبكة للأجهزة اللوحية */
+    body.keyboard-editing .bottom-nav {
+      display: none !important;
+    }
+
+    body.keyboard-editing .cell-nav-bar {
+      bottom: env(safe-area-inset-bottom);
+    }
+
+    .cell-nav-quick-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .cell-nav-quick-tools::-webkit-scrollbar {
+      display: none;
+    }
+
+    .row-quick-btn {
+      min-height: 34px;
+      padding: 3px 10px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .row-quick-btn:active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .row-quick-btn.is-danger {
+      color: #fda4af;
+      border-color: #9f1239;
+    }
+
+    .row-quick-btn.is-done-active {
+      background: #065f46;
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+
+    .row-inline-smart-hint {
+      margin-bottom: 4px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .row-inline-smart-hint.is-duplicate {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .row-inline-smart-hint.is-history {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    /* وضع التجهيز والتسوق داخل الملاحظة */
+    .note-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .note-mini-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .note-mode-pill {
+      min-height: 32px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .note-mode-pill.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .note-mode-pill.is-pin-active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .checklist-progress-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .checklist-progress-wrap {
+      width: 100%;
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .checklist-progress-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
+    .checklist-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .checklist-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0d7a5f, #10b981);
+      transition: width 0.2s ease;
+    }
+
+    .row-check-toggle {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-inline-start: 2px;
+      padding: 0;
+    }
+
+    body.checklist-mode-on tr.filled-row .row-check-toggle {
+      display: inline-flex;
+    }
+
+    .qty-cell-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    tr.is-row-checked {
+      background-color: rgba(16, 185, 129, 0.09);
+    }
+
+    tr.is-row-checked .row-check-toggle {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    body.checklist-mode-on tr.is-row-checked .name-cell-area,
+    body.checklist-mode-on tr.is-row-checked .qty-cell-input {
+      text-decoration: line-through;
+      opacity: 0.62;
+    }
+
+    /* التثبيت وحالة الملاحظة والتحديد المتعدد في قائمة الملاحظات */
+    .history-card.is-pinned {
+      border-color: #f59e0b;
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.25), var(--shadow-sm);
+    }
+
+    .history-card.is-done {
+      opacity: 0.88;
+    }
+
+    .history-card.is-selected {
+      border-color: var(--brand);
+      border-width: 2px;
+      background: var(--brand-soft);
+    }
+
+    .history-badge-pin {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .history-badge-done {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .history-batch-bar {
+      position: sticky;
+      top: 52px;
+      z-index: 24;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-select-chk {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* طي قسم الصور المرفقة */
+    .note-photos-section.is-collapsed #notePhotosCollapsibleBody {
+      display: none !important;
+    }
+
+    /* حقول المورد/المبلغ/الحالة وأزرار التحسين الثلاثة للفواتير */
+    .crop-mode-pills-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .crop-meta-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .compact-meta-input,
+    .compact-meta-select {
+      width: 100%;
+      height: 31px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .compact-meta-input:focus,
+    .compact-meta-select:focus {
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    .invoices-summary-stats {
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-dark);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .invoice-extra-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .invoice-status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .invoice-status-pill.is-credit {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+    }
+
+    .invoice-status-pill.is-paid {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .invoice-supplier-text {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* وضع ملء الشاشة للعارض HD */
+    #invoiceViewerModalBackdrop.is-immersive {
+      padding: 0;
+      background: #000000;
+    }
+
+    #invoiceViewerModalBackdrop.is-immersive .modal-dialog {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+    }
+
+    #invoiceViewerModalBackdrop.is-immersive .viewer-hd-body {
+      min-height: 0;
+      flex: 1;
+      background: #000000;
+    }
+
+    #invoiceViewerModalBackdrop.is-immersive .viewer-hd-img {
+      max-height: 94dvh;
+    }
+
+    #invoiceViewerModalBackdrop.is-immersive .modal-head,
+    #invoiceViewerModalBackdrop.is-immersive .viewer-meta-panel,
+    #invoiceViewerModalBackdrop.is-immersive .viewer-nav-toolbar,
+    #invoiceViewerModalBackdrop.is-immersive .viewer-bottom-actions {
+      display: none !important;
+    }
+
+    .viewer-immersive-restore-btn {
+      display: none;
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 12px;
+      z-index: 62;
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.8);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #invoiceViewerModalBackdrop.is-immersive .viewer-immersive-restore-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* الإعدادات */
+    .settings-group {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+
+    .settings-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .settings-choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .settings-choice-row.is-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings-text-input {
+      width: 100%;
+      height: 35px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .settings-text-input:focus {
+      border-color: var(--brand);
+    }
+
+    .custom-cat-rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    /* حجم خط أكبر مريح للعين */
+    body.font-large .name-cell-area,
+    body.font-large .qty-cell-input {
+      font-size: clamp(13.5px, 3.6vw, 15.5px);
+    }
+
+    body.font-large .history-card-title,
+    body.font-large .invoice-title-text {
+      font-size: 15px;
+    }
+
+    body.font-large .history-card-snippet,
+    body.font-large .note-freeform-area {
+      font-size: 14px;
+    }
+
+    /* استجابة أفضل للأجهزة اللوحية والشاشات العريضة (العرض المنقسم Master-Detail) */
+    @media (min-width: 768px) {
+      .invoices-cards-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .history-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      body:not(.view-invoices) .app-main {
+        display: grid;
+        grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      body:not(.view-invoices) #historyView {
+        display: block !important;
+        position: sticky;
+        top: 56px;
+        max-height: calc(100dvh - 118px);
+        overflow-y: auto;
+      }
+      body:not(.view-invoices) #editorView {
+        display: block !important;
+      }
+      body:not(.view-invoices) #historyView .history-list {
+        grid-template-columns: 1fr;
+      }
+      body:not(.view-invoices) #editorBackToNotesBtn {
+        display: none;
+      }
+    }
+
+    /* الوضع الليلي المتكامل */
+    body.theme-dark {
+      --brand: #10b981;
+      --brand-dark: #34d399;
+      --brand-soft: rgba(16, 185, 129, 0.16);
+      --brand-border: rgba(52, 211, 153, 0.42);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-muted: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --border: #334155;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --amber-border: #d97706;
+      --amber-text: #fde68a;
+      --danger-bg: rgba(225, 29, 72, 0.18);
+      --danger-border: rgba(251, 113, 133, 0.42);
+      --danger-text: #fda4af;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    body.theme-dark .app-header,
+    body.theme-dark .bottom-nav,
+    body.theme-dark .note-meta-card,
+    body.theme-dark .history-header-card,
+    body.theme-dark .history-card,
+    body.theme-dark .invoice-row-card,
+    body.theme-dark .invoice-grid-card,
+    body.theme-dark .note-photos-section,
+    body.theme-dark .thermal-sheet,
+    body.theme-dark .receipt-half,
+    body.theme-dark .modal-dialog,
+    body.theme-dark .mini-center-box,
+    body.theme-dark .crop-studio-dialog,
+    body.theme-dark .inline-word-bar,
+    body.theme-dark .empty-editor-state {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    body.theme-dark .box-header,
+    body.theme-dark .suggestions-filter-bar,
+    body.theme-dark .suggestions-qty-bar,
+    body.theme-dark .suggestions-search-bar,
+    body.theme-dark .backup-section-box,
+    body.theme-dark .crop-controls-bar,
+    body.theme-dark .viewer-nav-toolbar,
+    body.theme-dark .inline-smart-search-card,
+    body.theme-dark .note-freeform-box,
+    body.theme-dark .receipt-table th,
+    body.theme-dark .col-qty,
+    body.theme-dark tr.empty-auto-row,
+    body.theme-dark .invoices-view-toggle,
+    body.theme-dark .note-photo-thumb-card,
+    body.theme-dark .backup-folder-row,
+    body.theme-dark .link-existing-invoice-row {
+      background: #0f172a;
+      border-color: #334155;
+      color: var(--text);
+    }
+
+    body.theme-dark .suggestions-grid,
+    body.theme-dark .receipt-preview-actions,
+    body.theme-dark .suggestions-qty-bar,
+    body.theme-dark .viewer-ctrl-btn,
+    body.theme-dark .crop-tool-btn,
+    body.theme-dark .sugg-pill-btn,
+    body.theme-dark .qty-quick-btn,
+    body.theme-dark .action-btn,
+    body.theme-dark .mini-action-btn,
+    body.theme-dark .copyable-text-box,
+    body.theme-dark .backup-paste-area,
+    body.theme-dark .note-title-input,
+    body.theme-dark .history-search-input,
+    body.theme-dark .inline-smart-search-input,
+    body.theme-dark .smart-search-tab,
+    body.theme-dark .smart-item-pick-row,
+    body.theme-dark .smart-result-card,
+    body.theme-dark .word-chip,
+    body.theme-dark .suggestion-card,
+    body.theme-dark .variant-option-btn,
+    body.theme-dark .copy-format-tab {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--text);
+    }
+
+    body.theme-dark .name-cell-area,
+    body.theme-dark .qty-cell-input,
+    body.theme-dark .note-freeform-area,
+    body.theme-dark .receipt-table th,
+    body.theme-dark .sheet-footer {
+      color: var(--text);
+      border-color: #334155;
+    }
+
+    body.theme-dark .name-cell-area:focus,
+    body.theme-dark .qty-cell-input:focus {
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    body.theme-dark .sugg-pill-btn.is-active,
+    body.theme-dark .qty-quick-btn.is-active,
+    body.theme-dark .crop-tool-btn.is-active,
+    body.theme-dark .copy-format-tab.is-active,
+    body.theme-dark .smart-search-tab.is-active {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    body.theme-dark .history-card.is-active {
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    body.theme-dark .receipt-preview-body {
+      background: #020617;
+    }
+
+    body.theme-dark .sheet-footer {
+      border-top-color: #475569;
+    }
+
+    body.theme-dark #cropInvoiceTitleInput,
+    body.theme-dark #viewerInvoiceTitleInput {
+      background: #1e293b;
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    body.theme-dark.receipt-always-white .thermal-sheet,
+    body.theme-dark.receipt-always-white .receipt-half {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .receipt-table th,
+    body.theme-dark.receipt-always-white .col-qty,
+    body.theme-dark.receipt-always-white .note-freeform-box,
+    body.theme-dark.receipt-always-white tr.empty-auto-row {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .name-cell-area,
+    body.theme-dark.receipt-always-white .qty-cell-input,
+    body.theme-dark.receipt-always-white .note-freeform-area,
+    body.theme-dark.receipt-always-white .sheet-footer {
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .note-freeform-label {
+      color: #475569;
+    }
   </style>
   <style id="dynamicPrintPageStyle"></style>
 </head>
@@ -2695,17 +3468,17 @@
   <!-- نسخة الطباعة الحرارية الدقيقة 58mm / 80mm (معزولة للطباعة فقط) -->
   <div id="printOnlyReceipt" class="print-only-sheet" aria-hidden="true"></div>
 
-  <!-- شريط علوي مضغوط -->
+  <!-- شريط علوي مضغوط ومتغير حسب القسم النشط -->
   <header class="no-print app-header">
     <div class="app-header-inner">
       <div class="brand-group">
-        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 58mm / 80mm" class="icon-btn" aria-label="طباعة">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button type="button" id="headerPrintBtn" onclick="printCurrentNote()" title="طباعة 58mm / 80mm" class="icon-btn editor-only-header" aria-label="طباعة">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z"/>
           </svg>
         </button>
-        <span class="brand-title">نواقص العزي</span>
-        <span id="totalItemsBadge" class="pill-badge" title="عدد الأصناف في الملاحظة الحالية">0</span>
+        <span id="headerBrandTitle" class="brand-title">نواقص العزي</span>
+        <span id="totalItemsBadge" class="pill-badge editor-only-header" title="عدد الأصناف في الملاحظة الحالية">0</span>
       </div>
 
       <div class="header-actions">
@@ -2713,16 +3486,20 @@
           تثبيت
         </button>
 
-        <button type="button" id="headerBackupBtn" onclick="openBackupModal()" class="btn-chip" title="النسخ الاحتياطي والاستعادة">
-          نسخ احتياطي
-        </button>
-        <input type="file" id="restoreFilePicker" accept=".json,application/json,text/plain" class="hidden" onchange="handleRestoreFileSelected(event)" />
-
-        <button type="button" onclick="toggleSuggestionsBox()" class="btn-chip btn-chip-amber">
+        <button type="button" id="headerSuggestionsBtn" onclick="toggleSuggestionsBox()" class="btn-chip btn-chip-amber editor-only-header">
           الاقتراحات (<span id="savedCountBadge">0</span>)
         </button>
 
-        <button type="button" id="headerClearBtn" onclick="confirmClearReceipt()" title="تفريغ جدول الإيصال الحالي" class="btn-chip btn-chip-danger">
+        <button type="button" id="headerBackupBtn" onclick="openBackupModal()" class="btn-chip" title="النسخ الاحتياطي والاستعادة">
+          نسخ احتياطي
+        </button>
+        <input type="file" id="restoreFilePicker" accept=".zip,.json,application/zip,application/json,text/plain" class="hidden" onchange="handleRestoreFileSelected(event)" />
+
+        <button type="button" id="headerSettingsBtn" onclick="openSettingsModal()" class="btn-chip" title="الإعدادات والمظهر والخط">
+          الإعدادات
+        </button>
+
+        <button type="button" id="headerClearBtn" onclick="confirmClearReceipt()" title="تفريغ جدول الإيصال الحالي" class="btn-chip btn-chip-danger editor-only-header">
           تفريغ
         </button>
       </div>
@@ -2772,6 +3549,10 @@
         <button type="button" id="suggFilter_pinned" onclick="setSuggestionsFilter('pinned')" class="sugg-pill-btn">المثبتة ★</button>
         <button type="button" id="suggFilter_missing" onclick="setSuggestionsFilter('missing')" class="sugg-pill-btn">غير مضافة</button>
         <button type="button" id="suggFilter_variants" onclick="setSuggestionsFilter('variants')" class="sugg-pill-btn">أنواع متعددة</button>
+        <button type="button" id="suggFilter_cat_dairy" onclick="setSuggestionsFilter('cat_dairy')" class="sugg-pill-btn">ألبان ومشروبات</button>
+        <button type="button" id="suggFilter_cat_grocery" onclick="setSuggestionsFilter('cat_grocery')" class="sugg-pill-btn">تموينية وبقوليات</button>
+        <button type="button" id="suggFilter_cat_clean" onclick="setSuggestionsFilter('cat_clean')" class="sugg-pill-btn">منظفات وعناية</button>
+        <button type="button" id="suggFilter_cat_other" onclick="setSuggestionsFilter('cat_other')" class="sugg-pill-btn">أخرى</button>
       </div>
       <div id="suggestionsQtyBar" class="suggestions-qty-bar" aria-label="اختيار الكمية السريعة">
         <span style="font-size:11px;font-weight:700;color:#475569;flex-shrink:0;">الكمية:</span>
@@ -2780,6 +3561,12 @@
         <button type="button" id="suggQty_3" onclick="setSuggestionsQuickQty(3)" class="qty-quick-btn">3×</button>
         <button type="button" id="suggQty_5" onclick="setSuggestionsQuickQty(5)" class="qty-quick-btn">5×</button>
         <button type="button" id="suggQty_10" onclick="setSuggestionsQuickQty(10)" class="qty-quick-btn">10×</button>
+      </div>
+      <div id="frequentBatchBar" class="hidden" style="padding:5px 8px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;">
+        <span style="font-size:11px;font-weight:700;color:#065f46;">إضافة سريعة للأصناف المتكررة غير المضافة:</span>
+        <button type="button" id="addAllFrequentItemsBtn" onclick="batchAddFrequentItemsToNote()" class="btn-chip btn-chip-primary" style="min-height:30px;padding:2px 10px;font-size:11px;">
+          + إضافة المتكرر دفعة واحدة
+        </button>
       </div>
       <div id="suggestionsBoxGrid" class="suggestions-grid custom-scroll"></div>
     </div>
@@ -2867,19 +3654,30 @@
         <p id="backupSummaryInfo" style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;"></p>
 
         <div class="backup-section-box">
-          <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px;">تصدير نسخة احتياطية كاملة (JSON)</div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px;">تصدير نسخة احتياطية (JSON)</div>
           <div style="font-size:11px;color:#047857;font-weight:700;margin-bottom:6px;">
             مجلد الحفظ الموحد: Download/مجلد النواقص (صور النواقص • صور الفواتير • النسخ الاحتياطية)
           </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;margin-bottom:6px;cursor:pointer;">
+            <input type="checkbox" id="backupIncludeImagesChk" checked onchange="updateBackupPayloadEstimateHint()" />
+            <span>تضمين صور الفواتير HD (ألغِ التحديد لنسخة خفيفة وسريعة للملاحظات فقط)</span>
+          </label>
+          <div id="backupPayloadSizeHint" style="font-size:10.5px;font-weight:700;color:var(--text-subtle);margin-bottom:6px;"></div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
             <button type="button" onclick="saveBackupToDevice()" class="btn-chip btn-chip-primary" style="min-height:36px;">
-              حفظ في مجلد النسخ
+              حفظ JSON
             </button>
             <button type="button" onclick="shareBackupFileAction()" class="btn-chip action-btn-share" style="min-height:36px;">
-              مشاركة الملف
+              مشاركة JSON
+            </button>
+            <button type="button" id="saveBackupZipBtn" onclick="saveBackupZipToDevice()" class="btn-chip btn-chip-emerald" style="min-height:36px;">
+              حفظ مضغوط (ZIP)
+            </button>
+            <button type="button" id="shareBackupZipBtn" onclick="shareBackupZipFileAction()" class="btn-chip btn-chip-amber" style="min-height:36px;">
+              مشاركة ZIP
             </button>
           </div>
-          <button type="button" onclick="copyBackupJsonText()" class="btn-chip" style="width:100%;margin-top:6px;min-height:32px;">
+          <button type="button" onclick="copyBackupJsonText()" class="btn-chip" style="width:100%;margin-top:6px;min-height:34px;">
             نسخ بيانات النسخة الاحتياطية للحافظة
           </button>
         </div>
@@ -2897,7 +3695,7 @@
             </label>
           </div>
           <button type="button" onclick="pickBackupFileForRestore()" class="btn-chip btn-chip-emerald" style="width:100%;min-height:36px;">
-            اختيار ملف النسخة (.json) من الجهاز
+            اختيار ملف النسخة (.zip أو .json) من الجهاز
           </button>
           <div id="appFolderBackupsBox" class="hidden" style="margin-top:8px;">
             <div style="font-size:11.5px;font-weight:700;color:#065f46;">ملفات النسخ في Download/مجلد النواقص/النسخ الاحتياطية:</div>
@@ -3018,24 +3816,39 @@
         <button type="button" onclick="cropRotate90()" class="crop-tool-btn">⟳ تدوير</button>
         <button type="button" onclick="cropRunAutoDetect()" class="crop-tool-btn is-active">تلقائي</button>
         <button type="button" onclick="cropResetFullFrame()" class="crop-tool-btn">كامل</button>
+        <button type="button" id="cropCompareHoldBtn" onclick="toggleCropCompareMode()" class="crop-tool-btn">قبل / بعد</button>
       </div>
-      <div style="padding:8px 10px 10px;background:#ffffff;overflow-y:auto;">
+      <div class="crop-studio-footer">
+        <div class="crop-mode-pills-bar" role="tablist" aria-label="نمط تحسين الفاتورة">
+          <button type="button" id="cropModeBtn_original" onclick="setCropEnhanceMode('original')" class="crop-tool-btn">أصلي</button>
+          <button type="button" id="cropModeBtn_hd" onclick="setCropEnhanceMode('hd')" class="crop-tool-btn is-active">توضيح HD</button>
+          <button type="button" id="cropModeBtn_bw" onclick="setCropEnhanceMode('bw')" class="crop-tool-btn">حبر / مسح ضوئي</button>
+        </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <input type="text" id="cropInvoiceTitleInput" class="note-title-input" maxlength="140"
-                 style="flex:1;height:34px;text-align:right;padding:4px 9px;"
+                 style="flex:1;height:36px;text-align:right;padding:4px 9px;"
                  placeholder="اسم الفاتورة (أو اتركه لاسم تلقائي)" aria-label="اسم الفاتورة" />
-          <button type="button" id="cropHdToggleBtn" onclick="toggleCropHdEnhance()" class="crop-tool-btn is-active" style="padding:0 10px;height:34px;flex-shrink:0;">
-            تحسين HD: مفعّل
+          <button type="button" id="cropHdToggleBtn" onclick="toggleCropHdEnhance()" class="crop-tool-btn is-active" style="padding:0 10px;height:36px;flex-shrink:0;">
+            النمط: توضيح HD
           </button>
         </div>
-        <div id="cropAutoTitleHint" style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:4px;"></div>
+        <div class="crop-meta-grid">
+          <input type="text" id="cropInvoiceSupplierInput" class="compact-meta-input" maxlength="80" placeholder="اسم المورد (اختياري)" aria-label="اسم المورد" />
+          <input type="text" id="cropInvoiceAmountInput" class="compact-meta-input" inputmode="decimal" maxlength="20" placeholder="المبلغ (اختياري)" aria-label="المبلغ" />
+          <select id="cropInvoiceStatusSelect" class="compact-meta-select" aria-label="حالة السداد">
+            <option value="">بدون حالة</option>
+            <option value="paid">مدفوعة ✓</option>
+            <option value="credit">آجل</option>
+          </select>
+        </div>
+        <div id="cropAutoTitleHint" style="font-size:10.5px;font-weight:700;color:#94a3b8;margin-top:4px;"></div>
         <label class="crop-export-toggle">
           <input type="checkbox" id="cropAutoExportHdCheckbox" checked />
           <span>حفظ نسخة HD تلقائياً في Download/مجلد النواقص/صور الفواتير</span>
         </label>
         <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-top:8px;">
-          <button type="button" onclick="closeInvoiceCropModal()" class="btn-chip" style="min-height:38px;">إلغاء</button>
-          <button type="button" id="cropSaveHdBtn" onclick="commitCroppedInvoiceHd()" class="btn-chip btn-chip-primary" style="min-height:38px;font-size:13px;">
+          <button type="button" onclick="closeInvoiceCropModal()" class="btn-chip" style="min-height:40px;">إلغاء</button>
+          <button type="button" id="cropSaveHdBtn" onclick="commitCroppedInvoiceHd()" class="btn-chip btn-chip-primary" style="min-height:40px;font-size:13px;">
             حفظ الفاتورة HD
           </button>
         </div>
@@ -3043,25 +3856,40 @@
     </div>
   </div>
 
-  <!-- نافذة عرض الفاتورة HD مع التكبير والتنقل وتعديل الاسم -->
+  <!-- نافذة عرض الفاتورة HD مع التكبير والتنقل وتعديل البيانات وملء الشاشة -->
   <div id="invoiceViewerModalBackdrop" onclick="closeInvoiceViewer()" class="no-print hidden modal-backdrop" style="z-index:53;">
     <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:520px;max-height:94dvh;" role="dialog" aria-modal="true" aria-labelledby="viewerModalHeading">
+      <button type="button" id="viewerImmersiveRestoreBtn" onclick="toggleViewerImmersiveMode()" class="viewer-immersive-restore-btn" aria-label="إظهار أدوات العارض">
+        إظهار الأدوات ⛶
+      </button>
       <div class="modal-head">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;">
           <span id="viewerInvoiceSerialBadge" class="pill-badge" style="background:rgba(255,255,255,0.2);color:#fff;border-color:transparent;">#1</span>
           <h3 id="viewerModalHeading" style="margin:0;font-size:14.5px;font-weight:700;">عرض الفاتورة HD</h3>
         </div>
-        <button type="button" onclick="closeInvoiceViewer()" class="modal-close-btn" aria-label="إغلاق والعودة">✕</button>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button type="button" id="viewerImmersiveBtn" onclick="toggleViewerImmersiveMode()" class="modal-close-btn" style="width:auto;padding:0 9px;font-size:11px;" aria-label="تبديل ملء الشاشة">⛶</button>
+          <button type="button" onclick="closeInvoiceViewer()" class="modal-close-btn" aria-label="إغلاق والعودة">✕</button>
+        </div>
       </div>
-      <div style="padding:7px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+      <div class="viewer-meta-panel" style="padding:7px 10px;background:var(--surface-muted);border-bottom:1px solid var(--border);">
         <div style="display:flex;align-items:center;gap:6px;">
           <input type="text" id="viewerInvoiceTitleInput" class="note-title-input" maxlength="140"
                  style="flex:1;height:32px;text-align:right;padding:2px 8px;" aria-label="تعديل اسم الفاتورة" />
-          <button type="button" onclick="saveViewerInvoiceTitle()" class="btn-chip btn-chip-primary" style="min-height:32px;padding:2px 10px;">
-            حفظ الاسم
+          <button type="button" onclick="saveViewerInvoiceTitle()" class="btn-chip btn-chip-primary" style="min-height:34px;padding:2px 10px;">
+            حفظ
           </button>
         </div>
-        <div id="viewerInvoiceMetaLabel" style="font-size:10.5px;font-weight:700;color:#64748b;margin-top:3px;"></div>
+        <div class="crop-meta-grid">
+          <input type="text" id="viewerInvoiceSupplierInput" class="compact-meta-input" maxlength="80" placeholder="المورد..." aria-label="المورد" />
+          <input type="text" id="viewerInvoiceAmountInput" class="compact-meta-input" inputmode="decimal" maxlength="20" placeholder="المبلغ..." aria-label="المبلغ" />
+          <select id="viewerInvoiceStatusSelect" class="compact-meta-select" aria-label="حالة السداد">
+            <option value="">بدون حالة</option>
+            <option value="paid">مدفوعة ✓</option>
+            <option value="credit">آجل</option>
+          </select>
+        </div>
+        <div id="viewerInvoiceMetaLabel" style="font-size:10.5px;font-weight:700;color:var(--text-subtle);margin-top:3px;"></div>
       </div>
       <div id="viewerImageStage" class="viewer-hd-body">
         <img id="viewerInvoiceHdImg" class="viewer-hd-img" alt="صورة الفاتورة HD" />
@@ -3078,12 +3906,12 @@
           <button type="button" id="viewerZoomInBtn" onclick="viewerZoomIn()" class="viewer-ctrl-btn" aria-label="تكبير">＋</button>
         </div>
       </div>
-      <div style="padding:8px 10px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;gap:5px;flex-wrap:wrap;">
-        <button type="button" onclick="saveActiveViewerInvoiceHd()" class="btn-chip btn-chip-primary" style="flex:1;min-height:36px;">حفظ HD</button>
-        <button type="button" onclick="recropActiveViewerInvoice()" class="btn-chip btn-chip-amber" style="flex:1;min-height:36px;">اقتصاص</button>
-        <button type="button" onclick="shareActiveViewerInvoice()" class="btn-chip action-btn-share" style="flex:1;min-height:36px;">مشاركة</button>
-        <button type="button" id="viewerDetachFromNoteBtn" onclick="detachActiveViewerPhotoFromNote()" class="btn-chip hidden" style="flex:1;min-height:36px;">إزالة من الملاحظة</button>
-        <button type="button" onclick="deleteActiveViewerInvoice()" class="btn-chip btn-chip-danger" style="flex:1;min-height:36px;">حذف</button>
+      <div class="viewer-bottom-actions" style="padding:8px 10px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" onclick="saveActiveViewerInvoiceHd()" class="btn-chip btn-chip-primary" style="flex:1;min-height:38px;">حفظ HD</button>
+        <button type="button" onclick="recropActiveViewerInvoice()" class="btn-chip btn-chip-amber" style="flex:1;min-height:38px;">اقتصاص</button>
+        <button type="button" onclick="shareActiveViewerInvoice()" class="btn-chip action-btn-share" style="flex:1;min-height:38px;">مشاركة</button>
+        <button type="button" id="viewerDetachFromNoteBtn" onclick="detachActiveViewerPhotoFromNote()" class="btn-chip hidden" style="flex:1;min-height:38px;">إزالة من الملاحظة</button>
+        <button type="button" onclick="deleteActiveViewerInvoice()" class="btn-chip btn-chip-danger" style="flex:1;min-height:38px;">حذف</button>
       </div>
     </div>
   </div>
@@ -3102,6 +3930,113 @@
   <input type="file" id="invoiceFallbackFileInput" accept="image/*" class="hidden" onchange="handleInvoiceFallbackFileSelected(event)" />
   <input type="file" id="invoiceMultiFallbackFileInput" accept="image/*" multiple class="hidden" onchange="handleInvoiceMultiFallbackFilesSelected(event)" />
 
+  <!-- نافذة الإعدادات الموحدة (المظهر، الخط، اسم البقالة، التذييل، الورق الافتراضي) -->
+  <div id="settingsModalBackdrop" onclick="closeSettingsModal()" class="no-print hidden modal-backdrop" style="z-index:56;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:430px;" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-head">
+        <h3 id="settingsModalTitle" style="margin:0;font-size:15px;font-weight:700;">الإعدادات والمظهر</h3>
+        <button type="button" onclick="closeSettingsModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll">
+        <div class="settings-group">
+          <span class="settings-label">المظهر (الوضع الليلي)</span>
+          <div class="settings-choice-row" role="radiogroup" aria-label="اختيار المظهر">
+            <button type="button" id="setThemeBtn_auto" onclick="selectSettingsTheme('auto')" class="sugg-pill-btn is-active">تلقائي</button>
+            <button type="button" id="setThemeBtn_light" onclick="selectSettingsTheme('light')" class="sugg-pill-btn">فاتح</button>
+            <button type="button" id="setThemeBtn_dark" onclick="selectSettingsTheme('dark')" class="sugg-pill-btn">ليلي داكن</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <span class="settings-label">حجم خط الجداول والملاحظات</span>
+          <div class="settings-choice-row is-two" role="radiogroup" aria-label="حجم الخط">
+            <button type="button" id="setFontBtn_normal" onclick="selectSettingsFontScale('normal')" class="sugg-pill-btn is-active">حجم قياسي</button>
+            <button type="button" id="setFontBtn_large" onclick="selectSettingsFontScale('large')" class="sugg-pill-btn">كبير ومريح</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <label for="settingsStoreNameInput" class="settings-label">اسم البقالة / المتجر على الإيصالات</label>
+          <input type="text" id="settingsStoreNameInput" class="settings-text-input" maxlength="60" placeholder="مثال: بقالة العزي" />
+        </div>
+
+        <div class="settings-group">
+          <label for="settingsFooterNoteInput" class="settings-label">ملاحظة تذييل الإيصال الحراري (اختياري)</label>
+          <input type="text" id="settingsFooterNoteInput" class="settings-text-input" maxlength="90" placeholder="مثال: شكراً لتسوقكم معنا" />
+        </div>
+
+        <div class="settings-group">
+          <span class="settings-label">مقاس الورق الحراري الافتراضي</span>
+          <div class="settings-choice-row is-two" role="radiogroup" aria-label="مقاس الورق الافتراضي">
+            <button type="button" id="setPaperBtn_58" onclick="selectSettingsPaperMm(58)" class="sugg-pill-btn is-active">58mm</button>
+            <button type="button" id="setPaperBtn_80" onclick="selectSettingsPaperMm(80)" class="sugg-pill-btn">80mm</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <span class="settings-label">مظهر ورقة الإيصال في الوضع الليلي</span>
+          <div class="settings-choice-row is-two" role="radiogroup" aria-label="لون ورقة الإيصال">
+            <button type="button" id="setKeepWhiteBtn_false" onclick="selectSettingsKeepReceiptWhite(false)" class="sugg-pill-btn is-active">يتبع المظهر الداكن</button>
+            <button type="button" id="setKeepWhiteBtn_true" onclick="selectSettingsKeepReceiptWhite(true)" class="sugg-pill-btn">ورق أبيض دائماً</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <span class="settings-label">تصنيف الأصناف المخصص للأقسام</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="text" id="settingsCustomCatKeyword" class="compact-meta-input" style="flex:1;" maxlength="40" placeholder="كلمة أو اسم صنف (مثال: اندومي)" aria-label="كلمة التصنيف المخصص" />
+            <select id="settingsCustomCatSelect" class="compact-meta-select" style="width:auto;min-width:120px;" aria-label="القسم">
+              <option value="cat_dairy">ألبان ومشروبات</option>
+              <option value="cat_grocery">تموينية وبقوليات</option>
+              <option value="cat_clean">منظفات وعناية</option>
+              <option value="cat_other">أخرى</option>
+            </select>
+            <button type="button" onclick="addCustomCategoryRule()" class="btn-chip btn-chip-primary" style="min-height:34px;padding:2px 10px;">+ إضافة</button>
+          </div>
+          <div id="settingsCustomCatList" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="settings-group">
+          <span class="settings-label">النسخ الاحتياطي وسلة المحذوفات</span>
+          <div class="settings-choice-row is-two">
+            <button type="button" onclick="closeSettingsModal(); openBackupModal();" class="btn-chip btn-chip-emerald" style="min-height:36px;">فتح النسخ الاحتياطي</button>
+            <button type="button" onclick="closeSettingsModal(); openTrashModal();" class="btn-chip btn-chip-amber" style="min-height:36px;">سلة المحذوفات</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button type="button" onclick="resetAppSettingsDefaults()" class="btn-chip" style="min-height:38px;">استعادة الافتراضي</button>
+          <button type="button" onclick="saveSettingsFromModal()" class="btn-chip btn-chip-primary" style="flex:1;min-height:38px;font-size:12.5px;">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة سجل تعديلات الملاحظة واستعادتها -->
+  <div id="noteRevisionsModalBackdrop" onclick="closeNoteRevisionsModal()" class="no-print hidden modal-backdrop" style="z-index:57;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:440px;max-height:85dvh;" role="dialog" aria-modal="true" aria-labelledby="noteRevisionsModalTitle">
+      <div class="modal-head">
+        <h3 id="noteRevisionsModalTitle" style="margin:0;font-size:15px;font-weight:700;">سجل تعديلات الملاحظة</h3>
+        <button type="button" onclick="closeNoteRevisionsModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="noteRevisionsList" class="modal-body custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- نافذة سلة المحذوفات والاسترجاع -->
+  <div id="trashModalBackdrop" onclick="closeTrashModal()" class="no-print hidden modal-backdrop" style="z-index:57;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:440px;max-height:85dvh;" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h3 id="trashModalTitle" style="margin:0;font-size:15px;font-weight:700;">سلة المحذوفات</h3>
+          <button type="button" id="emptyTrashBtn" onclick="emptyTrashConfirmed()" class="modal-close-btn hidden" style="width:auto;padding:0 9px;font-size:11px;background:rgba(225,29,72,0.85);">إفراغ السلة</button>
+        </div>
+        <button type="button" onclick="closeTrashModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="trashNotesList" class="modal-body custom-scroll"></div>
+    </div>
+  </div>
+
   <!-- نافذة تأكيد موحدة (لحذف ملاحظة أو تفريغ الإيصال) -->
   <div id="confirmModalBackdrop" onclick="closeConfirmModal()" class="no-print hidden modal-backdrop" style="z-index:58;">
     <div onclick="event.stopPropagation()" id="confirmModalDialog" class="modal-dialog is-danger" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
@@ -3110,7 +4045,7 @@
         <button type="button" onclick="closeConfirmModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body">
-        <p id="confirmModalMessage" style="margin:0;font-size:14px;font-weight:700;line-height:1.5;color:#1e293b;"></p>
+        <p id="confirmModalMessage" style="margin:0;font-size:14px;font-weight:700;line-height:1.5;"></p>
         <div class="confirm-actions">
           <button type="button" onclick="closeConfirmModal()" class="btn-chip">إلغاء</button>
           <button type="button" id="confirmModalApproveBtn" class="btn-chip btn-chip-danger" style="background:#e11d48;color:#fff;border-color:#e11d48;">تأكيد</button>
@@ -3122,6 +4057,7 @@
   <!-- إشعار خفيف -->
   <div id="toastBar" class="no-print toast-bar" role="status" aria-live="polite">
     <span id="toastMessage"></span>
+    <button type="button" id="toastActionBtn" class="toast-action-btn hidden">تراجع</button>
   </div>
 
   <!-- المحتوى الرئيسي -->
@@ -3200,12 +4136,43 @@
             حذف
           </button>
         </div>
+
+        <div class="note-status-strip">
+          <div class="note-mini-pill-group">
+            <button type="button" id="checklistModeBtn" onclick="toggleEditorChecklistMode()" class="note-mode-pill" title="تفعيل تأشير الأصناف المنجزة">
+              وضع التجهيز ✓
+            </button>
+            <span id="checklistProgressPill" class="checklist-progress-pill hidden">0 / 0</span>
+          </div>
+          <div class="note-mini-pill-group">
+            <button type="button" id="toggleSmartSearchBarBtn" onclick="toggleInlineSmartSearchCollapsed()" class="note-mode-pill" title="طي أو إظهار شريط البحث الذكي">
+              طي البحث ▲
+            </button>
+            <button type="button" id="editorRevisionsBtn" onclick="openNoteRevisionsModal()" class="note-mode-pill" title="سجل تعديلات هذه الملاحظة">
+              السجل
+            </button>
+            <button type="button" id="editorPinNoteBtn" onclick="toggleActiveNotePinned()" class="note-mode-pill" title="تثبيت الملاحظة أعلى القائمة">
+              ☆ تثبيت
+            </button>
+            <button type="button" id="editorDoneNoteBtn" onclick="toggleActiveNoteDoneStatus()" class="note-mode-pill" title="تحديد الملاحظة كمكتملة">
+              ✓ مكتملة
+            </button>
+          </div>
+        </div>
+        <div id="checklistProgressWrap" class="checklist-progress-wrap hidden">
+          <div id="checklistProgressText" class="checklist-progress-text">تم تجهيز 0 من 0 صنفاً</div>
+          <div class="checklist-progress-track">
+            <div id="checklistProgressFill" class="checklist-progress-fill"></div>
+          </div>
+        </div>
       </div>
+
+      <div id="rowInlineSmartHint" class="no-print row-inline-smart-hint hidden" role="status" aria-live="polite"></div>
 
       <!-- حالة فارغة إذا تم حذف كل الملاحظات -->
       <div id="emptyEditorState" class="no-print empty-editor-state hidden">
-        <p style="margin:0 0 8px;font-size:17px;font-weight:700;color:#0f172a;">لا توجد ملاحظة مفتوحة حالياً</p>
-        <p style="margin:0 0 16px;font-size:13.5px;color:#64748b;">أنشئ ملاحظة جديدة للبدء في الكتابة أو تصفّح قائمة الملاحظات.</p>
+        <p style="margin:0 0 8px;font-size:17px;font-weight:700;">لا توجد ملاحظة مفتوحة حالياً</p>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-subtle);">أنشئ ملاحظة جديدة للبدء في الكتابة أو تصفّح قائمة الملاحظات.</p>
         <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
           <button type="button" onclick="createNewNoteAndOpen()" class="btn-chip btn-chip-primary" style="min-height:44px;padding:6px 16px;">
             + إنشاء ملاحظة جديدة
@@ -3219,7 +4186,7 @@
       <!-- منطقة الإيصال الحراري (شقّان مستقلان، 4 أعمدة فقط) -->
       <div class="thermal-sheet" id="printableReceipt">
         <div class="print-note-banner">
-          <div class="print-store-name">بقالة العزي • قائمة النواقص</div>
+          <div id="printBannerStoreTitle" class="print-store-name">بقالة العزي • قائمة النواقص</div>
           <div class="print-note-meta-row">
             <span id="printNoteTitle">ملاحظة 1</span>
             <span id="printNoteSerial">#1</span>
@@ -3275,10 +4242,16 @@
       <section id="notePhotosSection" class="no-print note-photos-section hidden" aria-label="صور الفواتير المرفقة">
         <div class="note-photos-header">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:13px;font-weight:700;color:#0f172a;">صور الفواتير المرفقة</span>
+            <span style="font-size:13px;font-weight:700;">صور الفواتير المرفقة</span>
             <span id="notePhotosCountBadge" class="pill-badge">0</span>
+            <button type="button" id="notePhotosCollapseBtn" onclick="toggleNotePhotosCollapsed()" class="note-mode-pill" aria-label="طي أو إظهار الصور المرفقة">
+              إخفاء ▾
+            </button>
           </div>
           <div class="note-photos-actions-row">
+            <button type="button" id="noteShareBundleBtn" onclick="shareActiveNoteWithPhotos()" class="btn-chip action-btn-share hidden" style="min-height:32px;padding:2px 10px;">
+              مشاركة مع الصور
+            </button>
             <button type="button" id="noteAddMultiPhotosBtn" onclick="addMultiplePhotosToActiveNote()" class="btn-chip btn-chip-primary" style="min-height:32px;padding:2px 10px;">
               + إضافة صور
             </button>
@@ -3291,17 +4264,19 @@
           </div>
         </div>
 
-        <div id="noteBatchImportProgress" class="batch-progress-box hidden" role="status" aria-live="polite">
-          <div id="noteBatchProgressText" style="font-size:11.5px;font-weight:700;color:#065f46;">جارٍ تجهيز الصور...</div>
-          <div class="batch-progress-track">
-            <div id="noteBatchProgressFill" class="batch-progress-fill"></div>
+        <div id="notePhotosCollapsibleBody">
+          <div id="noteBatchImportProgress" class="batch-progress-box hidden" role="status" aria-live="polite">
+            <div id="noteBatchProgressText" style="font-size:11.5px;font-weight:700;color:#065f46;">جارٍ تجهيز الصور...</div>
+            <div class="batch-progress-track">
+              <div id="noteBatchProgressFill" class="batch-progress-fill"></div>
+            </div>
           </div>
-        </div>
 
-        <div id="notePhotosThumbGrid" class="note-photos-thumb-grid"></div>
-        <p id="notePhotosEmptyHint" style="margin:4px 0 0;font-size:11.5px;color:#64748b;text-align:center;">
-          يمكنك إرفاق عدة صور فواتير دفعة واحدة أو التقاط فاتورة جديدة لهذه الملاحظة.
-        </p>
+          <div id="notePhotosThumbGrid" class="note-photos-thumb-grid"></div>
+          <p id="notePhotosEmptyHint" style="margin:4px 0 0;font-size:11.5px;color:var(--text-subtle);text-align:center;">
+            يمكنك إرفاق عدة صور فواتير دفعة واحدة أو التقاط فاتورة جديدة لهذه الملاحظة.
+          </p>
+        </div>
       </section>
     </section>
 
@@ -3310,15 +4285,21 @@
       <div class="history-header-card">
         <div class="history-title-bar">
           <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
-            <h1 style="margin:0;font-size:14.5px;font-weight:700;color:#0f172a;">الملاحظات</h1>
-            <p id="historySummaryLabel" style="margin:0;font-size:11px;color:#64748b;">الأحدث تعديلًا أولًا</p>
+            <h1 style="margin:0;font-size:14.5px;font-weight:700;">الملاحظات</h1>
+            <p id="historySummaryLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">الأحدث تعديلًا أولًا</p>
           </div>
-          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:wrap;">
             <button type="button" onclick="createNewNoteAndOpen(true)" class="btn-chip btn-chip-primary" style="min-height:32px;padding:2px 10px;">
               + ملاحظة جديدة
             </button>
             <button type="button" id="historyOpenActiveNoteBtn" onclick="switchView('editor')" class="btn-chip btn-chip-emerald" style="min-height:32px;padding:2px 10px;">
               الملاحظة الحالية
+            </button>
+            <button type="button" id="historyMultiSelectBtn" onclick="toggleHistoryMultiSelectMode()" class="btn-chip" style="min-height:34px;padding:2px 10px;">
+              تحديد
+            </button>
+            <button type="button" id="openTrashBtn" onclick="openTrashModal()" class="btn-chip" style="min-height:34px;padding:2px 10px;">
+              المحذوفات (<span id="trashCountBadge">0</span>)
             </button>
           </div>
         </div>
@@ -3339,7 +4320,20 @@
           <button type="button" id="notesSortBtn_updated_desc" onclick="setNotesSortMode('updated_desc')" class="sugg-pill-btn is-active">الأحدث تعديلًا</button>
           <button type="button" id="notesSortBtn_updated_asc" onclick="setNotesSortMode('updated_asc')" class="sugg-pill-btn">الأقدم</button>
           <button type="button" id="notesSortBtn_title" onclick="setNotesSortMode('title')" class="sugg-pill-btn">العنوان أ-ي</button>
+          <button type="button" id="notesSortBtn_pinned" onclick="setNotesSortMode('pinned')" class="sugg-pill-btn">المثبتة ★</button>
           <button type="button" id="notesSortBtn_with_photos" onclick="setNotesSortMode('with_photos')" class="sugg-pill-btn">بها صور فواتير</button>
+          <button type="button" id="notesSortBtn_done" onclick="setNotesSortMode('done')" class="sugg-pill-btn">مكتملة ✓</button>
+          <button type="button" id="notesSortBtn_today" onclick="setNotesSortMode('today')" class="sugg-pill-btn">اليوم</button>
+        </div>
+      </div>
+
+      <div id="historyMultiSelectBar" class="history-batch-bar hidden" role="toolbar" aria-label="إجراءات الملاحظات المحددة">
+        <span id="historySelectedCountLabel" style="font-size:12px;font-weight:700;">تم تحديد 0</span>
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+          <button type="button" onclick="selectAllVisibleHistoryNotes()" class="mini-action-btn">تحديد الكل</button>
+          <button type="button" onclick="shareSelectedHistoryNotes()" class="mini-action-btn share">مشاركة المحددة</button>
+          <button type="button" onclick="deleteSelectedHistoryNotes()" class="mini-action-btn delete">حذف المحددة</button>
+          <button type="button" onclick="toggleHistoryMultiSelectMode()" class="mini-action-btn">إلغاء</button>
         </div>
       </div>
 
@@ -3350,8 +4344,8 @@
         <svg width="46" height="46" fill="none" stroke="#0d7a5f" stroke-width="1.6" viewBox="0 0 24 24" style="margin:0 auto 10px;display:block;">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/>
         </svg>
-        <p id="historyEmptyTitle" style="margin:0 0 6px;font-size:17px;font-weight:700;color:#0f172a;">لا توجد ملاحظات محفوظة بعد</p>
-        <p id="historyEmptySubtitle" style="margin:0 0 16px;font-size:13.5px;color:#64748b;">ابدأ بإنشاء أول ملاحظة لحفظ أصنافك وملاحظاتك تلقائياً.</p>
+        <p id="historyEmptyTitle" style="margin:0 0 6px;font-size:17px;font-weight:700;">لا توجد ملاحظات محفوظة بعد</p>
+        <p id="historyEmptySubtitle" style="margin:0 0 16px;font-size:13.5px;color:var(--text-subtle);">ابدأ بإنشاء أول ملاحظة لحفظ أصنافك وملاحظاتك تلقائياً.</p>
         <button type="button" id="historyEmptyActionBtn" onclick="createNewNoteAndOpen()" class="btn-chip btn-chip-primary" style="min-height:44px;padding:6px 18px;">
           إنشاء أول ملاحظة
         </button>
@@ -3363,8 +4357,8 @@
       <div class="history-header-card">
         <div class="history-title-bar">
           <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
-            <h1 style="margin:0;font-size:14.5px;font-weight:700;color:#0f172a;">صور الفواتير</h1>
-            <p id="invoicesTotalCountLabel" style="margin:0;font-size:11px;color:#64748b;">مرتبة حسب الأحدث أولاً</p>
+            <h1 style="margin:0;font-size:14.5px;font-weight:700;">صور الفواتير</h1>
+            <p id="invoicesTotalCountLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">مرتبة حسب الأحدث أولاً</p>
           </div>
           <div class="invoices-view-toggle" role="tablist" aria-label="نمط عرض الفواتير">
             <button type="button" id="invViewModeCardsBtn" onclick="setInvoicesViewMode('cards')" class="view-mode-pill is-active">بطاقات</button>
@@ -3397,7 +4391,7 @@
           </span>
           <input type="search" id="invoicesSearchInput" class="history-search-input"
                  oninput="handleInvoicesSearchInput()"
-                 placeholder="ابحث باسم الفاتورة أو #الرقم أو التاريخ..." aria-label="بحث في الفواتير" />
+                 placeholder="ابحث باسم الفاتورة أو المورد أو #الرقم..." aria-label="بحث في الفواتير" />
           <button type="button" id="clearInvoicesSearchBtn" onclick="clearInvoicesSearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
         </div>
 
@@ -3405,14 +4399,16 @@
           <button type="button" id="invSortBtn_newest" onclick="setInvoicesSortMode('newest')" class="sugg-pill-btn is-active">الأحدث أولاً</button>
           <button type="button" id="invSortBtn_oldest" onclick="setInvoicesSortMode('oldest')" class="sugg-pill-btn">الأقدم أولاً</button>
           <button type="button" id="invSortBtn_title" onclick="setInvoicesSortMode('title')" class="sugg-pill-btn">العنوان أ-ي</button>
+          <button type="button" id="invSortBtn_credit" onclick="setInvoicesSortMode('credit')" class="sugg-pill-btn">الآجلة</button>
         </div>
+        <div id="invoicesSummaryStats" class="invoices-summary-stats hidden"></div>
       </div>
 
       <div id="invoicesGalleryContainer" class="invoices-cards-list"></div>
 
       <div id="invoicesEmptyState" class="empty-editor-state hidden">
-        <p id="invoicesEmptyTitle" style="margin:0 0 6px;font-size:16px;font-weight:700;color:#0f172a;">لا توجد صور فواتير محفوظة بعد</p>
-        <p id="invoicesEmptySubtitle" style="margin:0 0 14px;font-size:12.5px;color:#64748b;">أضف صور الفواتير من الاستوديو دفعة واحدة أو التقط فاتورة بالكاميرا لحفظها بدقة HD.</p>
+        <p id="invoicesEmptyTitle" style="margin:0 0 6px;font-size:16px;font-weight:700;">لا توجد صور فواتير محفوظة بعد</p>
+        <p id="invoicesEmptySubtitle" style="margin:0 0 14px;font-size:12.5px;color:var(--text-subtle);">أضف صور الفواتير من الاستوديو دفعة واحدة أو التقط فاتورة بالكاميرا لحفظها بدقة HD.</p>
         <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
           <button type="button" onclick="pickNewInvoicePhoto()" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 16px;">
             + إضافة صور
@@ -3426,9 +4422,16 @@
 
   </main>
 
-  <!-- شريط التنقل السريع بأسهم الكيبورد فوق الكيبورد -->
-  <div id="cellNavBar" class="no-print hidden cell-nav-bar" role="toolbar" aria-label="أزرار التنقل بين الخانات">
+  <!-- شريط التنقل السريع وأدوات الصف فوق الكيبورد -->
+  <div id="cellNavBar" class="no-print hidden cell-nav-bar" role="toolbar" aria-label="أزرار التنقل وأدوات الصف">
     <div class="cell-nav-inner">
+      <div id="rowQuickToolsBar" class="cell-nav-quick-tools">
+        <button type="button" class="row-quick-btn" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="adjustActiveRowQty(-1)" aria-label="إنقاص الكمية">-1</button>
+        <button type="button" class="row-quick-btn" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="adjustActiveRowQty(1)" aria-label="زيادة الكمية">+1</button>
+        <button type="button" class="row-quick-btn" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="swapActiveRowSide()" aria-label="نقل للشق الآخر">⇄ نقل</button>
+        <button type="button" id="quickRowCheckBtn" class="row-quick-btn" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="toggleActiveRowChecked()" aria-label="تأشير تم الشراء">✓ تم</button>
+        <button type="button" class="row-quick-btn is-danger" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="deleteActiveRow()" aria-label="حذف السطر">🗑 حذف</button>
+      </div>
       <div class="cell-nav-arrows">
         <button type="button" class="cell-nav-btn" aria-label="أعلى"
                 onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"
@@ -3514,12 +4517,17 @@
 
     const WARM_BOOT_SNAPSHOT_KEY = "smart_notes_warm_boot_v1";
     const ITEM_STATS_STORAGE_KEY = "thermal_80mm_item_stats_v1";
+    const APP_SETTINGS_KEY = "smart_notes_app_settings_v1";
+    const SMART_SEARCH_COLLAPSED_KEY = "smart_notes_search_collapsed_v1";
+    const REVISION_MAX_ITEMS = 10;
+    const TRASH_MAX_ITEMS = 25;
 
     let dbInstance = null;
     let dbOpenPromise = null;
     let useLocalFallback = false;
 
     let allNotes = [];
+    let trashedNotes = [];
     let activeNoteId = null;
     let lastSerialNumber = 0;
 
@@ -3531,8 +4539,8 @@
     let suggestionsMultiAdd = false;
     let suggestionsSearchDebounceTimer = null;
     let itemStatsSaveTimer = null;
-    let rightRows = [{ name: "", qty: "" }];
-    let leftRows = [{ name: "", qty: "" }];
+    let rightRows = [{ name: "", qty: "", checked: false }];
+    let leftRows = [{ name: "", qty: "", checked: false }];
     let activeTarget = { side: "right", index: 0 };
     let activeVariantGroup = null;
     let manageMode = false;
@@ -3543,6 +4551,23 @@
     let notesSortMode = "updated_desc";
     const viewScrollPositions = { editor: 0, history: 0, invoices: 0 };
 
+    let appSettings = {
+      themeMode: "auto",
+      fontScale: "normal",
+      storeName: "بقالة العزي",
+      footerNote: "",
+      defaultPaperMm: 58,
+      keepReceiptWhite: false,
+      customCategoryRules: []
+    };
+    let settingsModalDraft = null;
+    let editorChecklistMode = false;
+    let notePhotosCollapsed = false;
+    let smartSearchCollapsed = false;
+    let historyMultiSelectMode = false;
+    const selectedHistoryNoteIds = new Set();
+    let lastVisibleHistoryNoteIds = [];
+
     let saveDebounceTimer = null;
     let smartSearchDebounceTimer = null;
     let historySearchDebounceTimer = null;
@@ -3551,6 +4576,7 @@
     let historyRenderDirty = true;
     let invoicesRenderDirty = true;
     let toastTimer = null;
+    let toastActionHandler = null;
     let pendingConfirmAction = null;
     let nativeAppReadyNotified = false;
 
@@ -3618,6 +4644,266 @@
     function syncWarmBootCounts() {
       saveWarmBootSnapshot();
     }
+
+    /* ---------------- الإعدادات الموحدة والمظهر والخط واسم المتجر ---------------- */
+
+    function getEffectiveStoreName() {
+      const clean = String((appSettings && appSettings.storeName) || "").trim();
+      return clean || "بقالة العزي";
+    }
+
+    function getEffectiveFooterNote() {
+      return String((appSettings && appSettings.footerNote) || "").trim();
+    }
+
+    function isSystemDarkMode() {
+      try {
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function sanitizeCustomCategoryRules(rawRules) {
+      if (!Array.isArray(rawRules)) return [];
+      const validCats = new Set(["cat_dairy", "cat_grocery", "cat_clean", "cat_other"]);
+      const out = [];
+      const seen = new Set();
+      for (const rule of rawRules) {
+        if (!rule || typeof rule !== "object") continue;
+        const keyword = String(rule.keyword || "").trim().slice(0, 40);
+        const cat = validCats.has(rule.cat) ? rule.cat : "cat_other";
+        const norm = normalizeArabic(keyword);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        out.push({ keyword, cat });
+        if (out.length >= 60) break;
+      }
+      return out;
+    }
+
+    function normalizeAppSettings(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      const theme = src.themeMode === "light" || src.themeMode === "dark" ? src.themeMode : "auto";
+      const font = src.fontScale === "large" ? "large" : "normal";
+      const storeName = String(src.storeName ?? "بقالة العزي").trim().slice(0, 60) || "بقالة العزي";
+      const footerNote = String(src.footerNote ?? "").trim().slice(0, 90);
+      const paperMm = Number(src.defaultPaperMm) >= 70 ? 80 : getPreferredPaperWidthMm();
+      const keepReceiptWhite = Boolean(src.keepReceiptWhite);
+      const customCategoryRules = sanitizeCustomCategoryRules(src.customCategoryRules);
+      return { themeMode: theme, fontScale: font, storeName, footerNote, defaultPaperMm: paperMm, keepReceiptWhite, customCategoryRules };
+    }
+
+    function loadAppSettings() {
+      try {
+        const raw = localStorage.getItem(APP_SETTINGS_KEY);
+        if (raw) {
+          appSettings = normalizeAppSettings(JSON.parse(raw));
+          return;
+        }
+      } catch (_) {}
+      appSettings = normalizeAppSettings({ defaultPaperMm: getPreferredPaperWidthMm() });
+    }
+
+    function saveAppSettingsStorage() {
+      try {
+        localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(appSettings));
+      } catch (_) {}
+      idbSetMeta("appSettings", appSettings).catch(() => {});
+    }
+
+    function applyAppSettings() {
+      const isDark = appSettings.themeMode === "dark" || (appSettings.themeMode === "auto" && isSystemDarkMode());
+      if (document.body) {
+        document.body.classList.toggle("theme-dark", isDark);
+        document.body.classList.toggle("font-large", appSettings.fontScale === "large");
+        document.body.classList.toggle("receipt-always-white", Boolean(appSettings.keepReceiptWhite));
+      }
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute("content", isDark ? "#0f172a" : "#0d7a5f");
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.setDarkThemeAppearance === "function") {
+        try {
+          window.AndroidBridge.setDarkThemeAppearance(Boolean(isDark));
+        } catch (_) {}
+      }
+      const storeBanner = document.getElementById("printBannerStoreTitle");
+      if (storeBanner) {
+        storeBanner.textContent = `${getEffectiveStoreName()} • قائمة النواقص`;
+      }
+      requestAnimationFrame(() => {
+        if (typeof recomputeAllCellHeights === "function") recomputeAllCellHeights();
+      });
+    }
+
+    function updateSettingsModalButtons() {
+      const draft = settingsModalDraft || appSettings;
+      ["auto", "light", "dark"].forEach((t) => {
+        const btn = document.getElementById(`setThemeBtn_${t}`);
+        if (btn) btn.classList.toggle("is-active", draft.themeMode === t);
+      });
+      ["normal", "large"].forEach((f) => {
+        const btn = document.getElementById(`setFontBtn_${f}`);
+        if (btn) btn.classList.toggle("is-active", draft.fontScale === f);
+      });
+      [58, 80].forEach((mm) => {
+        const btn = document.getElementById(`setPaperBtn_${mm}`);
+        if (btn) btn.classList.toggle("is-active", Number(draft.defaultPaperMm) === mm);
+      });
+      [false, true].forEach((kw) => {
+        const btn = document.getElementById(`setKeepWhiteBtn_${kw}`);
+        if (btn) btn.classList.toggle("is-active", Boolean(draft.keepReceiptWhite) === kw);
+      });
+    }
+
+    function getCategoryDisplayName(cat) {
+      if (cat === "cat_dairy") return "ألبان ومشروبات";
+      if (cat === "cat_grocery") return "تموينية وبقوليات";
+      if (cat === "cat_clean") return "منظفات وعناية";
+      return "أخرى";
+    }
+
+    function renderSettingsCustomCatList() {
+      const listEl = document.getElementById("settingsCustomCatList");
+      if (!listEl) return;
+      const draft = settingsModalDraft || appSettings;
+      const rules = Array.isArray(draft.customCategoryRules) ? draft.customCategoryRules : [];
+      if (rules.length === 0) {
+        listEl.innerHTML = `<span style="font-size:11px;color:var(--text-subtle);">لا توجد قواعد تصنيف مخصصة بعد.</span>`;
+        return;
+      }
+      listEl.innerHTML = "";
+      rules.forEach((r, idx) => {
+        const row = document.createElement("div");
+        row.className = "custom-cat-rule-row";
+        row.innerHTML = `
+          <span><strong>${escapeHtml(r.keyword)}</strong> ← ${escapeHtml(getCategoryDisplayName(r.cat))}</span>
+          <button type="button" class="mini-action-btn delete" style="min-height:26px;padding:1px 8px;">حذف</button>
+        `;
+        row.querySelector("button").onclick = () => removeCustomCategoryRule(idx);
+        listEl.appendChild(row);
+      });
+    }
+
+    function openSettingsModal() {
+      settingsModalDraft = {
+        ...appSettings,
+        customCategoryRules: Array.isArray(appSettings.customCategoryRules) ? [...appSettings.customCategoryRules] : []
+      };
+      const storeInput = document.getElementById("settingsStoreNameInput");
+      const footerInput = document.getElementById("settingsFooterNoteInput");
+      const kwInput = document.getElementById("settingsCustomCatKeyword");
+      if (storeInput) storeInput.value = settingsModalDraft.storeName || "بقالة العزي";
+      if (footerInput) footerInput.value = settingsModalDraft.footerNote || "";
+      if (kwInput) kwInput.value = "";
+      updateSettingsModalButtons();
+      renderSettingsCustomCatList();
+      const backdrop = document.getElementById("settingsModalBackdrop");
+      if (backdrop) backdrop.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      const backdrop = document.getElementById("settingsModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+      settingsModalDraft = null;
+    }
+
+    function selectSettingsTheme(mode) {
+      if (!settingsModalDraft) settingsModalDraft = { ...appSettings };
+      settingsModalDraft.themeMode = mode === "light" || mode === "dark" ? mode : "auto";
+      updateSettingsModalButtons();
+    }
+
+    function selectSettingsFontScale(scale) {
+      if (!settingsModalDraft) settingsModalDraft = { ...appSettings };
+      settingsModalDraft.fontScale = scale === "large" ? "large" : "normal";
+      updateSettingsModalButtons();
+    }
+
+    function selectSettingsPaperMm(mm) {
+      if (!settingsModalDraft) settingsModalDraft = { ...appSettings };
+      settingsModalDraft.defaultPaperMm = Number(mm) >= 70 ? 80 : 58;
+      updateSettingsModalButtons();
+    }
+
+    function selectSettingsKeepReceiptWhite(keepWhite) {
+      if (!settingsModalDraft) settingsModalDraft = { ...appSettings };
+      settingsModalDraft.keepReceiptWhite = Boolean(keepWhite);
+      updateSettingsModalButtons();
+    }
+
+    function addCustomCategoryRule() {
+      if (!settingsModalDraft) settingsModalDraft = { ...appSettings, customCategoryRules: [...(appSettings.customCategoryRules || [])] };
+      const kwEl = document.getElementById("settingsCustomCatKeyword");
+      const catEl = document.getElementById("settingsCustomCatSelect");
+      const keyword = String((kwEl && kwEl.value) || "").trim().slice(0, 40);
+      const cat = String((catEl && catEl.value) || "cat_grocery");
+      if (!keyword) {
+        showToast("أدخل كلمة أو اسم صنف أولاً");
+        return;
+      }
+      const nextRules = sanitizeCustomCategoryRules([...(settingsModalDraft.customCategoryRules || []), { keyword, cat }]);
+      settingsModalDraft.customCategoryRules = nextRules;
+      if (kwEl) kwEl.value = "";
+      renderSettingsCustomCatList();
+      showToast(`تمت إضافة قاعدة: ${keyword}`);
+    }
+
+    function removeCustomCategoryRule(idx) {
+      if (!settingsModalDraft) settingsModalDraft = { ...appSettings, customCategoryRules: [...(appSettings.customCategoryRules || [])] };
+      const rules = Array.isArray(settingsModalDraft.customCategoryRules) ? [...settingsModalDraft.customCategoryRules] : [];
+      if (idx >= 0 && idx < rules.length) {
+        rules.splice(idx, 1);
+        settingsModalDraft.customCategoryRules = rules;
+        renderSettingsCustomCatList();
+      }
+    }
+
+    function saveSettingsFromModal() {
+      const draft = settingsModalDraft || { ...appSettings };
+      const storeInput = document.getElementById("settingsStoreNameInput");
+      const footerInput = document.getElementById("settingsFooterNoteInput");
+      appSettings = normalizeAppSettings({
+        ...draft,
+        storeName: storeInput ? storeInput.value : draft.storeName,
+        footerNote: footerInput ? footerInput.value : draft.footerNote,
+        customCategoryRules: draft.customCategoryRules
+      });
+      setPreferredPaperWidthMm(appSettings.defaultPaperMm);
+      saveAppSettingsStorage();
+      applyAppSettings();
+      closeSettingsModal();
+      showToast("تم حفظ الإعدادات وتطبيقها");
+    }
+
+    function resetAppSettingsDefaults() {
+      appSettings = normalizeAppSettings({
+        themeMode: "auto",
+        fontScale: "normal",
+        storeName: "بقالة العزي",
+        footerNote: "",
+        defaultPaperMm: 58,
+        keepReceiptWhite: false,
+        customCategoryRules: []
+      });
+      setPreferredPaperWidthMm(58);
+      saveAppSettingsStorage();
+      applyAppSettings();
+      openSettingsModal();
+      showToast("تمت استعادة الإعدادات الافتراضية");
+    }
+
+    try {
+      const sysMq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+      if (sysMq) {
+        const onSysThemeChange = () => {
+          if (appSettings.themeMode === "auto") applyAppSettings();
+        };
+        if (typeof sysMq.addEventListener === "function") sysMq.addEventListener("change", onSysThemeChange);
+        else if (typeof sysMq.addListener === "function") sysMq.addListener(onSysThemeChange);
+      }
+    } catch (_) {}
 
     /* ---------------- طبقة التخزين الموثوقة (IndexedDB + حماية الأخطاء) ---------------- */
 
@@ -3967,16 +5253,17 @@
     }
 
     function sanitizeRows(rows) {
-      if (!Array.isArray(rows)) return [{ name: "", qty: "" }];
+      if (!Array.isArray(rows)) return [{ name: "", qty: "", checked: false }];
       const cleaned = rows
         .filter(r => r && typeof r === "object")
         .map(r => ({
           name: String(r.name ?? "").slice(0, 500),
-          qty: normalizeDigits(String(r.qty ?? "")).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15)
+          qty: normalizeDigits(String(r.qty ?? "")).replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15),
+          checked: Boolean(r.checked)
         }));
-      if (cleaned.length === 0) cleaned.push({ name: "", qty: "" });
+      if (cleaned.length === 0) cleaned.push({ name: "", qty: "", checked: false });
       const last = cleaned[cleaned.length - 1];
-      if (!isRowEmpty(last)) cleaned.push({ name: "", qty: "" });
+      if (!isRowEmpty(last)) cleaned.push({ name: "", qty: "", checked: false });
       return cleaned;
     }
 
@@ -3994,6 +5281,24 @@
       return out;
     }
 
+    function sanitizeRevisions(revs) {
+      if (!Array.isArray(revs)) return [];
+      const out = [];
+      for (const r of revs) {
+        if (!r || typeof r !== "object") continue;
+        out.push({
+          updatedAt: Number(r.updatedAt) || Date.now(),
+          title: String(r.title ?? "").slice(0, 200),
+          rightRows: sanitizeRows(r.rightRows),
+          leftRows: sanitizeRows(r.leftRows),
+          bodyText: String(r.bodyText ?? "").slice(0, 10000),
+          reason: String(r.reason ?? "").slice(0, 40)
+        });
+        if (out.length >= REVISION_MAX_ITEMS) break;
+      }
+      return out;
+    }
+
     function buildNoteObject(serialNumber, initialData, timestamp) {
       const safeTitle = String(initialData.title ?? "").trim().slice(0, 200) || `ملاحظة ${serialNumber}`;
       return {
@@ -4004,6 +5309,9 @@
         leftRows: sanitizeRows(initialData.leftRows),
         bodyText: String(initialData.bodyText ?? "").slice(0, 10000),
         photoIds: sanitizePhotoIds(initialData.photoIds),
+        pinned: Boolean(initialData.pinned),
+        status: initialData.status === "done" ? "done" : "active",
+        revisions: sanitizeRevisions(initialData.revisions),
         createdAt: Number(initialData.createdAt) || timestamp,
         updatedAt: Number(initialData.updatedAt) || timestamp
       };
@@ -4012,6 +5320,15 @@
     /* ---------------- تهيئة التطبيق والترحيل الآمن للبيانات القديمة ---------------- */
 
     async function initApp() {
+      loadAppSettings();
+      applyAppSettings();
+      try {
+        smartSearchCollapsed = localStorage.getItem(SMART_SEARCH_COLLAPSED_KEY) === "1";
+      } catch (_) {}
+      applySmartSearchCollapsedUi();
+      if (document.body) {
+        document.body.classList.add("view-editor");
+      }
       setupPwaLifecycle();
       renderDate();
       bindGlobalInputs();
@@ -4043,7 +5360,7 @@
       }
 
       const prevWarmNote = hydratedFromWarm ? getActiveNote() : null;
-      await Promise.all([loadSavedItems(), loadAndMigrateNotes()]);
+      await Promise.all([loadSavedItems(), loadAndMigrateNotes(), loadTrashedNotes()]);
       seedItemStatsFromNotes(allNotes);
 
       // إذا كان المستخدم قد بدأ التعديل أثناء تحميل قاعدة البيانات، احتفظ بتعديله الفوري وادفعه للحفظ
@@ -4075,6 +5392,7 @@
 
       updateNotesCountBadges();
       updateSavedCountBadge();
+      updateTrashCountBadge();
       historyRenderDirty = true;
       invoicesRenderDirty = true;
       saveWarmBootSnapshot();
@@ -4305,6 +5623,28 @@
       }
     }
 
+    async function loadTrashedNotes() {
+      try {
+        const stored = await idbGetMeta("trashedNotes");
+        trashedNotes = Array.isArray(stored)
+          ? stored.map(n => ({ ...normalizeLoadedNote(n), deletedAt: Number(n.deletedAt) || Date.now() })).slice(0, TRASH_MAX_ITEMS)
+          : [];
+      } catch (_) {
+        trashedNotes = [];
+      }
+    }
+
+    async function saveTrashedNotes() {
+      trashedNotes = trashedNotes.slice(0, TRASH_MAX_ITEMS);
+      updateTrashCountBadge();
+      await idbSetMeta("trashedNotes", trashedNotes).catch(() => {});
+    }
+
+    function updateTrashCountBadge() {
+      const badge = document.getElementById("trashCountBadge");
+      if (badge) badge.textContent = String(trashedNotes.length);
+    }
+
     function normalizeLoadedNote(raw) {
       const serial = Math.max(1, parseInt(raw.serialNumber, 10) || 1);
       const cleanTitle = String(raw.title ?? "").trim().slice(0, 200) || `ملاحظة ${serial}`;
@@ -4316,6 +5656,9 @@
         leftRows: sanitizeRows(raw.leftRows),
         bodyText: String(raw.bodyText ?? "").slice(0, 10000),
         photoIds: sanitizePhotoIds(raw.photoIds),
+        pinned: Boolean(raw.pinned),
+        status: raw.status === "done" ? "done" : "active",
+        revisions: sanitizeRevisions(raw.revisions),
         createdAt: Number(raw.createdAt) || Date.now(),
         updatedAt: Number(raw.updatedAt) || Date.now()
       };
@@ -4347,16 +5690,24 @@
 
     function getSortedNotes(mode = "updated_desc") {
       const list = [...allNotes];
+      const byPinFirst = (a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return 0;
+      };
       if (mode === "updated_asc") {
-        return list.sort((a, b) => (a.updatedAt - b.updatedAt) || (a.serialNumber - b.serialNumber));
+        return list.sort((a, b) => byPinFirst(a, b) || (a.updatedAt - b.updatedAt) || (a.serialNumber - b.serialNumber));
       }
       if (mode === "title") {
         return list.sort((a, b) => {
+          const pinCmp = byPinFirst(a, b);
+          if (pinCmp !== 0) return pinCmp;
           const cmp = String(a.title || "").localeCompare(String(b.title || ""), "ar");
           return cmp !== 0 ? cmp : (b.updatedAt - a.updatedAt);
         });
       }
       return list.sort((a, b) => {
+        const pinCmp = byPinFirst(a, b);
+        if (pinCmp !== 0) return pinCmp;
         if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt;
         return b.serialNumber - a.serialNumber;
       });
@@ -4487,6 +5838,117 @@
       note.photoIds = sanitizePhotoIds(note.photoIds);
     }
 
+    function captureNoteRevisionSnapshot(note, reason = "") {
+      if (!note) return false;
+      const clonedRight = sanitizeRows(note.rightRows);
+      const clonedLeft = sanitizeRows(note.leftRows);
+      const hasData = [...clonedRight, ...clonedLeft].some(r => (r.name || "").trim() !== "") || String(note.bodyText || "").trim() !== "";
+      if (!hasData) return false;
+
+      if (!Array.isArray(note.revisions)) note.revisions = [];
+      const snapSig = JSON.stringify({ t: note.title, r: clonedRight, l: clonedLeft, b: note.bodyText || "" });
+      const prev = note.revisions[0];
+      if (prev && !reason) {
+        const prevSig = JSON.stringify({ t: prev.title, r: prev.rightRows, l: prev.leftRows, b: prev.bodyText || "" });
+        if (snapSig === prevSig) return false;
+      }
+
+      note.revisions.unshift({
+        updatedAt: Date.now(),
+        title: String(note.title || ""),
+        rightRows: clonedRight,
+        leftRows: clonedLeft,
+        bodyText: String(note.bodyText || ""),
+        reason: String(reason || "")
+      });
+      if (note.revisions.length > REVISION_MAX_ITEMS) {
+        note.revisions.length = REVISION_MAX_ITEMS;
+      }
+      return true;
+    }
+
+    function maybeCaptureNoteRevision(note) {
+      if (!note) return;
+      const revs = Array.isArray(note.revisions) ? note.revisions : [];
+      const latest = revs[0];
+      const now = Date.now();
+      const curCount = [...(note.rightRows || []), ...(note.leftRows || [])].filter(r => (r.name || "").trim() !== "").length;
+      if (!latest) {
+        if (curCount >= 2 || String(note.bodyText || "").trim().length >= 12) {
+          captureNoteRevisionSnapshot(note, "");
+        }
+        return;
+      }
+      const prevCount = [...(latest.rightRows || []), ...(latest.leftRows || [])].filter(r => (r.name || "").trim() !== "").length;
+      if (now - (Number(latest.updatedAt) || 0) >= 60000 || Math.abs(curCount - prevCount) >= 3) {
+        captureNoteRevisionSnapshot(note, "");
+      }
+    }
+
+    function openNoteRevisionsModal() {
+      const note = getActiveNote();
+      if (!note) {
+        showToast("افتح ملاحظة أولاً");
+        return;
+      }
+      const listEl = document.getElementById("noteRevisionsList");
+      const backdrop = document.getElementById("noteRevisionsModalBackdrop");
+      if (!listEl || !backdrop) return;
+
+      const revs = Array.isArray(note.revisions) ? note.revisions : [];
+      listEl.innerHTML = "";
+      if (revs.length === 0) {
+        listEl.innerHTML = `<div class="empty-editor-state" style="padding:18px;"><p style="margin:0;font-weight:700;">لا توجد نسخ مسجلة لهذه الملاحظة بعد</p><p style="margin:6px 0 0;font-size:12px;color:var(--text-subtle);">يتم حفظ سجل التعديلات تلقائياً أثناء التعديل أو قبل تفريغ الملاحظة.</p></div>`;
+      } else {
+        revs.forEach((rev, idx) => {
+          const itemCnt = [...(rev.rightRows || []), ...(rev.leftRows || [])].filter(r => (r.name || "").trim() !== "").length;
+          const previewNames = [...(rev.rightRows || []), ...(rev.leftRows || [])]
+            .filter(r => (r.name || "").trim() !== "")
+            .slice(0, 4)
+            .map(r => `${(r.qty || "1").trim() || "1"}× ${r.name.trim()}`)
+            .join(" • ");
+          const card = document.createElement("div");
+          card.className = "revision-card";
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">${escapeHtml(rev.title || note.title)}${rev.reason ? ` (${escapeHtml(rev.reason)})` : ""}</strong>
+              <span style="font-size:11px;color:var(--text-subtle);">${escapeHtml(formatArabicDateTime(rev.updatedAt))}</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-subtle);margin-bottom:6px;">
+              ${itemCnt} صنف${previewNames ? `: ${escapeHtml(previewNames)}` : (rev.bodyText ? `: ${escapeHtml(rev.bodyText.slice(0, 60))}` : "")}
+            </div>
+            <button type="button" class="btn-chip btn-chip-primary" style="min-height:32px;padding:2px 12px;">استعادة هذه النسخة</button>
+          `;
+          card.querySelector("button").onclick = () => restoreNoteRevision(idx);
+          listEl.appendChild(card);
+        });
+      }
+      backdrop.classList.remove("hidden");
+    }
+
+    function closeNoteRevisionsModal() {
+      const backdrop = document.getElementById("noteRevisionsModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    async function restoreNoteRevision(revIndex) {
+      const note = getActiveNote();
+      if (!note || !Array.isArray(note.revisions) || !note.revisions[revIndex]) return;
+      const rev = note.revisions[revIndex];
+      captureNoteRevisionSnapshot(note, "قبل الاستعادة");
+      note.title = resolveNonEmptyTitle(rev.title, note.serialNumber);
+      rightRows = sanitizeRows(rev.rightRows);
+      leftRows = sanitizeRows(rev.leftRows);
+      note.rightRows = rightRows;
+      note.leftRows = leftRows;
+      note.bodyText = String(rev.bodyText || "");
+      note.updatedAt = Date.now();
+      renderCurrentNoteIntoEditor();
+      await flushSaveActiveNote();
+      closeNoteRevisionsModal();
+      showToast("تمت استعادة النسخة السابقة بنجاح");
+    }
+
     function flushSaveActiveNote(showConfirmToast = false) {
       if (saveDebounceTimer) {
         clearTimeout(saveDebounceTimer);
@@ -4503,6 +5965,7 @@
         note.rightRows = rightRows;
         note.leftRows = leftRows;
         note.photoIds = sanitizePhotoIds(note.photoIds);
+        maybeCaptureNoteRevision(note);
 
         const titleInput = document.getElementById("noteTitleInput");
         if (titleInput && document.activeElement !== titleInput) {
@@ -4542,6 +6005,7 @@
       note.title = resolveNonEmptyTitle(titleInput ? titleInput.value : note.title, note.serialNumber);
       if (titleInput) titleInput.value = note.title;
       note.updatedAt = Date.now();
+      captureNoteRevisionSnapshot(note, "حفظ يدوي");
       await flushSaveActiveNote(true);
     }
 
@@ -4593,6 +6057,212 @@
       requestAnimationFrame(() => autoResizeFreeformArea(bodyArea));
     }
 
+    function applySmartSearchCollapsedUi() {
+      const card = document.getElementById("inlineSmartSearchCard");
+      const btn = document.getElementById("toggleSmartSearchBarBtn");
+      if (card) card.classList.toggle("is-collapsed", Boolean(smartSearchCollapsed));
+      if (btn) {
+        btn.classList.toggle("is-active", !smartSearchCollapsed);
+        btn.textContent = smartSearchCollapsed ? "إظهار البحث 🔍" : "طي البحث ▲";
+      }
+      if (smartSearchCollapsed) closeSmartSearchPanel();
+    }
+
+    function toggleInlineSmartSearchCollapsed() {
+      smartSearchCollapsed = !smartSearchCollapsed;
+      try {
+        localStorage.setItem(SMART_SEARCH_COLLAPSED_KEY, smartSearchCollapsed ? "1" : "0");
+      } catch (_) {}
+      applySmartSearchCollapsedUi();
+      if (!smartSearchCollapsed) {
+        const input = document.getElementById("smartSearchInput");
+        if (input) input.focus();
+      }
+    }
+
+    function updateEditorPinDoneButtons(note) {
+      const pinBtn = document.getElementById("editorPinNoteBtn");
+      const doneBtn = document.getElementById("editorDoneNoteBtn");
+      const isPinned = Boolean(note && note.pinned);
+      const isDone = Boolean(note && note.status === "done");
+      if (pinBtn) {
+        pinBtn.classList.toggle("is-pin-active", isPinned);
+        pinBtn.textContent = isPinned ? "★ مثبتة" : "☆ تثبيت";
+      }
+      if (doneBtn) {
+        doneBtn.classList.toggle("is-active", isDone);
+        doneBtn.textContent = isDone ? "✓ مكتملة" : "✓ إنهاء";
+      }
+    }
+
+    function updateChecklistUi() {
+      const btn = document.getElementById("checklistModeBtn");
+      const progressPill = document.getElementById("checklistProgressPill");
+      const progressWrap = document.getElementById("checklistProgressWrap");
+      const progressText = document.getElementById("checklistProgressText");
+      const progressFill = document.getElementById("checklistProgressFill");
+      if (document.body) {
+        document.body.classList.toggle("checklist-mode-on", editorChecklistMode);
+      }
+      if (btn) {
+        btn.classList.toggle("is-active", editorChecklistMode);
+      }
+      const allFilled = [...rightRows, ...leftRows].filter(r => (r.name || "").trim() !== "");
+      const checkedCount = allFilled.filter(r => Boolean(r.checked)).length;
+      const showProgress = editorChecklistMode && allFilled.length > 0;
+      if (progressPill) {
+        progressPill.classList.toggle("hidden", !showProgress);
+        progressPill.textContent = `${checkedCount} / ${allFilled.length}`;
+      }
+      if (progressWrap) {
+        progressWrap.classList.toggle("hidden", !showProgress);
+      }
+      if (progressText && showProgress) {
+        progressText.textContent = `تم تجهيز ${checkedCount} من ${allFilled.length} صنفاً`;
+      }
+      if (progressFill) {
+        const pct = allFilled.length > 0 ? Math.round((checkedCount / allFilled.length) * 100) : 0;
+        progressFill.style.width = `${pct}%`;
+      }
+      const quickCheckBtn = document.getElementById("quickRowCheckBtn");
+      if (quickCheckBtn) {
+        const list = activeTarget?.side === "left" ? leftRows : rightRows;
+        const row = list[activeTarget?.index || 0];
+        quickCheckBtn.classList.toggle("is-active", Boolean(row && row.checked));
+      }
+    }
+
+    function toggleEditorChecklistMode() {
+      editorChecklistMode = !editorChecklistMode;
+      updateChecklistUi();
+      showToast(editorChecklistMode ? "تم تفعيل وضع التجهيز والتأشير ✓" : "تم إيقاف وضع التجهيز");
+    }
+
+    async function toggleActiveNotePinned() {
+      const note = getActiveNote();
+      if (!note) return;
+      note.pinned = !Boolean(note.pinned);
+      updateEditorPinDoneButtons(note);
+      markNoteDirty();
+      await flushSaveActiveNote();
+      showToast(note.pinned ? `تم تثبيت ★ ${note.title}` : `تم إلغاء تثبيت ${note.title}`);
+    }
+
+    async function applyNoteDoneTransition(note, nextStatus) {
+      note.status = nextStatus;
+      if (note.id === activeNoteId) updateEditorPinDoneButtons(note);
+      markNoteDirty();
+      await flushSaveActiveNote();
+      showToast(note.status === "done" ? `تم تحديد «${note.title}» كمكتملة ✓` : `أُعيدت «${note.title}» إلى قيد التحضير`);
+    }
+
+    function countUncheckedFilledItems(note) {
+      if (!note) return 0;
+      return [...(note.rightRows || []), ...(note.leftRows || [])]
+        .filter(r => r && (r.name || "").trim() !== "" && !r.checked).length;
+    }
+
+    async function toggleActiveNoteDoneStatus() {
+      const note = getActiveNote();
+      if (!note) return;
+      if (note.status === "done") {
+        await applyNoteDoneTransition(note, "active");
+        return;
+      }
+      const uncheckedCount = countUncheckedFilledItems(note);
+      const totalFilled = [...(note.rightRows || []), ...(note.leftRows || [])].filter(r => r && (r.name || "").trim() !== "").length;
+      if (uncheckedCount > 0 && totalFilled > 0 && uncheckedCount < totalFilled) {
+        openConfirmModal({
+          title: "أصناف لم تُجهّز بعد",
+          message: `لا يزال هناك ${uncheckedCount} صنف غير مؤشّر عليه كمنجز. هل تريد إنهاء «${note.title}» وتحديدها كمكتملة على أي حال؟`,
+          approveText: "إنهاء الملاحظة",
+          isDanger: false,
+          onConfirm: async () => {
+            await applyNoteDoneTransition(note, "done");
+          }
+        });
+        return;
+      }
+      await applyNoteDoneTransition(note, "done");
+    }
+
+    function toggleNotePhotosCollapsed() {
+      notePhotosCollapsed = !notePhotosCollapsed;
+      const section = document.getElementById("notePhotosSection");
+      const btn = document.getElementById("notePhotosCollapseBtn");
+      if (section) section.classList.toggle("is-collapsed", notePhotosCollapsed);
+      if (btn) btn.textContent = notePhotosCollapsed ? "إظهار ▸" : "إخفاء ▾";
+    }
+
+    async function shareActiveNoteWithPhotos() {
+      await flushSaveActiveNote();
+      const note = getActiveNote();
+      if (!note) {
+        showToast("لا توجد ملاحظة مفتوحة للمشاركة");
+        return;
+      }
+      if (typeof ensureInvoicesLoaded === "function") {
+        await ensureInvoicesLoaded().catch(() => {});
+      }
+      const invList = typeof allInvoices !== "undefined" && Array.isArray(allInvoices) ? allInvoices : [];
+      const resolveSrc = (inv) => (typeof getInvoiceHdSrc === "function" ? getInvoiceHdSrc(inv) : (inv.hdFileUrl || inv.hdDataUrl || inv.thumbFileUrl || inv.thumbDataUrl));
+      const attached = (Array.isArray(note.photoIds) ? note.photoIds : [])
+        .map((pid) => invList.find((inv) => inv.id === pid))
+        .filter((inv) => inv && resolveSrc(inv));
+
+      if (attached.length === 0) {
+        await shareNoteObject(note);
+        return;
+      }
+
+      const shareTitle = `${note.title} (#${note.serialNumber})`;
+      const shareText = formatNoteForShare(note);
+      const images = attached.slice(0, 20).map((inv, idx) => ({
+        dataUrl: resolveSrc(inv),
+        fileName: typeof buildInvoiceExportFileName === "function"
+          ? buildInvoiceExportFileName(inv)
+          : `invoice_${inv.serialNumber || idx + 1}.jpg`
+      }));
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareNoteBundle === "function") {
+        try {
+          const payloadJson = JSON.stringify({ title: shareTitle, text: shareText, images });
+          const callbackId = `bundle_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const resultPromise = waitNativeImageResult(callbackId, 60000);
+          const started = payloadJson.length > 200000 && typeof window.AndroidBridge.finishShareNoteBundleTransfer === "function"
+            ? (() => {
+                const tid = uploadLargeBridgePayload(payloadJson);
+                return tid ? window.AndroidBridge.finishShareNoteBundleTransfer(tid, callbackId) : false;
+              })()
+            : window.AndroidBridge.shareNoteBundle(payloadJson, callbackId);
+          if (started) {
+            const res = await resultPromise;
+            if (!res.success && res.message) showToast(res.message);
+            return;
+          }
+          nativeImageCallbacks.delete(callbackId);
+        } catch (err) {
+          console.warn("shareNoteBundle native error:", err);
+        }
+      }
+
+      try {
+        const files = [];
+        for (const im of images) {
+          const dUrl = typeof imageSrcToDataUrl === "function" ? await imageSrcToDataUrl(im.dataUrl) : im.dataUrl;
+          if (dUrl) files.push(new File([dataUrlToBlob(dUrl)], im.fileName, { type: "image/jpeg" }));
+        }
+        if (files.length > 0 && navigator.canShare && navigator.canShare({ files }) && typeof navigator.share === "function") {
+          await navigator.share({ title: shareTitle, text: shareText, files });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      await shareNoteObject(note);
+    }
+
     function renderCurrentNoteIntoEditor() {
       const note = getActiveNote();
       const metaCard = document.getElementById("noteMetaCard");
@@ -4608,8 +6278,9 @@
         if (photosSection) photosSection.classList.add("hidden");
         emptyState.classList.remove("hidden");
         if (clearHeaderBtn) clearHeaderBtn.classList.add("hidden");
-        rightRows = [{ name: "", qty: "" }];
-        leftRows = [{ name: "", qty: "" }];
+        rightRows = [{ name: "", qty: "", checked: false }];
+        leftRows = [{ name: "", qty: "", checked: false }];
+        updateEditorPinDoneButtons(null);
         updateTotals();
         return;
       }
@@ -4625,6 +6296,7 @@
       titleInput.value = note.title;
       updatePrintBanner(note);
       updateUpdatedLabel(note);
+      updateEditorPinDoneButtons(note);
       setSaveStatus("saved", "تم الحفظ تلقائياً");
 
       rightRows = sanitizeRows(note.rightRows);
@@ -4640,6 +6312,10 @@
       renderBothSides();
       if (typeof renderNotePhotosSection === "function") {
         renderNotePhotosSection();
+      }
+      const shareBundleBtn = document.getElementById("noteShareBundleBtn");
+      if (shareBundleBtn) {
+        shareBundleBtn.classList.toggle("hidden", !note.photoIds || note.photoIds.length === 0);
       }
     }
 
@@ -4710,11 +6386,106 @@
       });
     }
 
+    async function archiveNoteToTrash(noteObj) {
+      if (!noteObj) return;
+      const clean = { ...normalizeLoadedNote(noteObj), deletedAt: Date.now() };
+      trashedNotes = [clean, ...trashedNotes.filter(t => t.id !== clean.id)].slice(0, TRASH_MAX_ITEMS);
+      await saveTrashedNotes();
+    }
+
+    async function restoreDeletedNotesBatch(noteIds) {
+      const idSet = new Set(Array.isArray(noteIds) ? noteIds : [noteIds]);
+      const toRestore = trashedNotes.filter(t => idSet.has(t.id));
+      if (toRestore.length === 0) return;
+
+      trashedNotes = trashedNotes.filter(t => !idSet.has(t.id));
+      for (const item of toRestore) {
+        const cleanNote = normalizeLoadedNote(item);
+        delete cleanNote.deletedAt;
+        if (!allNotes.some(n => n.id === cleanNote.id)) {
+          allNotes.push(cleanNote);
+        }
+        await idbPutNote(cleanNote).catch(() => {});
+      }
+      await saveTrashedNotes();
+      if (!activeNoteId && toRestore[0]) {
+        activeNoteId = toRestore[0].id;
+        await idbSetMeta("activeNoteId", activeNoteId).catch(() => {});
+      }
+      updateNotesCountBadges();
+      renderCurrentNoteIntoEditor();
+      saveWarmBootSnapshot();
+      renderHistoryList();
+      if (!document.getElementById("trashModalBackdrop")?.classList.contains("hidden")) {
+        renderTrashModalList();
+      }
+      showToast(toRestore.length === 1 ? `تم استرجاع «${toRestore[0].title}»` : `تم استرجاع ${toRestore.length} ملاحظة`);
+    }
+
+    function openTrashModal() {
+      renderTrashModalList();
+      const backdrop = document.getElementById("trashModalBackdrop");
+      if (backdrop) backdrop.classList.remove("hidden");
+    }
+
+    function closeTrashModal() {
+      const backdrop = document.getElementById("trashModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    function renderTrashModalList() {
+      const listEl = document.getElementById("trashNotesList");
+      const emptyBtn = document.getElementById("emptyTrashBtn");
+      if (!listEl) return;
+      if (emptyBtn) emptyBtn.classList.toggle("hidden", trashedNotes.length === 0);
+      listEl.innerHTML = "";
+      if (trashedNotes.length === 0) {
+        listEl.innerHTML = `<div class="empty-editor-state" style="padding:20px;"><p style="margin:0;font-weight:700;">سلة المحذوفات فارغة</p><p style="margin:6px 0 0;font-size:12px;color:var(--text-subtle);">يتم الاحتفاظ بآخر 25 ملاحظة محذوفة هنا لإمكانية استرجاعها بضغطة واحدة.</p></div>`;
+        return;
+      }
+      trashedNotes.forEach((n) => {
+        const stats = getNoteItemStats(n);
+        const card = document.createElement("div");
+        card.className = "trash-card";
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+            <strong style="font-size:13px;">#${escapeHtml(String(n.serialNumber))} ${escapeHtml(n.title)}</strong>
+            <span style="font-size:11px;color:var(--text-subtle);">حُذفت: ${escapeHtml(formatArabicDateTime(n.deletedAt))}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-subtle);margin-bottom:8px;">
+            ${stats.itemCount} صنف • ${stats.totalQty} قطعة
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-chip btn-chip-primary" style="flex:1;min-height:34px;">استرجاع</button>
+          </div>
+        `;
+        card.querySelector("button").onclick = () => restoreDeletedNotesBatch([n.id]);
+        listEl.appendChild(card);
+      });
+    }
+
+    function emptyTrashConfirmed() {
+      if (trashedNotes.length === 0) return;
+      openConfirmModal({
+        title: "إفراغ سلة المحذوفات",
+        message: `سيتم حذف ${trashedNotes.length} ملاحظة من سلة المحذوفات نهائياً. هل أنت متأكد؟`,
+        approveText: "إفراغ السلة",
+        isDanger: true,
+        onConfirm: async () => {
+          trashedNotes = [];
+          await saveTrashedNotes();
+          renderTrashModalList();
+          showToast("تم إفراغ سلة المحذوفات");
+        }
+      });
+    }
+
     async function deleteNoteConfirmed(noteId) {
       const idx = allNotes.findIndex(n => n.id === noteId);
       if (idx === -1) return;
-      const deletedTitle = allNotes[idx].title;
-      const deletedSerial = allNotes[idx].serialNumber;
+      const targetNote = { ...allNotes[idx] };
+      const deletedTitle = targetNote.title;
+      const deletedSerial = targetNote.serialNumber;
 
       if (saveDebounceTimer && activeNoteId === noteId) {
         clearTimeout(saveDebounceTimer);
@@ -4722,6 +6493,7 @@
       }
 
       try {
+        await archiveNoteToTrash(targetNote);
         await idbDeleteNote(noteId);
         allNotes.splice(idx, 1);
         if (lastRenderedNoteId === noteId) lastRenderedNoteId = null;
@@ -4744,7 +6516,9 @@
           renderHistoryList();
           historyRenderDirty = false;
         }
-        showToast(`تم حذف ${deletedTitle} (#${deletedSerial})`);
+        showToast(`تم نقل ${deletedTitle} (#${deletedSerial}) إلى المحذوفات`, "تراجع", () => {
+          restoreDeletedNotesBatch([targetNote.id]);
+        });
       } catch (err) {
         handleStorageFailure(err);
       }
@@ -4787,9 +6561,20 @@
         if (typeof hideCellNavBar === "function") hideCellNavBar();
       }
 
+      if (prevView === "history" && view !== "history" && historyMultiSelectMode) {
+        historyMultiSelectMode = false;
+        selectedHistoryNoteIds.clear();
+        updateHistoryMultiSelectBar();
+      }
+
       currentView = view;
       if (view === "editor" || view === "history") {
         lastNotesSubView = view;
+      }
+      if (document.body) {
+        document.body.classList.toggle("view-editor", view === "editor");
+        document.body.classList.toggle("view-history", view === "history");
+        document.body.classList.toggle("view-invoices", view === "invoices");
       }
 
       const editorEl = document.getElementById("editorView");
@@ -5526,7 +7311,7 @@
     }
 
     function setNotesSortMode(mode) {
-      const valid = ["updated_desc", "updated_asc", "title", "with_photos"];
+      const valid = ["updated_desc", "updated_asc", "title", "pinned", "with_photos", "done", "today"];
       if (!valid.includes(mode)) return;
       notesSortMode = mode;
       valid.forEach((m) => {
@@ -5534,6 +7319,158 @@
         if (btn) btn.classList.toggle("is-active", notesSortMode === m);
       });
       renderHistoryList();
+    }
+
+    function updateHistoryMultiSelectBar() {
+      const bar = document.getElementById("historyMultiSelectBar");
+      const label = document.getElementById("historySelectedCountLabel");
+      const toggleBtn = document.getElementById("historyMultiSelectBtn");
+      if (bar) bar.classList.toggle("hidden", !historyMultiSelectMode);
+      if (label) label.textContent = `تم تحديد ${selectedHistoryNoteIds.size}`;
+      if (toggleBtn) {
+        toggleBtn.classList.toggle("btn-chip-primary", historyMultiSelectMode);
+        toggleBtn.textContent = historyMultiSelectMode ? "إلغاء التحديد" : "تحديد";
+      }
+    }
+
+    function toggleHistoryMultiSelectMode() {
+      historyMultiSelectMode = !historyMultiSelectMode;
+      if (!historyMultiSelectMode) selectedHistoryNoteIds.clear();
+      updateHistoryMultiSelectBar();
+      renderHistoryList();
+    }
+
+    function toggleSelectHistoryNote(noteId) {
+      if (!noteId) return;
+      if (selectedHistoryNoteIds.has(noteId)) selectedHistoryNoteIds.delete(noteId);
+      else selectedHistoryNoteIds.add(noteId);
+      updateHistoryMultiSelectBar();
+      renderHistoryList();
+    }
+
+    function selectAllVisibleHistoryNotes() {
+      if (lastVisibleHistoryNoteIds.length === 0) return;
+      const allSelected = lastVisibleHistoryNoteIds.every((id) => selectedHistoryNoteIds.has(id));
+      if (allSelected) {
+        lastVisibleHistoryNoteIds.forEach((id) => selectedHistoryNoteIds.delete(id));
+      } else {
+        lastVisibleHistoryNoteIds.forEach((id) => selectedHistoryNoteIds.add(id));
+      }
+      updateHistoryMultiSelectBar();
+      renderHistoryList();
+    }
+
+    async function shareSelectedHistoryNotes() {
+      const picked = allNotes.filter((n) => selectedHistoryNoteIds.has(n.id));
+      if (picked.length === 0) {
+        showToast("حدد ملاحظة واحدة على الأقل للمشاركة");
+        return;
+      }
+      const combinedText = picked.map((n) => formatNoteForShare(n)).join("\n\n====================\n\n");
+      const title = picked.length === 1 ? `${picked[0].title} (#${picked[0].serialNumber})` : `مشاركة ${picked.length} ملاحظات`;
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+        try {
+          if (window.AndroidBridge.shareText(title, combinedText)) {
+            showToast("تم فتح نافذة المشاركة");
+            return;
+          }
+        } catch (_) {}
+      }
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title, text: combinedText });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const copied = await copyTextToClipboard(combinedText);
+      showToast(copied ? "تم نسخ الملاحظات المحددة للحافظة" : "تعذر مشاركة الملاحظات");
+    }
+
+    function deleteSelectedHistoryNotes() {
+      const targetIds = Array.from(selectedHistoryNoteIds).filter((id) => allNotes.some((n) => n.id === id));
+      if (targetIds.length === 0) {
+        showToast("حدد ملاحظة واحدة على الأقل للحذف");
+        return;
+      }
+      openConfirmModal({
+        title: "نقل الملاحظات للمحذوفات",
+        message: `هل تريد نقل ${targetIds.length} ملاحظة محددة إلى سلة المحذوفات؟ يمكنك التراجع فوراً أو استرجاعها لاحقاً.`,
+        approveText: `نقل للمحذوفات (${targetIds.length})`,
+        isDanger: true,
+        onConfirm: async () => {
+          for (const nid of targetIds) {
+            const noteObj = allNotes.find(n => n.id === nid);
+            if (noteObj) await archiveNoteToTrash(noteObj);
+            await idbDeleteNote(nid).catch(() => {});
+          }
+          const delSet = new Set(targetIds);
+          allNotes = allNotes.filter((n) => !delSet.has(n.id));
+          if (activeNoteId && delSet.has(activeNoteId)) {
+            const sorted = getSortedNotes("updated_desc");
+            activeNoteId = sorted.length > 0 ? sorted[0].id : null;
+            lastRenderedNoteId = null;
+            await idbSetMeta("activeNoteId", activeNoteId || "").catch(() => {});
+          }
+          historyMultiSelectMode = false;
+          selectedHistoryNoteIds.clear();
+          updateHistoryMultiSelectBar();
+          updateNotesCountBadges();
+          renderCurrentNoteIntoEditor();
+          saveWarmBootSnapshot();
+          renderHistoryList();
+          showToast(`تم نقل ${targetIds.length} ملاحظة إلى المحذوفات`, "تراجع", () => {
+            restoreDeletedNotesBatch(targetIds);
+          });
+        }
+      });
+    }
+
+    async function toggleNotePinnedById(noteId) {
+      const note = allNotes.find((n) => n.id === noteId);
+      if (!note) return;
+      note.pinned = !Boolean(note.pinned);
+      await idbPutNote(note).catch(() => {});
+      if (note.id === activeNoteId) updateEditorPinDoneButtons(note);
+      saveWarmBootSnapshot();
+      renderHistoryList();
+      showToast(note.pinned ? `تم تثبيت ★ ${note.title}` : `تم إلغاء تثبيت ${note.title}`);
+    }
+
+    async function toggleNoteDoneById(noteId) {
+      const note = allNotes.find((n) => n.id === noteId);
+      if (!note) return;
+      if (note.status === "done") {
+        note.status = "active";
+        await idbPutNote(note).catch(() => {});
+        if (note.id === activeNoteId) updateEditorPinDoneButtons(note);
+        saveWarmBootSnapshot();
+        renderHistoryList();
+        showToast(`أُعيدت «${note.title}» إلى قيد التحضير`);
+        return;
+      }
+      const uncheckedCount = countUncheckedFilledItems(note);
+      const totalFilled = [...(note.rightRows || []), ...(note.leftRows || [])].filter(r => r && (r.name || "").trim() !== "").length;
+      const finishDone = async () => {
+        note.status = "done";
+        await idbPutNote(note).catch(() => {});
+        if (note.id === activeNoteId) updateEditorPinDoneButtons(note);
+        saveWarmBootSnapshot();
+        renderHistoryList();
+        showToast(`تم تحديد «${note.title}» كمكتملة ✓`);
+      };
+      if (uncheckedCount > 0 && totalFilled > 0 && uncheckedCount < totalFilled) {
+        openConfirmModal({
+          title: "أصناف لم تُجهّز بعد",
+          message: `لا يزال هناك ${uncheckedCount} صنف غير مؤشّر عليه كمنجز داخل «${note.title}». هل تريد إنهاءها على أي حال؟`,
+          approveText: "إنهاء الملاحظة",
+          isDanger: false,
+          onConfirm: finishDone
+        });
+        return;
+      }
+      await finishDone();
     }
 
     function buildNoteSnippet(note) {
@@ -5578,10 +7515,19 @@
       if (openActiveBtn) {
         openActiveBtn.classList.toggle("hidden", !getActiveNote());
       }
+      updateHistoryMultiSelectBar();
 
-      let sorted = getSortedNotes(notesSortMode === "with_photos" ? "updated_desc" : notesSortMode);
+      const sortBaseMode = (notesSortMode === "updated_asc" || notesSortMode === "title") ? notesSortMode : "updated_desc";
+      let sorted = getSortedNotes(sortBaseMode);
+      const todayKey = new Date().toDateString();
       if (notesSortMode === "with_photos") {
         sorted = sorted.filter(n => Array.isArray(n.photoIds) && n.photoIds.length > 0);
+      } else if (notesSortMode === "pinned") {
+        sorted = sorted.filter(n => Boolean(n.pinned));
+      } else if (notesSortMode === "done") {
+        sorted = sorted.filter(n => n.status === "done");
+      } else if (notesSortMode === "today") {
+        sorted = sorted.filter(n => new Date(Number(n.updatedAt) || 0).toDateString() === todayKey);
       }
 
       const rawQuery = searchInput ? searchInput.value.trim() : "";
@@ -5595,17 +7541,25 @@
             .sort((a, b) => (b.meta.score - a.meta.score) || (b.note.updatedAt - a.note.updatedAt))
         : sorted.map(n => ({ note: n, meta: { matched: true, score: 0, matchedItems: [] } }));
 
+      lastVisibleHistoryNoteIds = scoredEntries.map((e) => e.note.id);
+
       if (summaryLabel) {
         const ver = (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === "function")
           ? ` • v${window.AndroidBridge.getAppVersion()}`
-          : " • v1.0.21";
+          : " • v1.0.23";
         const sortDesc = notesSortMode === "updated_asc"
           ? "الأقدم أولًا"
           : notesSortMode === "title"
             ? "حسب العنوان"
             : notesSortMode === "with_photos"
               ? "ملاحظات بصور فواتير"
-              : "الأحدث تعديلًا أولًا";
+              : notesSortMode === "pinned"
+                ? "المثبتة ★"
+                : notesSortMode === "done"
+                  ? "المكتملة ✓"
+                  : notesSortMode === "today"
+                    ? "ملاحظات اليوم"
+                    : "الأحدث تعديلًا أولًا";
         summaryLabel.textContent = hasQuery
           ? `نتائج البحث: ${scoredEntries.length} من أصل ${sorted.length}${ver}`
           : `إجمالي الملاحظات: ${allNotes.length} (${sortDesc})${ver}`;
@@ -5629,6 +7583,15 @@
           emptySub.textContent = "افتح أي ملاحظة واضغط «إضافة صور» لإرفاق فواتير بها.";
           emptyBtn.textContent = "عرض كل الملاحظات";
           emptyBtn.onclick = () => setNotesSortMode("updated_desc");
+        } else if ((notesSortMode === "pinned" || notesSortMode === "done" || notesSortMode === "today") && !hasQuery) {
+          emptyTitle.textContent = notesSortMode === "pinned"
+            ? "لا توجد ملاحظات مثبتة بعد"
+            : notesSortMode === "done"
+              ? "لا توجد ملاحظات مكتملة بعد"
+              : "لا توجد ملاحظات معدّلة اليوم";
+          emptySub.textContent = "يمكنك تثبيت الملاحظة أو تحديدها كمكتملة من داخل المحرر أو البطاقة.";
+          emptyBtn.textContent = "عرض كل الملاحظات";
+          emptyBtn.onclick = () => setNotesSortMode("updated_desc");
         } else {
           emptyTitle.textContent = "لا توجد ملاحظات مطابقة للبحث";
           emptySub.textContent = `لم يتم العثور على نتائج لـ «${rawQuery}».`;
@@ -5643,8 +7606,13 @@
       const invById = new Map((typeof allInvoices !== "undefined" ? allInvoices : []).map(i => [i.id, i]));
 
       scoredEntries.forEach(({ note, meta }) => {
+        const isSelected = historyMultiSelectMode && selectedHistoryNoteIds.has(note.id);
         const card = document.createElement("article");
-        card.className = "history-card" + (note.id === activeNoteId ? " is-active" : "");
+        card.className = "history-card"
+          + (note.id === activeNoteId ? " is-active" : "")
+          + (note.pinned ? " is-pinned" : "")
+          + (note.status === "done" ? " is-done" : "")
+          + (isSelected ? " is-selected" : "");
         card.setAttribute("tabindex", "0");
         card.setAttribute("role", "button");
         card.setAttribute("aria-label", `فتح ${note.title}`);
@@ -5658,9 +7626,12 @@
           ? `${stats.itemCount} صنف • إجمالي الكمية ${stats.totalQty}`
           : (String(note.bodyText || "").trim() ? "ملاحظة نصية" : "فارغة")) + photoBadgeText;
 
+        const thumbFn = typeof getInvoiceThumbSrc === "function"
+          ? getInvoiceThumbSrc
+          : (i) => i.thumbFileUrl || i.thumbDataUrl || i.hdFileUrl || i.hdDataUrl || "";
         const thumbsHtml = resolvedPhotos.length > 0
           ? `<div class="note-card-thumbs-row">${resolvedPhotos.slice(0, 4).map(inv =>
-              `<img src="${inv.thumbDataUrl || inv.hdDataUrl}" alt="${escapeHtml(inv.title)}" class="note-card-mini-thumb" loading="lazy" />`
+              `<img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title)}" class="note-card-mini-thumb" loading="lazy" />`
             ).join("")}${resolvedPhotos.length > 4 ? `<span class="note-card-thumbs-more">+${resolvedPhotos.length - 4}</span>` : ""}</div>`
           : "";
 
@@ -5670,11 +7641,20 @@
             ).join("")}</div>`
           : "";
 
+        const pinBadgeHtml = note.pinned ? `<span class="history-badge-pin">★ مثبتة</span>` : "";
+        const doneBadgeHtml = note.status === "done" ? `<span class="history-badge-done">✓ مكتملة</span>` : "";
+        const selectChkHtml = historyMultiSelectMode
+          ? `<input type="checkbox" class="history-select-chk" data-action="select" ${isSelected ? "checked" : ""} aria-label="تحديد ${escapeHtml(note.title)}" />`
+          : "";
+
         card.innerHTML = `
           <div class="history-card-top">
             <div class="history-card-title-wrap">
+              ${selectChkHtml}
               <span class="history-serial">#${note.serialNumber}</span>
               <h2 class="history-card-title">${hasQuery ? highlightSmartMatches(note.title, rawQuery) : escapeHtml(note.title)}</h2>
+              ${pinBadgeHtml}
+              ${doneBadgeHtml}
             </div>
             <span class="history-card-date">${escapeHtml(formatArabicDateTime(note.updatedAt))}</span>
           </div>
@@ -5686,6 +7666,8 @@
           <div class="history-card-footer">
             <span class="history-card-stats">${escapeHtml(statsText)}</span>
             <div class="history-card-btns">
+              <button type="button" class="mini-action-btn" data-action="pin" title="تثبيت">${note.pinned ? "★" : "☆"}</button>
+              <button type="button" class="mini-action-btn" data-action="done" title="تحديد كمكتملة">✓</button>
               <button type="button" class="mini-action-btn" data-action="copy">نسخ</button>
               <button type="button" class="mini-action-btn image" data-action="image">صورة</button>
               <button type="button" class="mini-action-btn share" data-action="share">مشاركة</button>
@@ -5699,10 +7681,17 @@
           if (btn) {
             e.stopPropagation();
             const action = btn.getAttribute("data-action");
-            if (action === "copy") openCopyPasteModal(note);
+            if (action === "select") toggleSelectHistoryNote(note.id);
+            else if (action === "pin") toggleNotePinnedById(note.id);
+            else if (action === "done") toggleNoteDoneById(note.id);
+            else if (action === "copy") openCopyPasteModal(note);
             else if (action === "image") openNoteImagePreview(note);
             else if (action === "share") shareNoteObject(note);
             else if (action === "delete") requestDeleteNoteById(note.id);
+            return;
+          }
+          if (historyMultiSelectMode) {
+            toggleSelectHistoryNote(note.id);
             return;
           }
           openNoteById(note.id, true);
@@ -5711,7 +7700,8 @@
         card.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            openNoteById(note.id, true);
+            if (historyMultiSelectMode) toggleSelectHistoryNote(note.id);
+            else openNoteById(note.id, true);
           }
         });
 
@@ -6422,7 +8412,8 @@
       const dateStr = formatShortThermalDate(note.updatedAt);
 
       // قياس صف الرأس الواحد (العنوان + اسم الملاحظة + التاريخ في صف واحد)
-      const storeLabel = "بقالة العزي";
+      const storeLabel = getEffectiveStoreName();
+      const customFooterNote = getEffectiveFooterNote();
       const storeFontSize = is80 ? 16 : 13.5;
       const dateFontSize = is80 ? 15 : 13;
       const titleFontSize = is80 ? 18 : 15;
@@ -6505,8 +8496,8 @@
         bodySectionH = bodyParagraphLines.length * BODY_LINE_H + 10;
       }
 
-      const showFooter = stats.itemCount > 0;
-      const FOOTER_H = showFooter ? (is80 ? 24 : 20) : 0;
+      const showFooter = stats.itemCount > 0 || customFooterNote.length > 0;
+      const FOOTER_H = (stats.itemCount > 0 ? (is80 ? 24 : 20) : 0) + (customFooterNote ? (is80 ? 22 : 19) : 0);
 
       let LOGICAL_H = TOP_PAD + HEADER_H + 6;
       if (tableSectionH > 0) LOGICAL_H += tableSectionH + 5;
@@ -6662,13 +8653,23 @@
         ctx.stroke();
         cursorY += 3;
 
-        ctx.fillStyle = "#000000";
-        ctx.font = `700 ${is80 ? 15.5 : 13.5}px ${FONT_FAMILY}`;
-        ctx.textBaseline = "top";
-        ctx.textAlign = "right";
-        ctx.fillText(`الأصناف: ${stats.itemCount}`, rightEdge, cursorY);
-        ctx.textAlign = "left";
-        ctx.fillText(`إجمالي الكمية: ${stats.totalQty}`, leftEdge, cursorY);
+        if (stats.itemCount > 0) {
+          ctx.fillStyle = "#000000";
+          ctx.font = `700 ${is80 ? 15.5 : 13.5}px ${FONT_FAMILY}`;
+          ctx.textBaseline = "top";
+          ctx.textAlign = "right";
+          ctx.fillText(`الأصناف: ${stats.itemCount}`, rightEdge, cursorY);
+          ctx.textAlign = "left";
+          ctx.fillText(`إجمالي الكمية: ${stats.totalQty}`, leftEdge, cursorY);
+          cursorY += is80 ? 22 : 18;
+        }
+        if (customFooterNote) {
+          ctx.fillStyle = "#000000";
+          ctx.font = `700 ${is80 ? 14 : 12.5}px ${FONT_FAMILY}`;
+          ctx.textBaseline = "top";
+          ctx.textAlign = "center";
+          ctx.fillText(customFooterNote, LOGICAL_W / 2, cursorY);
+        }
       }
 
       const dataUrl = canvas.toDataURL("image/png");
@@ -6842,9 +8843,11 @@
       const hasLeft = leftFilled.length > 0;
       const isSingle = (hasRight && !hasLeft) || (!hasRight && hasLeft);
 
+      const storeLabel = escapeHtml(getEffectiveStoreName());
+      const customFooterNote = getEffectiveFooterNote();
       const headerHtml = `
         <div class="pt-top-row">
-          <span class="pt-store">بقالة العزي</span>
+          <span class="pt-store">${storeLabel}</span>
           <span class="pt-note-name">#${escapeHtml(String(serialNum))} ${escapeHtml(noteTitle)}</span>
           <span class="pt-date">${escapeHtml(dateStr)}</span>
         </div>`;
@@ -6864,12 +8867,16 @@
         : "";
 
       const stats = getNoteItemStats(note || { rightRows, leftRows });
-      const footerHtml = stats.itemCount > 0
+      const statsFooterHtml = stats.itemCount > 0
         ? `<div class="pt-footer">
              <span>الأصناف: ${stats.itemCount}</span>
              <span>إجمالي الكمية: ${stats.totalQty}</span>
            </div>`
         : "";
+      const noteFooterHtml = customFooterNote
+        ? `<div class="pt-footer" style="justify-content:center;border-top-style:dashed;"><span>${escapeHtml(customFooterNote)}</span></div>`
+        : "";
+      const footerHtml = `${statsFooterHtml}${noteFooterHtml}`;
 
       printRoot.innerHTML = `${headerHtml}${tablesHtml}${freeformHtml}${footerHtml}`;
 
@@ -6942,7 +8949,8 @@
       const stats = getNoteItemStats(note);
 
       const payload = {
-        storeName: "بقالة العزي",
+        storeName: getEffectiveStoreName(),
+        footerNote: getEffectiveFooterNote(),
         title: noteTitle,
         serialNumber: note.serialNumber,
         dateText: formatShortThermalDate(note.updatedAt),
@@ -7292,6 +9300,38 @@
       return { totalUses, latestUsedAt, pinned, inNoteQty, preferredQty, rankScore };
     }
 
+    function formatLastOrderShortDate(ts) {
+      const n = Number(ts) || 0;
+      if (n <= 0) return "";
+      const d = new Date(n);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}/${m}/${day}`;
+    }
+
+    function classifyGroceryItemCategory(itemName) {
+      const norm = normalizeArabic(itemName);
+      if (!norm) return "cat_other";
+      const customRules = Array.isArray(appSettings && appSettings.customCategoryRules) ? appSettings.customCategoryRules : [];
+      for (const rule of customRules) {
+        const kwNorm = normalizeArabic(rule && rule.keyword);
+        if (kwNorm && norm.includes(kwNorm)) {
+          return rule.cat || "cat_other";
+        }
+      }
+      if (/(حليب|لبن|زبادي|جبن|اجبان|قشط|زبد|عصير|ماء|مياه|مشروب|بيبسي|كولا|شاي|قهو|نسكاف)/.test(norm)) {
+        return "cat_dairy";
+      }
+      if (/(صابون|تايد|فيري|كلور|منظف|معطر|شامبو|معجون|فرش|فوط|حفاض|مناديل|مبيض|ديتول|غسيل|قمامه)/.test(norm)) {
+        return "cat_clean";
+      }
+      if (/(سكر|دقيق|رز|ارز|مكرون|شعير|زيت|سمن|صلص|طماطم|ملح|فول|عدس|فاصول|بزال|تونه|خمير|بيكنج|نشا|شوفان|تمر|عسل|بسكويت|كيك|شوكول|طحين|بهار|فلفل|كمون)/.test(norm)) {
+        return "cat_grocery";
+      }
+      return "cat_other";
+    }
+
     function getDynamicSuggestionEntries(rawQuery = "", filterMode = "all") {
       const cleanQuery = String(rawQuery || "").trim();
       const activeMap = getActiveNoteItemQtyMap();
@@ -7325,6 +9365,8 @@
       } else if (filterMode === "frequent") {
         const onlyUsed = filtered.filter(e => e.meta.totalUses > 0);
         if (onlyUsed.length > 0) filtered = onlyUsed;
+      } else if (filterMode.startsWith("cat_")) {
+        filtered = filtered.filter(e => e.group.variants.some(v => classifyGroceryItemCategory(v) === filterMode));
       }
 
       filtered.sort((a, b) => {
@@ -7538,7 +9580,7 @@
     }
 
     function setSuggestionsFilter(mode) {
-      const valid = ["all", "frequent", "pinned", "missing", "variants"];
+      const valid = ["all", "frequent", "pinned", "missing", "variants", "cat_dairy", "cat_grocery", "cat_clean", "cat_other"];
       if (!valid.includes(mode)) return;
       suggestionsFilterMode = mode;
       valid.forEach(m => {
@@ -7642,15 +9684,48 @@
       }
     }
 
+    function batchAddFrequentItemsToNote() {
+      if (!getActiveNote()) return;
+      const frequentEntries = getDynamicSuggestionEntries("", "frequent")
+        .filter(e => e.meta.totalUses >= 2 && e.meta.inNoteQty === 0)
+        .slice(0, 15);
+      if (frequentEntries.length === 0) {
+        showToast("جميع الأصناف المتكررة مضافة بالفعل في هذه الملاحظة");
+        return;
+      }
+      let addedCount = 0;
+      frequentEntries.forEach(({ group, meta }, idx) => {
+        const chosenName = group.variants[0];
+        const qty = Math.max(1, Number(meta.preferredQty) || 1);
+        const targetSide = rightRows.filter(r => !isRowEmpty(r)).length <= leftRows.filter(r => !isRowEmpty(r)).length
+          ? "right"
+          : (idx % 2 === 0 ? "right" : "left");
+        insertItemIntoListWithMerge(targetSide, chosenName, qty);
+        addedCount += 1;
+      });
+      renderBothSides();
+      markNoteDirty();
+      flushSaveActiveNote();
+      renderSuggestionsBoxGrid();
+      showToast(`تمت إضافة ${addedCount} صنف متكرر بنجاح`);
+    }
+
     function renderSuggestionsBoxGrid() {
       const grid = document.getElementById("suggestionsBoxGrid");
       const searchEl = document.getElementById("suggestionsSearchInput");
       const clearEl = document.getElementById("clearSuggestionsSearchBtn");
+      const freqBar = document.getElementById("frequentBatchBar");
       if (!grid) return;
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
 
       const entries = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
+      if (freqBar) {
+        const missingFreqCount = !manageMode
+          ? getDynamicSuggestionEntries("", "frequent").filter(e => e.meta.totalUses >= 2 && e.meta.inNoteQty === 0).length
+          : 0;
+        freqBar.classList.toggle("hidden", missingFreqCount === 0);
+      }
       const exactExists = rawQuery && savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
 
       grid.innerHTML = "";
@@ -7685,6 +9760,8 @@
           msg.textContent = "لا توجد أصناف مثبتة بعد — اضغط «إدارة» لتثبيت الأصناف المهمة ★";
         } else if (suggestionsFilterMode === "missing") {
           msg.textContent = "جميع الأصناف المحفوظة مضافة بالفعل في هذه الملاحظة!";
+        } else if (suggestionsFilterMode.startsWith("cat_")) {
+          msg.textContent = "لا توجد أصناف محفوظة في هذا القسم بعد";
         } else {
           msg.textContent = "لا توجد اقتراحات محفوظة بعد";
         }
@@ -7712,7 +9789,8 @@
           card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.variants[0], rawQuery) : escapeHtml(group.variants[0])}</div>`;
         }
 
-        if (meta.pinned || meta.inNoteQty > 0 || (meta.totalUses >= 2 && !manageMode)) {
+        const lastDateStr = !manageMode && meta.latestUsedAt > 0 ? formatLastOrderShortDate(meta.latestUsedAt) : "";
+        if (meta.pinned || meta.inNoteQty > 0 || (meta.totalUses >= 2 && !manageMode) || lastDateStr) {
           const metaRow = document.createElement("div");
           metaRow.className = "suggestion-meta-row";
           if (meta.pinned) {
@@ -7731,6 +9809,12 @@
             uBadge.className = "sugg-mini-badge";
             uBadge.textContent = `${meta.totalUses}×`;
             metaRow.appendChild(uBadge);
+          }
+          if (lastDateStr && !manageMode) {
+            const dBadge = document.createElement("span");
+            dBadge.className = "sugg-mini-badge";
+            dBadge.textContent = `آخر: ${lastDateStr}`;
+            metaRow.appendChild(dBadge);
           }
           card.appendChild(metaRow);
         }
@@ -8075,15 +10159,204 @@
     function showCellNavBar() {
       const bar = document.getElementById("cellNavBar");
       if (bar) bar.classList.remove("hidden");
+      if (document.body) document.body.classList.add("keyboard-editing");
+      updateChecklistUi();
     }
 
     function hideCellNavBar() {
       const bar = document.getElementById("cellNavBar");
       if (bar) bar.classList.add("hidden");
+      if (document.body) document.body.classList.remove("keyboard-editing");
+      hideRowInlineSmartHint();
+    }
+
+    function hideRowInlineSmartHint() {
+      const el = document.getElementById("rowInlineSmartHint");
+      if (el) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+      }
+    }
+
+    function updateRowInlineSmartHint(rawName, side, rowIndex) {
+      const box = document.getElementById("rowInlineSmartHint");
+      if (!box) return;
+      const trimmed = String(rawName || "").trim();
+      const targetNorm = normalizeArabic(trimmed);
+      if (!targetNorm || targetNorm.length < 2) {
+        hideRowInlineSmartHint();
+        return;
+      }
+
+      // 1) تنبيه التكرار داخل الملاحظة الحالية مع زر دمج فوري
+      let dupFound = null;
+      [
+        { s: "right", arr: rightRows },
+        { s: "left", arr: leftRows }
+      ].forEach(({ s, arr }) => {
+        arr.forEach((r, i) => {
+          if (dupFound) return;
+          if (s === side && i === rowIndex) return;
+          if (r && r.name && normalizeArabic(r.name) === targetNorm) {
+            dupFound = { side: s, index: i, qty: (r.qty || "1").trim() || "1", name: r.name.trim() };
+          }
+        });
+      });
+
+      if (dupFound) {
+        box.innerHTML = `
+          <span>الصنف «${escapeHtml(dupFound.name)}» مضاف مسبقاً (الكمية: ${escapeHtml(dupFound.qty)})</span>
+          <button type="button" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" class="mini-action-btn image" id="inlineHintMergeBtn">دمج الكميتين</button>
+        `;
+        box.classList.remove("hidden");
+        const mergeBtn = document.getElementById("inlineHintMergeBtn");
+        if (mergeBtn) {
+          mergeBtn.onclick = () => {
+            mergeOrAddRow(side, rowIndex, trimmed);
+            hideRowInlineSmartHint();
+          };
+        }
+        return;
+      }
+
+      // 2) تلميح آخر طلب وآخر كمية مطلوبة لهذا الصنف من السجل الذكي
+      const st = getItemStatsEntry(trimmed);
+      const list = side === "right" ? rightRows : leftRows;
+      const curRow = list[rowIndex];
+      const curQtyNum = parseInt(normalizeDigits((curRow && curRow.qty) || "1"), 10) || 1;
+      if (st && st.count >= 1) {
+        const showApplyQty = st.lastQty > 1 && curQtyNum !== st.lastQty;
+        const dateStr = st.lastUsedAt > 0 ? formatLastOrderShortDate(st.lastUsedAt) : "";
+        const infoParts = [];
+        if (dateStr) infoParts.push(`آخر طلب: ${dateStr}`);
+        infoParts.push(`الكمية: ${st.lastQty}×`);
+        if (st.count >= 2) infoParts.push(`تكرر ${st.count} مرة`);
+        box.innerHTML = `
+          <span>${escapeHtml(infoParts.join(" • "))}</span>
+          ${showApplyQty ? `<button type="button" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" class="mini-action-btn" id="inlineHintApplyQtyBtn">تعيين ${st.lastQty}×</button>` : ""}
+        `;
+        box.classList.remove("hidden");
+        const qtyBtn = document.getElementById("inlineHintApplyQtyBtn");
+        if (qtyBtn && curRow) {
+          qtyBtn.onclick = () => {
+            curRow.qty = String(st.lastQty);
+            const inp = document.querySelector(`[data-side="${side}"][data-row-qty="${rowIndex}"]`);
+            if (inp) inp.value = curRow.qty;
+            markNoteDirty();
+            updateTotals();
+            hideRowInlineSmartHint();
+          };
+        }
+        return;
+      }
+
+      hideRowInlineSmartHint();
+    }
+
+    function toggleRowCheckedAt(side, rowIndex) {
+      const list = side === "right" ? rightRows : leftRows;
+      const row = list && list[rowIndex];
+      if (!row || isRowEmpty(row)) return;
+      row.checked = !Boolean(row.checked);
+      const qtyInp = document.querySelector(`[data-side="${side}"][data-row-qty="${rowIndex}"]`);
+      const tr = qtyInp ? qtyInp.closest("tr") : null;
+      if (tr) {
+        tr.classList.toggle("is-row-checked", Boolean(row.checked));
+        const btn = tr.querySelector(".row-check-toggle");
+        if (btn) {
+          btn.textContent = row.checked ? "✓" : "";
+          btn.setAttribute("aria-pressed", row.checked ? "true" : "false");
+        }
+      }
+      markNoteDirty();
+      updateChecklistUi();
+    }
+
+    function adjustActiveRowQty(delta) {
+      const side = activeTarget?.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = Math.max(0, Math.min(Number(activeTarget?.index) || 0, list.length - 1));
+      const row = list[idx];
+      if (!row) return;
+      const cur = parseInt(normalizeDigits(row.qty || "1"), 10) || 1;
+      const next = Math.max(1, cur + delta);
+      row.qty = String(next);
+      const qtyInp = document.querySelector(`[data-side="${side}"][data-row-qty="${idx}"]`);
+      if (qtyInp) qtyInp.value = row.qty;
+      if (idx === list.length - 1 && !isRowEmpty(row)) {
+        list.push({ name: "", qty: "", checked: false });
+        appendEmptyRowDom(side);
+      }
+      markNoteDirty();
+      updateTotals();
+    }
+
+    function toggleActiveRowChecked() {
+      const side = activeTarget?.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = Math.max(0, Math.min(Number(activeTarget?.index) || 0, list.length - 1));
+      const row = list[idx];
+      if (!row || isRowEmpty(row)) {
+        showToast("اختر سطراً يحتوي صنفاً أولاً");
+        return;
+      }
+      if (!editorChecklistMode) {
+        editorChecklistMode = true;
+      }
+      toggleRowCheckedAt(side, idx);
+    }
+
+    function swapActiveRowSide() {
+      const fromSide = activeTarget?.side === "left" ? "left" : "right";
+      const toSide = fromSide === "right" ? "left" : "right";
+      const fromList = fromSide === "right" ? rightRows : leftRows;
+      const toList = toSide === "right" ? rightRows : leftRows;
+      const idx = Math.max(0, Math.min(Number(activeTarget?.index) || 0, fromList.length - 1));
+      const row = fromList[idx];
+      if (!row || isRowEmpty(row)) {
+        focusCell(toSide, Math.max(0, toList.length - 1), activeTarget?.colType || "name");
+        return;
+      }
+      const moved = { name: row.name, qty: row.qty || "1", checked: Boolean(row.checked) };
+      fromList.splice(idx, 1);
+      ensureTrailingEmptyRow(fromSide);
+      const insertAt = Math.max(0, toList.length - 1);
+      toList.splice(insertAt, 0, moved);
+      ensureTrailingEmptyRow(toSide);
+      activeTarget = { side: toSide, index: insertAt, colType: activeTarget?.colType || "name" };
+      renderBothSides();
+      markNoteDirty();
+      flushSaveActiveNote();
+      focusCell(toSide, insertAt, activeTarget.colType);
+      showToast(toSide === "left" ? "تم نقل الصنف إلى الشق الأيسر" : "تم نقل الصنف إلى الشق الأيمن");
+    }
+
+    function deleteActiveRow() {
+      const side = activeTarget?.side === "right" ? "right" : "left";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = Math.max(0, Math.min(Number(activeTarget?.index) || 0, list.length - 1));
+      const row = list[idx];
+      if (!row || isRowEmpty(row)) {
+        showToast("السطر فارغ بالفعل");
+        return;
+      }
+      list.splice(idx, 1);
+      ensureTrailingEmptyRow(side);
+      const nextIdx = Math.max(0, Math.min(idx, list.length - 1));
+      activeTarget = { side, index: nextIdx, colType: "name" };
+      hideInlineWordBar();
+      hideRowInlineSmartHint();
+      renderSide(side);
+      markNoteDirty();
+      flushSaveActiveNote();
+      updateTotals();
+      focusCell(side, nextIdx, "name");
+      showToast("تم حذف السطر");
     }
 
     function blurActiveCell() {
       hideInlineWordBar();
+      hideRowInlineSmartHint();
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
       }
@@ -8247,10 +10520,26 @@
       const isLastEmpty = (rowIndex === list.length - 1) && isRowEmpty(row);
 
       const tr = document.createElement("tr");
-      tr.className = isLastEmpty ? "empty-auto-row" : "filled-row";
+      tr.className = (isLastEmpty ? "empty-auto-row" : "filled-row") + (row && row.checked ? " is-row-checked" : "");
 
       const tdQty = document.createElement("td");
       tdQty.className = "col-qty";
+      const qtyWrap = document.createElement("div");
+      qtyWrap.className = "qty-cell-wrap";
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "row-check-toggle";
+      checkBtn.setAttribute("aria-label", "تأشير تم الشراء");
+      checkBtn.setAttribute("aria-pressed", row && row.checked ? "true" : "false");
+      checkBtn.textContent = row && row.checked ? "✓" : "";
+      checkBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+      checkBtn.addEventListener("mousedown", (e) => e.preventDefault());
+      checkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleRowCheckedAt(side, rowIndex);
+      });
+
       const qtyInput = document.createElement("input");
       qtyInput.type = "tel";
       qtyInput.setAttribute("inputmode", "numeric");
@@ -8265,6 +10554,7 @@
 
       qtyInput.addEventListener("focus", function () {
         activeTarget = { side, index: rowIndex, colType: "qty" };
+        updateChecklistUi();
         if (this.value) this.select();
       });
 
@@ -8302,7 +10592,7 @@
           this.placeholder = "";
           const nameInp = tr.querySelector(".name-cell-area");
           if (nameInp) nameInp.placeholder = "";
-          list.push({ name: "", qty: "" });
+          list.push({ name: "", qty: "", checked: false });
           markNoteDirty();
           appendEmptyRowDom(side);
         } else {
@@ -8311,7 +10601,9 @@
         updateTotals();
       });
 
-      tdQty.appendChild(qtyInput);
+      qtyWrap.appendChild(checkBtn);
+      qtyWrap.appendChild(qtyInput);
+      tdQty.appendChild(qtyWrap);
 
       const tdName = document.createElement("td");
       tdName.className = "col-name";
@@ -8391,8 +10683,10 @@
           } else {
             showQuickPicksInlineBar(this, side, rowIndex);
           }
+          updateRowInlineSmartHint(trimmed, side, rowIndex);
         } else {
           hideInlineWordBar();
+          hideRowInlineSmartHint();
         }
 
         if (rowIndex === list.length - 1 && trimmed !== "") {
@@ -8404,7 +10698,7 @@
             list[rowIndex].qty = "1";
             qtyInput.value = "1";
           }
-          list.push({ name: "", qty: "" });
+          list.push({ name: "", qty: "", checked: false });
           markNoteDirty();
           appendEmptyRowDom(side);
         } else {
@@ -8511,6 +10805,7 @@
       if (badge) badge.textContent = String(itemCount);
       if (fItems) fItems.textContent = String(itemCount);
       if (fQty) fQty.textContent = String(totalQty);
+      updateChecklistUi();
     }
 
     function confirmClearReceipt() {
@@ -8524,12 +10819,13 @@
 
       openConfirmModal({
         title: "تفريغ محتوى الملاحظة",
-        message: `هل تريد تفريغ محتوى «${note.title}» (#${note.serialNumber})؟ سيبقى اسم الملاحظة ورقمها محفوظين.`,
+        message: `هل تريد تفريغ محتوى «${note.title}» (#${note.serialNumber})؟ سيتم حفظ نسخة في سجل التعديلات قبل التفريغ.`,
         approveText: "تفريغ المحتوى",
         isDanger: true,
         onConfirm: async () => {
-          rightRows = [{ name: "", qty: "" }];
-          leftRows = [{ name: "", qty: "" }];
+          captureNoteRevisionSnapshot(note, "قبل التفريغ");
+          rightRows = [{ name: "", qty: "", checked: false }];
+          leftRows = [{ name: "", qty: "", checked: false }];
           note.rightRows = rightRows;
           note.leftRows = leftRows;
           note.bodyText = "";
@@ -8538,7 +10834,7 @@
           hideInlineWordBar();
           renderCurrentNoteIntoEditor();
           await flushSaveActiveNote();
-          showToast("تم تفريغ محتوى الملاحظة");
+          showToast("تم تفريغ محتوى الملاحظة (يمكنك استرجاعها من «السجل»)");
         }
       });
     }
@@ -8572,18 +10868,38 @@
       pendingConfirmAction = null;
     }
 
-    function showToast(message) {
+    function showToast(message, actionLabel = "", onAction = null) {
       const bar = document.getElementById("toastBar");
       const msgEl = document.getElementById("toastMessage");
+      const actionBtn = document.getElementById("toastActionBtn");
       if (!bar || !msgEl) return;
 
       msgEl.textContent = message;
+      const hasAction = Boolean(actionLabel && typeof onAction === "function");
+      toastActionHandler = hasAction ? onAction : null;
+      bar.classList.toggle("has-action", hasAction);
+      if (actionBtn) {
+        actionBtn.classList.toggle("hidden", !hasAction);
+        actionBtn.textContent = actionLabel || "تراجع";
+        actionBtn.onclick = async () => {
+          const fn = toastActionHandler;
+          toastActionHandler = null;
+          bar.classList.remove("visible", "has-action");
+          if (toastTimer) {
+            clearTimeout(toastTimer);
+            toastTimer = null;
+          }
+          if (typeof fn === "function") await fn();
+        };
+      }
+
       bar.classList.add("visible");
 
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        bar.classList.remove("visible");
-      }, 2200);
+        bar.classList.remove("visible", "has-action");
+        toastActionHandler = null;
+      }, hasAction ? 4200 : 2200);
     }
 
     function escapeHtml(str) {
@@ -8673,29 +10989,79 @@
 
     /* ---------------- النسخ الاحتياطي والاستعادة (JSON Backup & Restore) ---------------- */
 
-    async function buildBackupPayloadJson() {
+    function formatApproxBytesArabic(byteLen) {
+      if (byteLen < 1024) return `${byteLen} بايت`;
+      const kb = byteLen / 1024;
+      if (kb < 1024) return `${Math.max(1, Math.round(kb))} كيلوبايت`;
+      return `${(kb / 1024).toFixed(2)} ميجابايت`;
+    }
+
+    function updateBackupPayloadEstimateHint() {
+      const hintEl = document.getElementById("backupPayloadSizeHint");
+      const includeChk = document.getElementById("backupIncludeImagesChk");
+      if (!hintEl) return;
+      const includeImages = !includeChk || includeChk.checked;
+      const notesBytes = JSON.stringify(allNotes || []).length + JSON.stringify(savedItems || []).length;
+      const invArr = typeof allInvoices !== "undefined" && Array.isArray(allInvoices) ? allInvoices : [];
+      const invBytes = includeImages
+        ? invArr.reduce((sum, inv) => {
+            const hdLen = inv.hdDataUrl ? inv.hdDataUrl.length : (inv.hdFileUrl ? 95000 : 0);
+            const thLen = inv.thumbDataUrl ? inv.thumbDataUrl.length : (inv.thumbFileUrl ? 18000 : 0);
+            return sum + hdLen + thLen + 320;
+          }, 0)
+        : 0;
+      const totalLabel = formatApproxBytesArabic(notesBytes + invBytes);
+      hintEl.textContent = includeImages
+        ? `الحجم التقديري للنسخة: ~${totalLabel} (تشمل ${invArr.length} صورة فاتورة HD)`
+        : `الحجم التقديري للنسخة: ~${totalLabel} (نسخة خفيفة وسريعة للملاحظات والإعدادات فقط)`;
+    }
+
+    async function buildBackupPayloadJson(options = {}) {
       await flushSaveActiveNote();
-      if (typeof ensureInvoicesLoaded === "function") {
-        await ensureInvoicesLoaded();
+      const forZip = Boolean(options.forZip);
+      const includeChk = document.getElementById("backupIncludeImagesChk");
+      const includeImages = !includeChk || includeChk.checked;
+      let finalInvoices = [];
+      if (includeImages) {
+        if (typeof ensureInvoicesLoaded === "function") {
+          await ensureInvoicesLoaded();
+        }
+        const invoicesList = typeof idbGetAllInvoices === "function" ? await idbGetAllInvoices() : (typeof allInvoices !== "undefined" ? allInvoices : []);
+        const rawList = invoicesList.length > 0 ? invoicesList : (typeof allInvoices !== "undefined" ? allInvoices : []);
+        if (forZip) {
+          finalInvoices = rawList;
+        } else {
+          finalInvoices = await Promise.all(rawList.map(async (inv) => {
+            const copy = { ...inv };
+            if (!copy.hdDataUrl && copy.hdFileUrl && typeof imageSrcToDataUrl === "function") {
+              copy.hdDataUrl = await imageSrcToDataUrl(copy.hdFileUrl);
+            }
+            if (!copy.thumbDataUrl && copy.thumbFileUrl && typeof imageSrcToDataUrl === "function") {
+              copy.thumbDataUrl = await imageSrcToDataUrl(copy.thumbFileUrl);
+            }
+            return copy;
+          }));
+        }
       }
       const notes = await idbGetAllNotes();
-      const invoicesList = typeof idbGetAllInvoices === "function" ? await idbGetAllInvoices() : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const savedItemsMeta = (await idbGetMeta("savedItems")) || savedItems;
       const savedStatsMeta = (await idbGetMeta("itemStats")) || itemUsageStats;
-      const finalInvoices = invoicesList.length > 0 ? invoicesList : (typeof allInvoices !== "undefined" ? allInvoices : []);
       const payload = {
         app: "SmartNotes80mm",
         version: 2,
+        lightweight: !includeImages,
         exportedAt: new Date().toISOString(),
         lastSerialNumber: lastSerialNumber,
+        appSettings: appSettings,
         savedItems: savedItemsMeta,
         itemStats: savedStatsMeta,
         notes: notes.length > 0 ? notes : allNotes,
         invoices: finalInvoices
       };
+      const ext = forZip ? "zip" : "json";
       return {
-        jsonStr: JSON.stringify(payload, null, 2),
-        fileName: `AlEzzi_Notes_Backup_${new Date().toISOString().slice(0, 10)}.json`,
+        jsonStr: JSON.stringify(payload, null, forZip ? 0 : 2),
+        fileName: `AlEzzi_Notes_Backup_${includeImages ? "" : "Lite_"}${new Date().toISOString().slice(0, 10)}.${ext}`,
         notesCount: payload.notes.length,
         invoicesCount: payload.invoices.length
       };
@@ -8716,7 +11082,7 @@
           return;
         } catch (_) {}
       }
-      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.21)";
+      pkgRow.textContent = "Web PWA • Offline Cache Ready (v1.0.23)";
       hintEl.textContent = "يعمل التطبيق في وضع المتصفح المحلي دون اتصال.";
     }
 
@@ -8780,11 +11146,13 @@
       if (infoEl) {
         infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${initialInvCount} فاتورة HD • ${savedItems.length} صنف محفوظ`;
       }
+      updateBackupPayloadEstimateHint();
       if (typeof invoicesLoaded !== "undefined" && !invoicesLoaded && typeof ensureInvoicesLoaded === "function") {
         ensureInvoicesLoaded().then(() => {
           if (infoEl && typeof allInvoices !== "undefined") {
             infoEl.textContent = `البيانات الحالية: ${allNotes.length} ملاحظة • ${allInvoices.length} فاتورة HD • ${savedItems.length} صنف محفوظ`;
           }
+          updateBackupPayloadEstimateHint();
         }).catch(() => {});
       }
       const pasteEl = document.getElementById("backupRestorePasteArea");
@@ -8841,6 +11209,36 @@
       }
     }
 
+    async function saveBackupZipToDevice() {
+      if (!window.AndroidBridge || typeof window.AndroidBridge.saveBackupZipFile !== "function") {
+        showToast("تصدير ZIP متاح داخل تطبيق الأندرويد — تم التبديل إلى JSON");
+        await saveBackupToDevice();
+        return;
+      }
+      try {
+        showToast("جارٍ ضغط وتجهيز ملف النسخة المضغوطة (ZIP)...");
+        const { jsonStr, fileName } = await buildBackupPayloadJson({ forZip: true });
+        const callbackId = `bkp_zsave_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const resultPromise = waitNativeImageResult(callbackId, 90000);
+        const started = jsonStr.length > 200000 && typeof window.AndroidBridge.finishSaveBackupZipTransfer === "function"
+          ? (() => {
+              const tid = uploadLargeBridgePayload(jsonStr);
+              return tid ? window.AndroidBridge.finishSaveBackupZipTransfer(tid, fileName, callbackId) : false;
+            })()
+          : window.AndroidBridge.saveBackupZipFile(jsonStr, fileName, callbackId);
+        if (started) {
+          const res = await resultPromise;
+          renderAppFolderBackupsList();
+          showToast(res.message || (res.success ? "تم حفظ النسخة المضغوطة ZIP" : "تعذر الحفظ"));
+          return;
+        }
+        nativeImageCallbacks.delete(callbackId);
+      } catch (err) {
+        console.error("saveBackupZipToDevice error:", err);
+        showToast("تعذر إنشاء النسخة المضغوطة ZIP");
+      }
+    }
+
     async function shareBackupFileAction() {
       try {
         const { jsonStr, fileName } = await buildBackupPayloadJson();
@@ -8876,6 +11274,34 @@
       } catch (err) {
         console.error("shareBackupFileAction error:", err);
         showToast("تعذر مشاركة النسخة الاحتياطية");
+      }
+    }
+
+    async function shareBackupZipFileAction() {
+      if (!window.AndroidBridge || typeof window.AndroidBridge.shareBackupZipFile !== "function") {
+        await shareBackupFileAction();
+        return;
+      }
+      try {
+        showToast("جارٍ ضغط النسخة المضغوطة ZIP للمشاركة...");
+        const { jsonStr, fileName } = await buildBackupPayloadJson({ forZip: true });
+        const callbackId = `bkp_zshare_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const resultPromise = waitNativeImageResult(callbackId, 90000);
+        const started = jsonStr.length > 200000 && typeof window.AndroidBridge.finishShareBackupZipTransfer === "function"
+          ? (() => {
+              const tid = uploadLargeBridgePayload(jsonStr);
+              return tid ? window.AndroidBridge.finishShareBackupZipTransfer(tid, fileName, callbackId) : false;
+            })()
+          : window.AndroidBridge.shareBackupZipFile(jsonStr, fileName, callbackId);
+        if (started) {
+          const res = await resultPromise;
+          if (!res.success && res.message) showToast(res.message);
+          return;
+        }
+        nativeImageCallbacks.delete(callbackId);
+      } catch (err) {
+        console.error("shareBackupZipFileAction error:", err);
+        showToast("تعذر مشاركة النسخة المضغوطة ZIP");
       }
     }
 
@@ -8918,6 +11344,10 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
+        if (String(file.name || "").toLowerCase().endsWith(".zip")) {
+          showToast("لفك ضغط ملف ZIP في المتصفح استخدم منتقي الملفات داخل تطبيق الأندرويد أو اختر ملف JSON");
+          return;
+        }
         const text = await file.text();
         await parseAndConfirmBackupText(text);
       } catch (err) {
@@ -9101,6 +11531,11 @@
           if (typeof invoicesLoaded !== "undefined") invoicesLoaded = true;
         }
 
+        if (parsed.appSettings && typeof parsed.appSettings === "object") {
+          appSettings = normalizeAppSettings(parsed.appSettings);
+          saveAppSettingsStorage();
+          applyAppSettings();
+        }
         updateSavedCountBadge();
         updateNotesCountBadges();
         if (typeof updateInvoicesCountBadges === "function") updateInvoicesCountBadges();
@@ -9135,6 +11570,21 @@
       const confirmBackdrop = document.getElementById("confirmModalBackdrop");
       if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) {
         closeConfirmModal();
+        return true;
+      }
+      const revisionsBackdrop = document.getElementById("noteRevisionsModalBackdrop");
+      if (revisionsBackdrop && !revisionsBackdrop.classList.contains("hidden")) {
+        closeNoteRevisionsModal();
+        return true;
+      }
+      const trashBackdrop = document.getElementById("trashModalBackdrop");
+      if (trashBackdrop && !trashBackdrop.classList.contains("hidden")) {
+        closeTrashModal();
+        return true;
+      }
+      const settingsBackdrop = document.getElementById("settingsModalBackdrop");
+      if (settingsBackdrop && !settingsBackdrop.classList.contains("hidden")) {
+        closeSettingsModal();
         return true;
       }
       const cropBackdrop = document.getElementById("invoiceCropModalBackdrop");
@@ -9192,6 +11642,10 @@
         hideInlineWordBar();
         return true;
       }
+      if (currentView === "history" && historyMultiSelectMode) {
+        toggleHistoryMultiSelectMode();
+        return true;
+      }
       if (currentView === "editor" && editorOpenedFromHistory) {
         backToNotesListFromEditor();
         return true;
@@ -9220,6 +11674,9 @@
         closeVariantModal();
         hideSuggestionsBox();
         closeConfirmModal();
+        closeNoteRevisionsModal();
+        closeTrashModal();
+        closeSettingsModal();
         closePrintSizeModal();
         closeReceiptImageModal();
         closeBackupModal();

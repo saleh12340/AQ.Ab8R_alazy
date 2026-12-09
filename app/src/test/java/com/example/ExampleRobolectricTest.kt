@@ -7,7 +7,9 @@ import android.net.Uri
 import android.webkit.WebView
 import androidx.test.core.app.ApplicationProvider
 import androidx.webkit.WebViewAssetLoader
+import java.io.File
 import java.util.concurrent.Executors
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -34,8 +36,8 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertTrue(BuildConfig.VERSION_CODE >= 1114)
-    assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
+    assertEquals("1.0.23", BuildConfig.VERSION_NAME)
+    assertTrue(BuildConfig.VERSION_CODE >= 1116)
   }
 
   @Test
@@ -331,5 +333,236 @@ class ExampleRobolectricTest {
       webView.destroy()
       executor.shutdown()
     }
+  }
+
+  @Test
+  fun `settings, dark mode, checklist, row tools, note pin-done, categories, invoice metadata, and crop 3 modes exist`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
+
+    assertTrue(html.contains("id=\"headerSettingsBtn\""))
+    assertTrue(html.contains("id=\"settingsModalBackdrop\""))
+    assertTrue(html.contains("body.theme-dark"))
+    assertTrue(html.contains("body.font-large"))
+    assertTrue(html.contains("id=\"settingsStoreNameInput\""))
+    assertTrue(html.contains("id=\"settingsFooterNoteInput\""))
+    assertTrue(html.contains("id=\"checklistModeBtn\""))
+    assertTrue(html.contains("id=\"checklistProgressPill\""))
+    assertTrue(html.contains("id=\"editorPinNoteBtn\""))
+    assertTrue(html.contains("id=\"editorDoneNoteBtn\""))
+    assertTrue(html.contains("id=\"rowQuickToolsBar\""))
+    assertTrue(html.contains("id=\"rowInlineSmartHint\""))
+    assertTrue(html.contains("id=\"notePhotosCollapseBtn\""))
+    assertTrue(html.contains("id=\"noteShareBundleBtn\""))
+    assertTrue(html.contains("id=\"historyMultiSelectBtn\""))
+    assertTrue(html.contains("id=\"historyMultiSelectBar\""))
+    assertTrue(html.contains("id=\"notesSortBtn_pinned\""))
+    assertTrue(html.contains("id=\"notesSortBtn_done\""))
+    assertTrue(html.contains("id=\"notesSortBtn_today\""))
+    assertTrue(html.contains("classifyGroceryItemCategory"))
+    assertTrue(html.contains("id=\"suggFilter_cat_dairy\""))
+    assertTrue(html.contains("id=\"backupIncludeImagesChk\""))
+    assertTrue(html.contains("id=\"cropModeBtn_original\""))
+    assertTrue(html.contains("id=\"cropModeBtn_hd\""))
+    assertTrue(html.contains("id=\"cropModeBtn_bw\""))
+    assertTrue(html.contains("id=\"cropInvoiceSupplierInput\""))
+    assertTrue(html.contains("id=\"viewerInvoiceSupplierInput\""))
+    assertTrue(html.contains("id=\"viewerImmersiveBtn\""))
+    assertTrue(html.contains("id=\"invoicesSummaryStats\""))
+    assertTrue(html.contains("id=\"invSortBtn_credit\""))
+
+    assertTrue(invoicesJs.contains("setCropEnhanceMode"))
+    assertTrue(invoicesJs.contains("toggleViewerImmersiveMode"))
+    assertTrue(invoicesJs.contains("renderInvoicesSummaryStats"))
+    assertTrue(invoicesJs.contains("normalizeInvoiceAmountStr"))
+  }
+
+  @Test
+  fun `bridge handles dark theme callback and shareNoteBundle validation`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      var darkState: Boolean? = null
+      val bridge =
+        AndroidAppBridge(
+          context = context,
+          webView = webView,
+          ioExecutor = executor,
+          onRequestLegacyCreateImage = { _, _, _ -> },
+          onRequestCreateBackup = { _, _, _ -> },
+          onRequestPickBackup = { _ -> },
+          onDarkThemeChanged = { isDark -> darkState = isDark },
+        )
+
+      bridge.setDarkThemeAppearance(true)
+      assertEquals(true, darkState)
+      bridge.setDarkThemeAppearance(false)
+      assertEquals(false, darkState)
+
+      assertFalse(bridge.shareNoteBundle("", "cb_bundle_1"))
+      assertFalse(bridge.shareNoteBundle("not-json", "cb_bundle_2"))
+      assertFalse(bridge.shareNoteBundle("""{"title":"اختبار","text":"","images":[]}""", "cb_bundle_3"))
+      assertFalse(bridge.finishShareNoteBundleTransfer("missing_tid", "cb_bundle_4"))
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
+  }
+
+  @Test
+  fun `internal invoice file storage offloads images, serves via asset loader, and cleans up on delete`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      val bridge =
+        AndroidAppBridge(
+          context = context,
+          webView = webView,
+          ioExecutor = executor,
+          onRequestLegacyCreateImage = { _, _, _ -> },
+          onRequestCreateBackup = { _, _, _ -> },
+          onRequestPickBackup = { _ -> },
+        )
+
+      val sampleHdBytes = byteArrayOf(-1, -40, -1, -32, 0x00, 0x10, 0x4A, 0x46)
+      val sampleHdDataUrl = "data:image/jpeg;base64," + android.util.Base64.encodeToString(sampleHdBytes, android.util.Base64.NO_WRAP)
+      val hdUrl = bridge.saveInternalInvoiceFile("inv_test_1", sampleHdDataUrl, "hd")
+      val thumbUrl = bridge.saveInternalInvoiceFile("inv_test_1", sampleHdDataUrl, "thumb")
+
+      assertTrue("HD URL should use local-invoices prefix: $hdUrl", hdUrl.startsWith("https://appassets.androidplatform.net/local-invoices/"))
+      assertTrue("Thumb URL should use local-invoices prefix: $thumbUrl", thumbUrl.startsWith("https://appassets.androidplatform.net/local-invoices/"))
+
+      val localInvoicesDir = File(context.filesDir, "invoices").apply { mkdirs() }
+      val loader =
+        WebViewAssetLoader.Builder()
+          .setDomain("appassets.androidplatform.net")
+          .addPathHandler("/local-invoices/", WebViewAssetLoader.InternalStoragePathHandler(context, localInvoicesDir))
+          .build()
+
+      val response = loader.shouldInterceptRequest(Uri.parse(hdUrl))
+      assertNotNull("WebViewAssetLoader must serve offloaded invoice image", response)
+      assertNotNull(response?.data)
+
+      val emptyInvalid = bridge.saveInternalInvoiceFile("inv_test_2", "!!!", "hd")
+      assertEquals("", emptyInvalid)
+      assertEquals("", bridge.saveInternalInvoiceFile("", sampleHdDataUrl, "hd"))
+
+      assertTrue(bridge.deleteInternalInvoiceFiles("inv_test_1"))
+      assertFalse(bridge.deleteInternalInvoiceFiles("inv_test_1"))
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
+  }
+
+  @Test
+  fun `backup ZIP packs invoices cleanly and rehydrates backup JSON without losing image data`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      val bridge =
+        AndroidAppBridge(
+          context = context,
+          webView = webView,
+          ioExecutor = executor,
+          onRequestLegacyCreateImage = { _, _, _ -> },
+          onRequestCreateBackup = { _, _, _ -> },
+          onRequestPickBackup = { _ -> },
+        )
+
+      val fakeJpeg = byteArrayOf(0x11, 0x22, 0x33, 0x44, 0x55)
+      val b64 = android.util.Base64.encodeToString(fakeJpeg, android.util.Base64.NO_WRAP)
+      val hdUrl = bridge.saveInternalInvoiceFile("inv_zip_1", "data:image/jpeg;base64,$b64", "hd")
+      val thumbUrl = bridge.saveInternalInvoiceFile("inv_zip_1", "data:image/jpeg;base64,$b64", "thumb")
+      assertTrue(hdUrl.isNotEmpty())
+      assertTrue(thumbUrl.isNotEmpty())
+
+      val rawBackupJson =
+        JSONObject()
+          .put("app", "SmartNotes80mm")
+          .put("version", 2)
+          .put(
+            "notes",
+            org.json.JSONArray().put(JSONObject().put("id", "note_1").put("serialNumber", 1).put("title", "تجربة")),
+          )
+          .put(
+            "invoices",
+            org.json.JSONArray().put(
+              JSONObject()
+                .put("id", "inv_zip_1")
+                .put("serialNumber", 1)
+                .put("title", "فاتورة 1")
+                .put("hdFileUrl", hdUrl)
+                .put("thumbFileUrl", thumbUrl)
+            ),
+          )
+          .toString()
+
+      val zipBytes =
+        buildBackupZipBytesFromResolver(rawBackupJson) { src ->
+          val fileName = src.orEmpty().removePrefix("https://appassets.androidplatform.net/local-invoices/")
+          val f = File(File(context.filesDir, "invoices"), fileName)
+          if (f.exists()) Triple(f.readBytes(), "image/jpeg", "jpg") else null
+        }
+      assertNotNull("ZIP bytes should not be null", zipBytes)
+      assertTrue("ZIP bytes should not be empty", zipBytes!!.isNotEmpty())
+
+      val restoredJsonStr = extractBackupJsonFromBytes(zipBytes)
+      assertNotNull("ZIP extractor must recover backup JSON", restoredJsonStr)
+      val restoredObj = JSONObject(restoredJsonStr!!)
+      assertEquals(1, restoredObj.getJSONArray("notes").length())
+      val restoredInv = restoredObj.getJSONArray("invoices").getJSONObject(0)
+      assertTrue(
+        "Rehydrated hdDataUrl should contain base64 JPEG",
+        restoredInv.optString("hdDataUrl").startsWith("data:image/jpeg;base64,"),
+      )
+      assertTrue(
+        "Rehydrated thumbDataUrl should contain base64 JPEG",
+        restoredInv.optString("thumbDataUrl").startsWith("data:image/jpeg;base64,"),
+      )
+
+      // Plain UTF-8 JSON passthrough works too
+      assertEquals(rawBackupJson, extractBackupJsonFromBytes(rawBackupJson.toByteArray()))
+      bridge.deleteInternalInvoiceFiles("inv_zip_1")
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
+  }
+
+  @Test
+  fun `v1_0_23 usability upgrades exist in index html and invoices js`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
+
+    assertTrue(html.contains("id=\"toggleSmartSearchBarBtn\""))
+    assertTrue(html.contains("id=\"checklistProgressWrap\""))
+    assertTrue(html.contains("id=\"checklistProgressText\""))
+    assertTrue(html.contains("id=\"frequentBatchBar\""))
+    assertTrue(html.contains("id=\"addAllFrequentItemsBtn\""))
+    assertTrue(html.contains("id=\"saveBackupZipBtn\""))
+    assertTrue(html.contains("id=\"shareBackupZipBtn\""))
+    assertTrue(html.contains("id=\"noteRevisionsModalBackdrop\""))
+    assertTrue(html.contains("id=\"trashModalBackdrop\""))
+    assertTrue(html.contains("id=\"toastActionBtn\""))
+    assertTrue(html.contains("id=\"setKeepWhiteBtn_true\""))
+    assertTrue(html.contains("id=\"settingsCustomCatKeyword\""))
+    assertTrue(html.contains("id=\"cropCompareHoldBtn\""))
+    assertTrue(html.contains("receipt-always-white"))
+    assertTrue(html.contains("captureNoteRevisionSnapshot"))
+    assertTrue(html.contains("restoreDeletedNotesBatch"))
+    assertTrue(html.contains("batchAddFrequentItemsToNote"))
+
+    assertTrue(invoicesJs.contains("offloadInvoiceToInternalStorage"))
+    assertTrue(invoicesJs.contains("getInvoiceHdSrc"))
+    assertTrue(invoicesJs.contains("getInvoiceThumbSrc"))
+    assertTrue(invoicesJs.contains("toggleCropCompareMode"))
+    assertTrue(invoicesJs.contains("هذا الشهر:"))
+    assertFalse("Avoid ctx.roundRect for Android WebView < 99 compatibility", invoicesJs.contains("roundRect("))
   }
 }

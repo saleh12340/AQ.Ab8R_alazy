@@ -52,6 +52,95 @@ function computeDataUrlFingerprint(dataUrl) {
   return `fp_${len.toString(36)}_${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
 }
 
+function normalizeInvoiceAmountStr(val) {
+  const raw = String(val === undefined || val === null ? "" : val).trim();
+  if (!raw) return "";
+  const norm = raw
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٫,]/g, ".");
+  const cleaned = norm.replace(/[^0-9.]/g, "");
+  if (!cleaned) return "";
+  const parts = cleaned.split(".");
+  return parts.length > 1 ? `${parts[0] || "0"}.${parts.slice(1).join("").slice(0, 2)}` : parts[0];
+}
+
+function getInvoiceHdSrc(inv) {
+  if (!inv) return "";
+  return String(inv.hdFileUrl || inv.hdDataUrl || "").trim();
+}
+
+function getInvoiceThumbSrc(inv) {
+  if (!inv) return "";
+  return String(inv.thumbFileUrl || inv.thumbDataUrl || inv.hdFileUrl || inv.hdDataUrl || "").trim();
+}
+
+function offloadInvoiceToInternalStorage(record) {
+  if (!record || typeof window === "undefined") return record;
+  if (!window.AndroidBridge || typeof window.AndroidBridge.saveInternalInvoiceFile !== "function") {
+    return record;
+  }
+  try {
+    if (record.hdDataUrl && record.hdDataUrl.startsWith("data:")) {
+      const storedHd = window.AndroidBridge.saveInternalInvoiceFile(record.id, "hd", record.hdDataUrl);
+      if (storedHd && typeof storedHd === "string") {
+        record.hdFileUrl = storedHd;
+        record.hdDataUrl = "";
+      }
+    }
+    if (record.thumbDataUrl && record.thumbDataUrl.startsWith("data:")) {
+      const storedThumb = window.AndroidBridge.saveInternalInvoiceFile(record.id, "thumb", record.thumbDataUrl);
+      if (storedThumb && typeof storedThumb === "string") {
+        record.thumbFileUrl = storedThumb;
+        record.thumbDataUrl = "";
+      }
+    }
+  } catch (err) {
+    console.warn("offloadInvoiceToInternalStorage fallback:", err);
+  }
+  return record;
+}
+
+async function imageSrcToDataUrl(src) {
+  const clean = String(src || "").trim();
+  if (!clean) return "";
+  if (clean.startsWith("data:")) return clean;
+  try {
+    const resp = await fetch(clean);
+    if (!resp.ok) return "";
+    const blob = await resp.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(blob);
+    });
+  } catch (_) {
+    return "";
+  }
+}
+
+let invoiceMigrationRunning = false;
+async function migrateInvoicesToExternalFiles() {
+  if (invoiceMigrationRunning || typeof window === "undefined") return;
+  if (!window.AndroidBridge || typeof window.AndroidBridge.saveInternalInvoiceFile !== "function") return;
+  invoiceMigrationRunning = true;
+  try {
+    for (const inv of allInvoices) {
+      const hasInlineHd = Boolean(inv.hdDataUrl && inv.hdDataUrl.startsWith("data:"));
+      const hasInlineThumb = Boolean(inv.thumbDataUrl && inv.thumbDataUrl.startsWith("data:"));
+      if (!hasInlineHd && !hasInlineThumb) continue;
+      offloadInvoiceToInternalStorage(inv);
+      if (!inv.hdDataUrl && inv.hdFileUrl && typeof idbPutInvoice === "function") {
+        await idbPutInvoice(inv).catch(() => {});
+      }
+      await new Promise((r) => setTimeout(r, 12));
+    }
+  } finally {
+    invoiceMigrationRunning = false;
+  }
+}
+
 function normalizeInvoiceRecord(inv, fallbackIndex = 1) {
   const created = Number(inv && inv.createdAt) || Date.now();
   const updated = Number(inv && inv.updatedAt) || created;
@@ -59,8 +148,17 @@ function normalizeInvoiceRecord(inv, fallbackIndex = 1) {
   const rawTitle = String((inv && inv.title) || "").trim();
   const autoTitle = generateDefaultInvoiceTitle(serial, created);
   const hdDataUrl = String((inv && inv.hdDataUrl) || "");
-  const thumbDataUrl = String((inv && inv.thumbDataUrl) || hdDataUrl || "");
+  const hdFileUrl = String((inv && inv.hdFileUrl) || "");
+  const thumbDataUrl = String((inv && inv.thumbDataUrl) || (hdFileUrl ? "" : hdDataUrl) || "");
+  const thumbFileUrl = String((inv && inv.thumbFileUrl) || "");
   const rawHash = String((inv && inv.contentHash) || "").trim();
+  const rawMode = String((inv && inv.enhanceMode) || "").trim();
+  const legacyEnhanced = inv && typeof inv.hdEnhanced === "boolean" ? inv.hdEnhanced : true;
+  const enhanceMode = ["original", "hd", "bw"].includes(rawMode)
+    ? rawMode
+    : (legacyEnhanced ? "hd" : "original");
+  const rawStatus = String((inv && inv.paymentStatus) || "").trim();
+  const paymentStatus = ["paid", "credit"].includes(rawStatus) ? rawStatus : "";
   return {
     id: String((inv && inv.id) || generateInvoiceId()),
     serialNumber: serial,
@@ -69,11 +167,17 @@ function normalizeInvoiceRecord(inv, fallbackIndex = 1) {
     createdAt: created,
     updatedAt: updated,
     hdDataUrl,
+    hdFileUrl,
     thumbDataUrl,
+    thumbFileUrl,
     width: Math.max(0, Number(inv && inv.width) || 0),
     height: Math.max(0, Number(inv && inv.height) || 0),
-    hdEnhanced: inv && typeof inv.hdEnhanced === "boolean" ? inv.hdEnhanced : true,
-    contentHash: rawHash || computeDataUrlFingerprint(hdDataUrl)
+    hdEnhanced: enhanceMode !== "original",
+    enhanceMode,
+    supplier: String((inv && inv.supplier) || "").trim().slice(0, 80),
+    amount: normalizeInvoiceAmountStr(inv && inv.amount),
+    paymentStatus,
+    contentHash: rawHash || computeDataUrlFingerprint(hdDataUrl || hdFileUrl)
   };
 }
 
@@ -137,6 +241,9 @@ function sortInvoicesByMode(list, mode = invoicesSortMode) {
       return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
     });
   }
+  if (mode === "credit") {
+    return sortInvoicesNewestFirst(arr.filter((i) => i.paymentStatus === "credit"));
+  }
   return sortInvoicesNewestFirst(arr);
 }
 
@@ -156,7 +263,7 @@ async function loadInvoicesFromStorage() {
       invoicesViewMode = savedMode;
     }
     const savedSort = localStorage.getItem(INVOICES_SORT_MODE_KEY);
-    if (savedSort === "newest" || savedSort === "oldest" || savedSort === "title") {
+    if (["newest", "oldest", "title", "credit"].includes(savedSort)) {
       invoicesSortMode = savedSort;
     }
   } catch (_) {}
@@ -176,6 +283,9 @@ async function loadInvoicesFromStorage() {
   updateInvoicesCountBadges();
   if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
   if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
+  if (typeof window !== "undefined") {
+    setTimeout(() => { migrateInvoicesToExternalFiles(); }, 650);
+  }
   return allInvoices;
 }
 
@@ -192,7 +302,9 @@ function updateInvoicesCountBadges(overrideCount = null) {
       ? "الأقدم أولاً"
       : invoicesSortMode === "title"
         ? "مرتبة حسب العنوان"
-        : "الأحدث أولاً";
+        : invoicesSortMode === "credit"
+          ? "الفواتير الآجلة"
+          : "الأحدث أولاً";
     countLabel.textContent = `${countNum} فاتورة • ${sortDesc}`;
   }
 }
@@ -208,7 +320,7 @@ function setInvoicesViewMode(mode) {
 }
 
 function setInvoicesSortMode(mode) {
-  if (mode !== "newest" && mode !== "oldest" && mode !== "title") return;
+  if (!["newest", "oldest", "title", "credit"].includes(mode)) return;
   invoicesSortMode = mode;
   try {
     localStorage.setItem(INVOICES_SORT_MODE_KEY, invoicesSortMode);
@@ -222,7 +334,7 @@ function updateInvoicesViewModeButtons() {
   if (cardsBtn) cardsBtn.classList.toggle("is-active", invoicesViewMode === "cards");
   if (gridBtn) gridBtn.classList.toggle("is-active", invoicesViewMode === "grid");
 
-  ["newest", "oldest", "title"].forEach((s) => {
+  ["newest", "oldest", "title", "credit"].forEach((s) => {
     const btn = document.getElementById(`invSortBtn_${s}`);
     if (btn) btn.classList.toggle("is-active", invoicesSortMode === s);
   });
@@ -258,8 +370,12 @@ function getFilteredSortedInvoices() {
 
   return ordered.filter((inv) => {
     const linkedTitles = getLinkedNotesForInvoice(inv.id).map((n) => `${n.title} #${n.serialNumber}`).join(" ");
+    const statusLabel = inv.paymentStatus === "credit" ? "آجل دين غير مدفوعة" : (inv.paymentStatus === "paid" ? "مدفوعة خالصة" : "");
     const hay = [
       inv.title,
+      inv.supplier || "",
+      inv.amount || "",
+      statusLabel,
       `#${inv.serialNumber}`,
       String(inv.serialNumber),
       formatInvoiceDateShort(inv.createdAt),
@@ -271,9 +387,52 @@ function getFilteredSortedInvoices() {
   });
 }
 
+function renderInvoicesSummaryStats() {
+  const box = document.getElementById("invoicesSummaryStats");
+  if (!box) return;
+  const totalCount = allInvoices.length;
+  if (totalCount === 0) {
+    box.classList.add("hidden");
+    return;
+  }
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  let creditCount = 0;
+  let creditSum = 0;
+  let paidCount = 0;
+  let monthCount = 0;
+  let monthSum = 0;
+  allInvoices.forEach((inv) => {
+    const amt = parseFloat(inv.amount || "0") || 0;
+    const dt = new Date(Number(inv.createdAt) || 0);
+    if (dt.getFullYear() === curYear && dt.getMonth() === curMonth) {
+      monthCount += 1;
+      monthSum += amt;
+    }
+    if (inv.paymentStatus === "credit") {
+      creditCount += 1;
+      creditSum += amt;
+    } else if (inv.paymentStatus === "paid") {
+      paidCount += 1;
+    }
+  });
+  const parts = [`إجمالي: ${totalCount}`];
+  if (monthCount > 0) {
+    parts.push(`هذا الشهر: ${monthCount}${monthSum > 0 ? ` (${Number(monthSum.toFixed(2)).toString()})` : ""}`);
+  }
+  if (paidCount > 0) parts.push(`مدفوعة: ${paidCount}`);
+  if (creditCount > 0) {
+    parts.push(`آجل: ${creditCount}${creditSum > 0 ? ` (${Number(creditSum.toFixed(2)).toString()})` : ""}`);
+  }
+  box.textContent = parts.join("  •  ");
+  box.classList.remove("hidden");
+}
+
 function renderInvoicesGallery() {
   updateInvoicesCountBadges();
   updateInvoicesViewModeButtons();
+  renderInvoicesSummaryStats();
 
   const container = document.getElementById("invoicesGalleryContainer");
   const emptyState = document.getElementById("invoicesEmptyState");
@@ -293,7 +452,10 @@ function renderInvoicesGallery() {
     const subEl = document.getElementById("invoicesEmptySubtitle");
     if (query) {
       if (titleEl) titleEl.textContent = "لا توجد فواتير مطابقة للبحث";
-      if (subEl) subEl.textContent = "جرّب كتابة اسم فاتورة آخر أو رقم تسلسلي مثل #1 أو التاريخ.";
+      if (subEl) subEl.textContent = "جرّب كتابة اسم فاتورة أو مورد أو رقم تسلسلي مثل #1.";
+    } else if (invoicesSortMode === "credit") {
+      if (titleEl) titleEl.textContent = "لا توجد فواتير آجلة";
+      if (subEl) subEl.textContent = "جميع الفواتير خالصة أو لم تُحدد لها حالة سداد.";
     } else {
       if (titleEl) titleEl.textContent = "لا توجد صور فواتير محفوظة بعد";
       if (subEl) subEl.textContent = "أضف صور الفواتير من الاستوديو دفعة واحدة أو التقط فاتورة بالكاميرا لحفظها بدقة HD.";
@@ -309,10 +471,19 @@ function renderInvoicesGallery() {
     const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
     const dateLabel = formatInvoiceDateTime(inv.createdAt);
     const dimsText = inv.width && inv.height ? `${inv.width}×${inv.height} HD` : "HD";
-    const thumbSrc = inv.thumbDataUrl || inv.hdDataUrl;
+    const thumbSrc = getInvoiceThumbSrc(inv);
     const linkedNotes = getLinkedNotesForInvoice(inv.id);
     const linkedBadgeHtml = linkedNotes.length > 0
       ? `<span class="invoice-linked-pill">مربوطة بـ ${linkedNotes.length === 1 ? `#${linkedNotes[0].serialNumber}` : `${linkedNotes.length} ملاحظات`}</span>`
+      : "";
+    const statusPillHtml = inv.paymentStatus === "credit"
+      ? `<span class="invoice-status-pill is-credit">آجل</span>`
+      : (inv.paymentStatus === "paid" ? `<span class="invoice-status-pill is-paid">مدفوعة</span>` : "");
+    const supplierAmtParts = [];
+    if (inv.supplier) supplierAmtParts.push(typeof escapeHtml === "function" ? escapeHtml(inv.supplier) : inv.supplier);
+    if (inv.amount) supplierAmtParts.push(`المبلغ: ${typeof escapeHtml === "function" ? escapeHtml(inv.amount) : inv.amount}`);
+    const extraMetaHtml = (supplierAmtParts.length > 0 || statusPillHtml)
+      ? `<div class="invoice-extra-meta">${statusPillHtml}${supplierAmtParts.length > 0 ? `<span class="invoice-supplier-text">${supplierAmtParts.join(" • ")}</span>` : ""}</div>`
       : "";
 
     const card = document.createElement("article");
@@ -331,11 +502,12 @@ function renderInvoicesGallery() {
         <div class="invoice-grid-thumb-wrap">
           <img src="${thumbSrc}" alt="${safeTitle}" class="invoice-grid-thumb" loading="lazy" />
           <span class="invoice-serial-overlay">#${inv.serialNumber}</span>
-          ${inv.hdEnhanced ? '<span class="invoice-hd-overlay">HD</span>' : ""}
+          ${inv.hdEnhanced ? `<span class="invoice-hd-overlay">${inv.enhanceMode === "bw" ? "B&W" : "HD"}</span>` : ""}
         </div>
         <div class="invoice-grid-meta">
           <div class="invoice-title-text">${safeTitle}</div>
           <div class="invoice-date-text">${dateLabel}</div>
+          ${extraMetaHtml}
           ${linkedBadgeHtml}
         </div>
       `;
@@ -348,9 +520,10 @@ function renderInvoicesGallery() {
         <div class="invoice-row-body">
           <div class="invoice-row-head">
             <h3 class="invoice-title-text">${safeTitle}</h3>
-            ${inv.hdEnhanced ? '<span class="pill-badge" style="font-size:9.5px;">HD</span>' : ""}
+            ${inv.hdEnhanced ? `<span class="pill-badge" style="font-size:9.5px;">${inv.enhanceMode === "bw" ? "حبر" : "HD"}</span>` : ""}
           </div>
           <div class="invoice-date-text">${dateLabel} • ${dimsText}</div>
+          ${extraMetaHtml}
           ${linkedBadgeHtml}
           <div class="invoice-row-actions">
             <button type="button" class="mini-action-btn image" onclick="event.stopPropagation(); saveInvoiceHdToDeviceById('${inv.id}')">حفظ HD</button>
@@ -436,7 +609,7 @@ async function processSingleImportedPhotoForBatch({ hdDataUrl, thumbDataUrl, wid
   if (!savedRecord) {
     const serial = getNextInvoiceSerialNumber();
     const now = Date.now();
-    savedRecord = normalizeInvoiceRecord({
+    savedRecord = offloadInvoiceToInternalStorage(normalizeInvoiceRecord({
       id: generateInvoiceId(),
       serialNumber: serial,
       title: generateDefaultInvoiceTitle(serial, now),
@@ -449,7 +622,7 @@ async function processSingleImportedPhotoForBatch({ hdDataUrl, thumbDataUrl, wid
       height: Number(height) || 0,
       hdEnhanced: false,
       contentHash: fp
-    });
+    }));
     if (typeof idbPutInvoice === "function") {
       await idbPutInvoice(savedRecord);
     }
@@ -1020,7 +1193,10 @@ function rotateCornersClockwise90(corners) {
   };
 }
 
-function buildCropPreviewCanvas(rotatedCanvas, hdEnhanced) {
+function buildCropPreviewCanvas(rotatedCanvas, enhanceModeOrBool) {
+  const mode = typeof enhanceModeOrBool === "string"
+    ? enhanceModeOrBool
+    : (enhanceModeOrBool ? "hd" : "original");
   const srcW = rotatedCanvas.width || 1;
   const srcH = rotatedCanvas.height || 1;
   const maxPreviewEdge = 960;
@@ -1031,8 +1207,12 @@ function buildCropPreviewCanvas(rotatedCanvas, hdEnhanced) {
   preview.width = pW;
   preview.height = pH;
   const pCtx = preview.getContext("2d");
-  if (hdEnhanced && "filter" in pCtx) {
-    pCtx.filter = "contrast(1.12) brightness(1.04) saturate(1.05)";
+  if ("filter" in pCtx) {
+    if (mode === "bw") {
+      pCtx.filter = "grayscale(1) contrast(1.45) brightness(1.08)";
+    } else if (mode === "hd") {
+      pCtx.filter = "contrast(1.12) brightness(1.04) saturate(1.05)";
+    }
   }
   pCtx.drawImage(rotatedCanvas, 0, 0, pW, pH);
   return preview;
@@ -1054,10 +1234,10 @@ async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = nul
     const nextSerial = existing ? existing.serialNumber : getNextInvoiceSerialNumber();
     const nowTs = existing ? existing.createdAt : Date.now();
     const autoName = generateDefaultInvoiceTitle(nextSerial, nowTs);
-    const hdEnabled = existing ? existing.hdEnhanced : true;
+    const enhanceMode = existing ? (existing.enhanceMode || (existing.hdEnhanced ? "hd" : "original")) : "hd";
 
     const rotatedCanvas = buildRotatedSourceCanvas(img, 0);
-    const previewCanvas = buildCropPreviewCanvas(rotatedCanvas, hdEnabled);
+    const previewCanvas = buildCropPreviewCanvas(rotatedCanvas, enhanceMode);
     const autoCorners = detectReceiptAutoCropCorners(previewCanvas);
 
     cropSession = {
@@ -1071,7 +1251,9 @@ async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = nul
       createdAt: nowTs,
       autoTitle: autoName,
       rotationDeg: 0,
-      hdEnhanced: hdEnabled,
+      enhanceMode,
+      hdEnhanced: enhanceMode !== "original",
+      comparingOriginal: false,
       corners: cloneCorners(autoCorners),
       history: [],
       historyIndex: -1,
@@ -1085,6 +1267,9 @@ async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = nul
     pushCropHistorySnapshot();
 
     const titleInput = document.getElementById("cropInvoiceTitleInput");
+    const supplierInput = document.getElementById("cropInvoiceSupplierInput");
+    const amountInput = document.getElementById("cropInvoiceAmountInput");
+    const statusSelect = document.getElementById("cropInvoiceStatusSelect");
     const autoHint = document.getElementById("cropAutoTitleHint");
     const autoExportChk = document.getElementById("cropAutoExportHdCheckbox");
 
@@ -1092,6 +1277,10 @@ async function startInvoiceCropStudioFromDataUrl(dataUrl, editingInvoiceId = nul
       titleInput.placeholder = autoName;
       titleInput.value = existing && !existing.isAutoTitle ? existing.title : "";
     }
+    if (supplierInput) supplierInput.value = existing ? (existing.supplier || "") : "";
+    if (amountInput) amountInput.value = existing ? (existing.amount || "") : "";
+    if (statusSelect) statusSelect.value = existing ? (existing.paymentStatus || "") : "";
+
     if (autoHint) {
       autoHint.textContent = `إذا تركت الاسم فارغاً سيُحفظ تلقائياً باسم: ${autoName}`;
     }
@@ -1121,6 +1310,7 @@ function pushCropHistorySnapshot() {
   const snap = {
     corners: cloneCorners(cropSession.corners),
     rotationDeg: cropSession.rotationDeg,
+    enhanceMode: cropSession.enhanceMode,
     hdEnhanced: cropSession.hdEnhanced
   };
   if (cropSession.historyIndex < cropSession.history.length - 1) {
@@ -1145,7 +1335,8 @@ function cropRedo() {
 
 function applyCropHistorySnapshot(snap) {
   if (!cropSession || !snap) return;
-  let needsPreviewRebuild = cropSession.hdEnhanced !== snap.hdEnhanced;
+  const nextMode = snap.enhanceMode || (snap.hdEnhanced ? "hd" : "original");
+  let needsPreviewRebuild = cropSession.enhanceMode !== nextMode;
   if (cropSession.rotationDeg !== snap.rotationDeg) {
     cropSession.rotationDeg = snap.rotationDeg;
     if (cropSession.rotatedCanvas) {
@@ -1156,13 +1347,14 @@ function applyCropHistorySnapshot(snap) {
     needsPreviewRebuild = true;
   }
   cropSession.corners = cloneCorners(snap.corners);
-  cropSession.hdEnhanced = snap.hdEnhanced;
+  cropSession.enhanceMode = nextMode;
+  cropSession.hdEnhanced = nextMode !== "original";
   if (needsPreviewRebuild) {
     if (cropSession.previewCanvas) {
       cropSession.previewCanvas.width = 0;
       cropSession.previewCanvas.height = 0;
     }
-    cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.hdEnhanced);
+    cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.enhanceMode);
   }
   updateCropStudioControlsUi();
   scheduleCropCanvasRender();
@@ -1180,7 +1372,7 @@ function cropRotate90() {
     cropSession.previewCanvas.width = 0;
     cropSession.previewCanvas.height = 0;
   }
-  cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.hdEnhanced);
+  cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.enhanceMode);
   cropSession.corners = rotateCornersClockwise90(cropSession.corners);
   pushCropHistorySnapshot();
   scheduleCropCanvasRender();
@@ -1201,16 +1393,37 @@ function cropResetFullFrame() {
   scheduleCropCanvasRender();
 }
 
-function toggleCropHdEnhance() {
-  if (!cropSession) return;
-  cropSession.hdEnhanced = !cropSession.hdEnhanced;
+function setCropEnhanceMode(mode) {
+  if (!cropSession || !["original", "hd", "bw"].includes(mode)) return;
+  cropSession.enhanceMode = mode;
+  cropSession.hdEnhanced = mode !== "original";
   if (cropSession.previewCanvas) {
     cropSession.previewCanvas.width = 0;
     cropSession.previewCanvas.height = 0;
   }
-  cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.hdEnhanced);
+  cropSession.previewCanvas = buildCropPreviewCanvas(cropSession.rotatedCanvas, cropSession.enhanceMode);
   pushCropHistorySnapshot();
   scheduleCropCanvasRender();
+}
+
+function toggleCropHdEnhance() {
+  if (!cropSession) return;
+  const order = ["original", "hd", "bw"];
+  const curIdx = order.indexOf(cropSession.enhanceMode || "hd");
+  const nextMode = order[(curIdx + 1) % order.length];
+  setCropEnhanceMode(nextMode);
+}
+
+function setCropCompareMode(active) {
+  if (!cropSession) return;
+  cropSession.comparingOriginal = Boolean(active);
+  updateCropStudioControlsUi();
+  scheduleCropCanvasRender();
+}
+
+function toggleCropCompareMode() {
+  if (!cropSession) return;
+  setCropCompareMode(!cropSession.comparingOriginal);
 }
 
 function updateCropStudioControlsUi() {
@@ -1218,15 +1431,27 @@ function updateCropStudioControlsUi() {
   const undoBtn = document.getElementById("cropUndoBtn");
   const redoBtn = document.getElementById("cropRedoBtn");
   const hdBtn = document.getElementById("cropHdToggleBtn");
+  const compareBtn = document.getElementById("cropCompareHoldBtn");
   const canUndo = cropSession.historyIndex > 0;
   const canRedo = cropSession.historyIndex < cropSession.history.length - 1;
+  const mode = cropSession.enhanceMode || "hd";
 
   if (undoBtn) undoBtn.disabled = !canUndo;
   if (redoBtn) redoBtn.disabled = !canRedo;
   if (hdBtn) {
-    hdBtn.classList.toggle("is-active", cropSession.hdEnhanced);
-    hdBtn.textContent = cropSession.hdEnhanced ? "تحسين HD: مفعّل" : "تحسين HD: عادي";
+    hdBtn.classList.toggle("is-active", mode !== "original");
+    hdBtn.textContent = mode === "bw"
+      ? "النمط: حبر أسود"
+      : (mode === "hd" ? "النمط: توضيح HD" : "النمط: أصلي");
   }
+  if (compareBtn) {
+    compareBtn.classList.toggle("is-active", Boolean(cropSession.comparingOriginal));
+    compareBtn.textContent = cropSession.comparingOriginal ? "عرض: الأصل" : "قبل / بعد";
+  }
+  ["original", "hd", "bw"].forEach((m) => {
+    const b = document.getElementById(`cropModeBtn_${m}`);
+    if (b) b.classList.toggle("is-active", mode === m);
+  });
 }
 
 function closeInvoiceCropModal() {
@@ -1270,7 +1495,9 @@ function renderInvoiceCropCanvas() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, cssW, cssH);
 
-  const src = cropSession.previewCanvas || cropSession.rotatedCanvas;
+  const src = cropSession.comparingOriginal
+    ? (cropSession.rotatedCanvas || cropSession.previewCanvas)
+    : (cropSession.previewCanvas || cropSession.rotatedCanvas);
   const pad = 16;
   const availW = Math.max(60, cssW - pad * 2);
   const availH = Math.max(60, cssH - pad * 2);
@@ -1282,6 +1509,18 @@ function renderInvoiceCropCanvas() {
   cropSession.drawRect = { x: drawX, y: drawY, w: drawW, h: drawH };
 
   ctx.drawImage(src, drawX, drawY, drawW, drawH);
+
+  if (cropSession.comparingOriginal) {
+    ctx.save();
+    ctx.fillStyle = "rgba(245, 158, 11, 0.92)";
+    ctx.fillRect(cssW / 2 - 68, 10, 136, 24);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("الأصل (قبل التحسين)", cssW / 2, 22);
+    ctx.restore();
+  }
 
   const toPx = (pt) => ({
     x: drawX + pt.x * drawW,
@@ -1399,6 +1638,54 @@ function renderInvoiceCropCanvas() {
     ctx.stroke();
     ctx.restore();
   });
+
+  // عدسة مكبّرة عائمة عند سحب أي زاوية لضبط الحواف بدقة دون حجب الإصبع
+  if (["tl", "tr", "br", "bl"].includes(cropSession.activeHandle)) {
+    const activePtNorm = cropSession.corners[cropSession.activeHandle];
+    const activePtPx = toPx(activePtNorm);
+    const radius = Math.min(48, Math.max(36, Math.round(Math.min(cssW, cssH) * 0.14)));
+    const placeLeft = activePtPx.x > cssW * 0.45;
+    const lx = placeLeft ? radius + 12 : cssW - radius - 12;
+    const ly = radius + 12;
+    const srcPtX = activePtNorm.x * src.width;
+    const srcPtY = activePtNorm.y * src.height;
+    const zoomSampleHalf = Math.max(24, Math.min(src.width, src.height) * 0.08);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.clip();
+    ctx.drawImage(
+      src,
+      srcPtX - zoomSampleHalf,
+      srcPtY - zoomSampleHalf,
+      zoomSampleHalf * 2,
+      zoomSampleHalf * 2,
+      lx - radius,
+      ly - radius,
+      radius * 2,
+      radius * 2
+    );
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.9)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(lx - 14, ly);
+    ctx.lineTo(lx + 14, ly);
+    ctx.moveTo(lx, ly - 14);
+    ctx.lineTo(lx, ly + 14);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   ctx.restore();
 }
@@ -1605,6 +1892,43 @@ function computeProjectiveTransform(dstW, dstH, srcQuadPx) {
   return solveLinearSystem8(A, b);
 }
 
+function applyBwReceiptEnhancementToCanvas(canvas) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext("2d");
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  let sum = 0;
+  let count = 0;
+  const step = w * h > 350000 ? 4 : 1;
+  for (let i = 0; i < w * h; i += step) {
+    const p = i * 4;
+    sum += 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    count += 1;
+  }
+  const meanLum = count > 0 ? sum / count : 165;
+  const highCut = Math.min(242, Math.max(150, meanLum * 1.06));
+  const lowCut = Math.max(20, Math.min(110, meanLum * 0.52));
+  const span = Math.max(40, highCut - lowCut);
+
+  for (let p = 0; p < d.length; p += 4) {
+    const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    let norm = ((lum - lowCut) / span) * 255;
+    if (norm > 212) norm = 255;
+    else if (norm < 42) norm = 0;
+    else {
+      const t = (norm - 42) / 170;
+      norm = Math.round((t * t * (3 - 2 * t)) * 255);
+    }
+    const clamped = Math.max(0, Math.min(255, norm));
+    d[p] = clamped;
+    d[p + 1] = clamped;
+    d[p + 2] = clamped;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
 function applyHdEnhancementToCanvas(canvas) {
   const w = canvas.width;
   const h = canvas.height;
@@ -1781,7 +2105,10 @@ function renderCroppedHdResult(session) {
     outCtx.putImageData(dstImg, 0, 0);
   }
 
-  if (session.hdEnhanced) {
+  const enhanceMode = session.enhanceMode || (session.hdEnhanced ? "hd" : "original");
+  if (enhanceMode === "bw") {
+    applyBwReceiptEnhancementToCanvas(outCanvas);
+  } else if (enhanceMode === "hd") {
     applyHdEnhancementToCanvas(outCanvas);
   }
 
@@ -1818,13 +2145,17 @@ async function commitCroppedInvoiceHd() {
     await new Promise((r) => setTimeout(r, 20));
     const rendered = renderCroppedHdResult(cropSession);
     const titleInput = document.getElementById("cropInvoiceTitleInput");
+    const supplierInput = document.getElementById("cropInvoiceSupplierInput");
+    const amountInput = document.getElementById("cropInvoiceAmountInput");
+    const statusSelect = document.getElementById("cropInvoiceStatusSelect");
     const typedTitle = titleInput ? titleInput.value.trim() : "";
     const isAutoTitle = !typedTitle;
     const finalTitle = typedTitle || cropSession.autoTitle;
     const now = Date.now();
+    const enhanceMode = cropSession.enhanceMode || (cropSession.hdEnhanced ? "hd" : "original");
 
     const targetNoteId = cropSession.targetNoteId || null;
-    const record = normalizeInvoiceRecord({
+    const record = offloadInvoiceToInternalStorage(normalizeInvoiceRecord({
       id: cropSession.editingInvoiceId || generateInvoiceId(),
       serialNumber: cropSession.serialNumber,
       title: finalTitle,
@@ -1835,9 +2166,13 @@ async function commitCroppedInvoiceHd() {
       thumbDataUrl: rendered.thumbDataUrl,
       width: rendered.width,
       height: rendered.height,
-      hdEnhanced: cropSession.hdEnhanced,
+      hdEnhanced: enhanceMode !== "original",
+      enhanceMode,
+      supplier: supplierInput ? supplierInput.value.trim() : "",
+      amount: amountInput ? amountInput.value.trim() : "",
+      paymentStatus: statusSelect ? statusSelect.value : "",
       contentHash: computeDataUrlFingerprint(rendered.hdDataUrl)
-    });
+    }));
 
     if (typeof idbPutInvoice === "function") {
       await idbPutInvoice(record);
@@ -1924,6 +2259,11 @@ function renderNotePhotosSection() {
     countBadge.textContent = String(countVal);
   }
 
+  const shareBundleBtn = document.getElementById("noteShareBundleBtn");
+  if (shareBundleBtn) {
+    shareBundleBtn.classList.toggle("hidden", attachedInvoices.length === 0);
+  }
+
   grid.innerHTML = "";
   if (attachedInvoices.length === 0) {
     if (emptyHint) emptyHint.classList.remove("hidden");
@@ -1934,7 +2274,7 @@ function renderNotePhotosSection() {
   const resolvedIds = attachedInvoices.map((i) => i.id);
   attachedInvoices.forEach((inv, index) => {
     const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
-    const thumbSrc = inv.thumbDataUrl || inv.hdDataUrl;
+    const thumbSrc = getInvoiceThumbSrc(inv);
     const item = document.createElement("div");
     item.className = "note-photo-thumb-card";
     item.setAttribute("tabindex", "0");
@@ -2041,7 +2381,7 @@ function renderLinkExistingInvoicesList() {
     row.className = "link-existing-invoice-row" + (isLinked ? " is-linked" : "");
     const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
     row.innerHTML = `
-      <img src="${inv.thumbDataUrl || inv.hdDataUrl}" alt="${safeTitle}" class="link-existing-thumb" />
+      <img src="${getInvoiceThumbSrc(inv)}" alt="${safeTitle}" class="link-existing-thumb" />
       <div style="flex:1;min-width:0;text-align:right;">
         <div style="font-size:12.5px;font-weight:700;color:#0f172a;overflow-wrap:anywhere;">${safeTitle}</div>
         <div style="font-size:10.5px;color:#64748b;">#${inv.serialNumber} • ${formatInvoiceDateTime(inv.createdAt)}</div>
@@ -2117,6 +2457,8 @@ function initViewerTouchGestures() {
   let swipeStartX = 0;
   let swipeStartY = 0;
   let lastTapAt = 0;
+  let singleTapTimer = 0;
+  let lastTouchEndTime = 0;
   let gestureMoved = false;
 
   const touchDist = (t0, t1) => Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
@@ -2124,6 +2466,10 @@ function initViewerTouchGestures() {
   stage.addEventListener("touchstart", (e) => {
     gestureMoved = false;
     if (e.touches.length === 2) {
+      if (singleTapTimer) {
+        clearTimeout(singleTapTimer);
+        singleTapTimer = 0;
+      }
       pinchStartDist = touchDist(e.touches[0], e.touches[1]) || 1;
       pinchStartScale = viewerZoomScale;
     } else if (e.touches.length === 1) {
@@ -2141,6 +2487,10 @@ function initViewerTouchGestures() {
     if (e.touches.length === 2 && pinchStartDist > 0) {
       e.preventDefault();
       gestureMoved = true;
+      if (singleTapTimer) {
+        clearTimeout(singleTapTimer);
+        singleTapTimer = 0;
+      }
       const d = touchDist(e.touches[0], e.touches[1]);
       viewerZoomScale = Math.max(1, Math.min(4, +(pinchStartScale * (d / pinchStartDist)).toFixed(2)));
       if (viewerZoomScale <= 1) {
@@ -2152,6 +2502,10 @@ function initViewerTouchGestures() {
       const t = e.touches[0];
       if (Math.hypot(t.clientX - swipeStartX, t.clientY - swipeStartY) > 10) {
         gestureMoved = true;
+        if (singleTapTimer) {
+          clearTimeout(singleTapTimer);
+          singleTapTimer = 0;
+        }
       }
       if (viewerZoomScale > 1.05) {
         e.preventDefault();
@@ -2165,11 +2519,16 @@ function initViewerTouchGestures() {
 
   stage.addEventListener("touchend", (e) => {
     pinchStartDist = 0;
+    lastTouchEndTime = Date.now();
     if (e.touches.length === 0 && e.changedTouches.length === 1) {
       const t = e.changedTouches[0];
       const dx = t.clientX - swipeStartX;
       const dy = t.clientY - swipeStartY;
       if (viewerZoomScale <= 1.05 && Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (singleTapTimer) {
+          clearTimeout(singleTapTimer);
+          singleTapTimer = 0;
+        }
         if (dx > 0) viewerNavigatePrev();
         else viewerNavigateNext();
         return;
@@ -2178,6 +2537,10 @@ function initViewerTouchGestures() {
         const now = Date.now();
         if (now - lastTapAt < 280) {
           lastTapAt = 0;
+          if (singleTapTimer) {
+            clearTimeout(singleTapTimer);
+            singleTapTimer = 0;
+          }
           if (viewerZoomScale > 1.2) viewerResetZoom();
           else {
             viewerZoomScale = 2.2;
@@ -2185,10 +2548,24 @@ function initViewerTouchGestures() {
           }
         } else {
           lastTapAt = now;
+          if (singleTapTimer) clearTimeout(singleTapTimer);
+          singleTapTimer = setTimeout(() => {
+            singleTapTimer = 0;
+            const modal = document.getElementById("invoiceViewerModalBackdrop");
+            if (modal && !modal.classList.contains("hidden")) {
+              toggleViewerImmersiveMode();
+            }
+          }, 270);
         }
       }
     }
   }, { passive: true });
+
+  stage.addEventListener("click", (e) => {
+    if (Date.now() - lastTouchEndTime < 450) return;
+    if (e.target && e.target.closest("button, input, select")) return;
+    toggleViewerImmersiveMode();
+  });
 }
 
 function updateViewerNavControls() {
@@ -2236,6 +2613,12 @@ async function detachActiveViewerPhotoFromNote() {
   openInvoiceViewer(nextId, { photoIds: viewerPhotoIdList, noteId, preserveScroll: true });
 }
 
+function toggleViewerImmersiveMode() {
+  const backdrop = document.getElementById("invoiceViewerModalBackdrop");
+  if (!backdrop) return;
+  backdrop.classList.toggle("is-immersive");
+}
+
 function openInvoiceViewer(invoiceId, options = {}) {
   const inv = allInvoices.find((i) => i.id === invoiceId);
   if (!inv) return;
@@ -2263,30 +2646,41 @@ function openInvoiceViewer(invoiceId, options = {}) {
 
   const badge = document.getElementById("viewerInvoiceSerialBadge");
   const titleInput = document.getElementById("viewerInvoiceTitleInput");
+  const supplierInput = document.getElementById("viewerInvoiceSupplierInput");
+  const amountInput = document.getElementById("viewerInvoiceAmountInput");
+  const statusSelect = document.getElementById("viewerInvoiceStatusSelect");
   const metaLabel = document.getElementById("viewerInvoiceMetaLabel");
   const imgEl = document.getElementById("viewerInvoiceHdImg");
+  const backdrop = document.getElementById("invoiceViewerModalBackdrop");
 
+  if (backdrop) backdrop.classList.remove("is-immersive");
   if (badge) badge.textContent = `#${inv.serialNumber}`;
   if (titleInput) titleInput.value = inv.title;
+  if (supplierInput) supplierInput.value = inv.supplier || "";
+  if (amountInput) amountInput.value = inv.amount || "";
+  if (statusSelect) statusSelect.value = inv.paymentStatus || "";
   if (metaLabel) {
     const dims = inv.width && inv.height ? `${inv.width}×${inv.height} HD` : "HD";
     metaLabel.textContent = `${formatInvoiceDateTime(inv.createdAt)} • ${dims}`;
   }
   if (imgEl) {
-    imgEl.src = inv.hdDataUrl || inv.thumbDataUrl;
+    imgEl.src = getInvoiceHdSrc(inv);
     imgEl.alt = inv.title;
   }
 
   applyViewerZoomTransform();
   updateViewerNavControls();
   initViewerTouchGestures();
-  document.getElementById("invoiceViewerModalBackdrop").classList.remove("hidden");
+  if (backdrop) backdrop.classList.remove("hidden");
 }
 
 function closeInvoiceViewer() {
   const backdrop = document.getElementById("invoiceViewerModalBackdrop");
   const wasOpen = backdrop && !backdrop.classList.contains("hidden");
-  if (backdrop) backdrop.classList.add("hidden");
+  if (backdrop) {
+    backdrop.classList.remove("is-immersive");
+    backdrop.classList.add("hidden");
+  }
   activeViewerInvoiceId = null;
   viewerSourceNoteId = null;
   viewerZoomScale = 1;
@@ -2303,13 +2697,19 @@ async function saveViewerInvoiceTitle() {
   const inv = allInvoices.find((i) => i.id === activeViewerInvoiceId);
   if (!inv) return;
   const input = document.getElementById("viewerInvoiceTitleInput");
+  const supplierInput = document.getElementById("viewerInvoiceSupplierInput");
+  const amountInput = document.getElementById("viewerInvoiceAmountInput");
+  const statusSelect = document.getElementById("viewerInvoiceStatusSelect");
   const typed = input ? input.value.trim() : "";
-  const updated = {
+  const updated = normalizeInvoiceRecord({
     ...inv,
     title: typed || generateDefaultInvoiceTitle(inv.serialNumber, inv.createdAt),
     isAutoTitle: !typed,
+    supplier: supplierInput ? supplierInput.value.trim() : inv.supplier,
+    amount: amountInput ? amountInput.value.trim() : inv.amount,
+    paymentStatus: statusSelect ? statusSelect.value : inv.paymentStatus,
     updatedAt: Date.now()
-  };
+  });
   if (input && !typed) input.value = updated.title;
 
   try {
@@ -2317,21 +2717,21 @@ async function saveViewerInvoiceTitle() {
     const idx = allInvoices.findIndex((i) => i.id === updated.id);
     if (idx >= 0) allInvoices[idx] = updated;
     renderInvoicesGallery();
-    showToast("تم حفظ اسم الفاتورة");
+    showToast("تم حفظ بيانات الفاتورة");
   } catch (err) {
     console.error("saveViewerInvoiceTitle error:", err);
-    showToast("تعذر تحديث اسم الفاتورة");
+    showToast("تعذر تحديث بيانات الفاتورة");
   }
 }
 
 async function recropActiveViewerInvoice() {
   if (!activeViewerInvoiceId) return;
   const inv = allInvoices.find((i) => i.id === activeViewerInvoiceId);
-  if (!inv || !inv.hdDataUrl) return;
+  const hdSrc = getInvoiceHdSrc(inv);
+  if (!inv || !hdSrc) return;
   const targetId = inv.id;
-  const srcUrl = inv.hdDataUrl;
   closeInvoiceViewer();
-  await startInvoiceCropStudioFromDataUrl(srcUrl, targetId);
+  await startInvoiceCropStudioFromDataUrl(hdSrc, targetId);
 }
 
 function buildInvoiceExportFileName(inv) {
@@ -2343,19 +2743,20 @@ function buildInvoiceExportFileName(inv) {
 }
 
 async function exportInvoiceHdImageNativeOrDownload(inv, silentFallback = false) {
-  if (!inv || !inv.hdDataUrl) return "";
+  const hdSrc = getInvoiceHdSrc(inv);
+  if (!inv || !hdSrc) return "";
   const fileName = buildInvoiceExportFileName(inv);
 
   if (window.AndroidBridge && typeof window.AndroidBridge.saveInvoiceImage === "function") {
     const callbackId = `inv_save_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const resultPromise = waitNativeImageResult(callbackId, 60000);
-    const started = typeof uploadLargeBridgePayload === "function" && inv.hdDataUrl.length > 200000 &&
+    const started = typeof uploadLargeBridgePayload === "function" && hdSrc.length > 200000 &&
       typeof window.AndroidBridge.finishSaveInvoiceImageTransfer === "function"
       ? (() => {
-          const tid = uploadLargeBridgePayload(inv.hdDataUrl);
+          const tid = uploadLargeBridgePayload(hdSrc);
           return tid ? window.AndroidBridge.finishSaveInvoiceImageTransfer(tid, fileName, callbackId) : false;
         })()
-      : window.AndroidBridge.saveInvoiceImage(inv.hdDataUrl, fileName, callbackId);
+      : window.AndroidBridge.saveInvoiceImage(hdSrc, fileName, callbackId);
     if (started) {
       const res = await resultPromise;
       return res.message || (res.success ? "تم حفظ الفاتورة HD" : "تعذر حفظ الفاتورة");
@@ -2367,7 +2768,7 @@ async function exportInvoiceHdImageNativeOrDownload(inv, silentFallback = false)
 
   try {
     const a = document.createElement("a");
-    a.href = inv.hdDataUrl;
+    a.href = hdSrc;
     a.download = fileName;
     document.body.appendChild(a);
     a.click();
@@ -2392,19 +2793,20 @@ async function saveActiveViewerInvoiceHd() {
 
 async function shareInvoiceById(invoiceId) {
   const inv = allInvoices.find((i) => i.id === invoiceId);
-  if (!inv || !inv.hdDataUrl) return;
+  const hdSrc = getInvoiceHdSrc(inv);
+  if (!inv || !hdSrc) return;
   const fileName = buildInvoiceExportFileName(inv);
 
   if (window.AndroidBridge && typeof window.AndroidBridge.shareInvoiceImage === "function") {
     const callbackId = `inv_share_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const resultPromise = waitNativeImageResult(callbackId, 30000);
-    const started = typeof uploadLargeBridgePayload === "function" && inv.hdDataUrl.length > 200000 &&
+    const started = typeof uploadLargeBridgePayload === "function" && hdSrc.length > 200000 &&
       typeof window.AndroidBridge.finishShareInvoiceImageTransfer === "function"
       ? (() => {
-          const tid = uploadLargeBridgePayload(inv.hdDataUrl);
+          const tid = uploadLargeBridgePayload(hdSrc);
           return tid ? window.AndroidBridge.finishShareInvoiceImageTransfer(tid, inv.title, fileName, callbackId) : false;
         })()
-      : window.AndroidBridge.shareInvoiceImage(inv.hdDataUrl, inv.title, fileName, callbackId);
+      : window.AndroidBridge.shareInvoiceImage(hdSrc, inv.title, fileName, callbackId);
     if (started) {
       const res = await resultPromise;
       if (!res.success && res.message) showToast(res.message);
@@ -2414,7 +2816,8 @@ async function shareInvoiceById(invoiceId) {
   }
 
   try {
-    const blob = dataUrlToBlob(inv.hdDataUrl);
+    const dataUrl = await imageSrcToDataUrl(hdSrc);
+    const blob = dataUrlToBlob(dataUrl);
     const file = new File([blob], fileName, { type: "image/jpeg" });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === "function") {
       await navigator.share({ title: inv.title, files: [file] });
@@ -2445,6 +2848,9 @@ function confirmDeleteInvoice(invoiceId) {
     isDanger: true,
     onConfirm: async () => {
       try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.deleteInternalInvoiceFiles === "function") {
+          window.AndroidBridge.deleteInternalInvoiceFiles(inv.id);
+        }
         if (typeof idbDeleteInvoice === "function") await idbDeleteInvoice(inv.id);
         allInvoices = allInvoices.filter((i) => i.id !== inv.id);
         if (typeof allNotes !== "undefined" && Array.isArray(allNotes)) {
@@ -2493,7 +2899,10 @@ if (typeof module !== "undefined" && module.exports) {
     sortInvoicesByMode,
     generateDefaultInvoiceTitle,
     normalizeInvoiceRecord,
+    normalizeInvoiceAmountStr,
     computeDataUrlFingerprint,
-    isInvoiceAlreadyInNote
+    isInvoiceAlreadyInNote,
+    getInvoiceHdSrc,
+    getInvoiceThumbSrc
   };
 }

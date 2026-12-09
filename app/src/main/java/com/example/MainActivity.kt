@@ -84,6 +84,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -92,7 +93,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -111,6 +114,7 @@ import com.example.ui.theme.EmeraldDark
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.SlateBackground
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -123,6 +127,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -132,6 +139,8 @@ import org.json.JSONObject
 
 private const val LOCAL_APP_HOST = "appassets.androidplatform.net"
 private const val LOCAL_APP_URL = "https://$LOCAL_APP_HOST/index.html"
+private const val LOCAL_INVOICES_PREFIX = "https://$LOCAL_APP_HOST/local-invoices/"
+private const val LOCAL_INVOICES_DIR = "invoices"
 private const val WRAPPER_PREFS_NAME = "wrapper_upgrade_prefs"
 private const val KEY_LAST_VERSION_CODE = "last_launched_version_code"
 private const val UNIFIED_DEBUG_SHA1_HEX = "c8538acc65a72bc415a637df6907fcb131354466"
@@ -159,15 +168,27 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   val context = LocalContext.current
+  val hostView = LocalView.current
   val lifecycleOwner = LocalLifecycleOwner.current
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var isPageReady by remember { mutableStateOf(false) }
   var hasPageError by remember { mutableStateOf(false) }
+  var isDarkThemeWrapper by remember { mutableStateOf(false) }
   var showExitConfirmDialog by remember { mutableStateOf(false) }
   var reloadGeneration by remember { mutableIntStateOf(0) }
   var autoCrashRecoveries by remember { mutableIntStateOf(0) }
   val ioExecutor = remember { Executors.newFixedThreadPool(2) }
   val prefs = remember { context.getSharedPreferences(WRAPPER_PREFS_NAME, Context.MODE_PRIVATE) }
+
+  SideEffect {
+    val window = (context as? android.app.Activity)?.window
+    if (window != null) {
+      WindowCompat.getInsetsController(window, hostView).isAppearanceLightStatusBars = !isDarkThemeWrapper
+    }
+    webViewRef?.setBackgroundColor(
+      AndroidColor.parseColor(if (isDarkThemeWrapper) "#0F172A" else "#F1F5F9")
+    )
+  }
   val upgradeFromVersionCode = remember {
     val prev = prefs.getInt(KEY_LAST_VERSION_CODE, -1)
     if (prev in 1 until BuildConfig.VERSION_CODE) prev else -1
@@ -329,7 +350,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
     }
 
   val createBackupLauncher =
-    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
       val bytes = pendingBackupBytes
       val callback = pendingBackupSaveCallback
       pendingBackupBytes = null
@@ -350,7 +371,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
             false
           }
         if (saved) {
-          callback?.invoke(true, "تم حفظ ملف النسخ الاحتياطي (JSON) بنجاح")
+          callback?.invoke(true, "تم حفظ ملف النسخ الاحتياطي بنجاح")
         } else {
           callback?.invoke(false, "تعذر كتابة ملف النسخ الاحتياطية")
         }
@@ -367,14 +388,19 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
       }
       ioExecutor.execute {
         try {
-          val text =
+          val rawBytes =
             context.contentResolver.openInputStream(uri)?.use { stream ->
-              stream.readBytes().toString(StandardCharsets.UTF_8)
+              stream.readBytes()
             }
-          if (text.isNullOrBlank()) {
+          if (rawBytes == null || rawBytes.isEmpty()) {
             callback?.invoke(false, "الملف المحدد فارغ")
           } else {
-            callback?.invoke(true, text)
+            val resolvedJson = extractBackupJsonFromBytes(rawBytes)
+            if (resolvedJson.isNullOrBlank()) {
+              callback?.invoke(false, "تعذر استخراج بيانات النسخة الاحتياطية من الملف")
+            } else {
+              callback?.invoke(true, resolvedJson)
+            }
           }
         } catch (_: Exception) {
           callback?.invoke(false, "تعذر قراءة ملف النسخة الاحتياطية")
@@ -434,7 +460,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
     modifier =
       Modifier
         .fillMaxSize()
-        .background(SlateBackground)
+        .background(if (isDarkThemeWrapper) ComposeColor(0xFF0F172A) else SlateBackground)
         .windowInsetsPadding(WindowInsets.safeDrawing)
   ) {
     androidx.compose.runtime.key(reloadGeneration) {
@@ -498,7 +524,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 onRequestPickBackup = { cb ->
                   post {
                     pendingBackupPickCallback = cb
-                    pickBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    pickBackupLauncher.launch(arrayOf("application/zip", "application/json", "text/plain", "*/*"))
                   }
                 },
                 onRequestCaptureInvoicePhoto = { cb ->
@@ -581,6 +607,11 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                     }
                   }
                 },
+                onDarkThemeChanged = { dark ->
+                  post {
+                    isDarkThemeWrapper = dark
+                  }
+                },
               )
             addJavascriptInterface(bridge, "AndroidBridge")
 
@@ -595,7 +626,7 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                   pendingWebFileChooserCallback?.onReceiveValue(null)
                   pendingWebFileChooserCallback = filePathCallback
                   return try {
-                    webFileChooserLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    webFileChooserLauncher.launch(arrayOf("application/zip", "application/json", "text/plain", "*/*"))
                     true
                   } catch (_: Exception) {
                     pendingWebFileChooserCallback = null
@@ -604,9 +635,11 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                   }
                 }
               }
+            val internalInvoicesDir = File(ctx.filesDir, LOCAL_INVOICES_DIR).apply { mkdirs() }
             val assetLoader =
               WebViewAssetLoader.Builder()
                 .setDomain(LOCAL_APP_HOST)
+                .addPathHandler("/local-invoices/", WebViewAssetLoader.InternalStoragePathHandler(ctx, internalInvoicesDir))
                 .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(ctx))
                 .build()
 
@@ -868,6 +901,7 @@ class AndroidAppBridge(
   private val onRequestPickInvoicePhoto: ((Boolean, String) -> Unit) -> Unit = { _ -> },
   private val onRequestPickMultipleInvoicePhotos: (String) -> Unit = { _ -> },
   private val onAppReady: () -> Unit = {},
+  private val onDarkThemeChanged: (Boolean) -> Unit = {},
 ) {
   private val incomingTransfers = ConcurrentHashMap<String, StringBuilder>()
   private val pendingLargeResults = sharedLargeBridgeResults
@@ -875,6 +909,11 @@ class AndroidAppBridge(
   @JavascriptInterface
   fun notifyAppReady() {
     onAppReady()
+  }
+
+  @JavascriptInterface
+  fun setDarkThemeAppearance(isDark: Boolean) {
+    onDarkThemeChanged(isDark)
   }
 
   @JavascriptInterface
@@ -916,6 +955,18 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
+  fun finishSaveBackupZipTransfer(transferId: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return saveBackupZipFile(content, fileName, callbackId)
+  }
+
+  @JavascriptInterface
+  fun finishShareBackupZipTransfer(transferId: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return shareBackupZipFile(content, fileName, callbackId)
+  }
+
+  @JavascriptInterface
   fun finishSaveInvoiceImageTransfer(transferId: String?, fileName: String?, callbackId: String?): Boolean {
     val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
     return saveInvoiceImage(content, fileName, callbackId)
@@ -930,6 +981,12 @@ class AndroidAppBridge(
   ): Boolean {
     val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
     return shareInvoiceImage(content, title, fileName, callbackId)
+  }
+
+  @JavascriptInterface
+  fun finishShareNoteBundleTransfer(transferId: String?, callbackId: String?): Boolean {
+    val content = incomingTransfers.remove(transferId?.trim().orEmpty())?.toString()
+    return shareNoteBundle(content, callbackId)
   }
 
   @JavascriptInterface
@@ -1168,8 +1225,68 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
+  fun saveInternalInvoiceFile(invoiceId: String?, base64DataUrl: String?, kind: String?): String {
+    val safeId =
+      invoiceId
+        ?.trim()
+        .orEmpty()
+        .replace(Regex("[^a-zA-Z0-9_-]"), "")
+        .take(64)
+    val safeKind = if (kind?.trim().equals("thumb", ignoreCase = true)) "thumb" else "hd"
+    if (safeId.isEmpty()) return ""
+    val decoded = decodeImageDataUrl(base64DataUrl) ?: return ""
+    val (bytes, _, ext) = decoded
+    return try {
+      val dir = File(context.filesDir, LOCAL_INVOICES_DIR).apply { mkdirs() }
+      val fileName = "${safeId}_${safeKind}.$ext"
+      val tmpFile = File(dir, "$fileName.tmp")
+      val outFile = File(dir, fileName)
+      tmpFile.outputStream().use { out ->
+        out.write(bytes)
+        out.flush()
+      }
+      if (outFile.exists()) outFile.delete()
+      if (!tmpFile.renameTo(outFile)) {
+        outFile.outputStream().use { out ->
+          out.write(bytes)
+          out.flush()
+        }
+        tmpFile.delete()
+      }
+      "$LOCAL_INVOICES_PREFIX$fileName"
+    } catch (_: Exception) {
+      ""
+    }
+  }
+
+  @JavascriptInterface
+  fun deleteInternalInvoiceFiles(invoiceId: String?): Boolean {
+    val safeId =
+      invoiceId
+        ?.trim()
+        .orEmpty()
+        .replace(Regex("[^a-zA-Z0-9_-]"), "")
+        .take(64)
+    if (safeId.isEmpty()) return false
+    return try {
+      val dir = File(context.filesDir, LOCAL_INVOICES_DIR)
+      if (!dir.exists()) return true
+      var deletedAny = false
+      listOf("hd", "thumb").forEach { kind ->
+        listOf("jpg", "png").forEach { ext ->
+          val f = File(dir, "${safeId}_${kind}.$ext")
+          if (f.exists() && f.delete()) deletedAny = true
+        }
+      }
+      deletedAny
+    } catch (_: Exception) {
+      false
+    }
+  }
+
+  @JavascriptInterface
   fun saveReceiptImage(base64DataUrl: String?, fileName: String?, callbackId: String?): Boolean {
-    val decoded = decodeImageDataUrl(base64DataUrl)
+    val decoded = resolveImageSourceToBytes(base64DataUrl)
     if (decoded == null) {
       notifyImageResult(callbackId, false, "تعذر قراءة بيانات الصورة")
       return false
@@ -1193,7 +1310,7 @@ class AndroidAppBridge(
 
   @JavascriptInterface
   fun saveInvoiceImage(base64DataUrl: String?, fileName: String?, callbackId: String?): Boolean {
-    val decoded = decodeImageDataUrl(base64DataUrl)
+    val decoded = resolveImageSourceToBytes(base64DataUrl)
     if (decoded == null) {
       notifyImageResult(callbackId, false, "تعذر قراءة بيانات صورة الفاتورة")
       return false
@@ -1291,7 +1408,7 @@ class AndroidAppBridge(
     callbackId: String?,
     defaultTitle: String,
   ): Boolean {
-    val decoded = decodeImageDataUrl(base64DataUrl)
+    val decoded = resolveImageSourceToBytes(base64DataUrl)
     if (decoded == null) {
       notifyImageResult(callbackId, false, "تعذر تجهيز الصورة للمشاركة")
       return false
@@ -1348,6 +1465,126 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
+  fun shareNoteBundle(bundleJson: String?, callbackId: String?): Boolean {
+    val raw = bundleJson?.trim().orEmpty()
+    if (raw.isEmpty()) {
+      notifyImageResult(callbackId, false, "لا توجد بيانات صالحة للمشاركة")
+      return false
+    }
+    val parsed =
+      try {
+        JSONObject(raw)
+      } catch (_: Exception) {
+        notifyImageResult(callbackId, false, "تعذر قراءة حزمة المشاركة")
+        return false
+      }
+    val safeTitle = parsed.optString("title", "مشاركة ملاحظة").trim().ifEmpty { "مشاركة ملاحظة" }
+    val safeText = parsed.optString("text", "").trim()
+    val imagesArr = parsed.optJSONArray("images")
+
+    if (imagesArr == null || imagesArr.length() == 0) {
+      if (safeText.isEmpty()) {
+        notifyImageResult(callbackId, false, "لا يوجد محتوى للمشاركة")
+        return false
+      }
+      val ok = shareText(safeTitle, safeText)
+      notifyImageResult(callbackId, ok, if (ok) "تم فتح نافذة المشاركة" else "تعذر فتح المشاركة")
+      return ok
+    }
+
+    ioExecutor.execute {
+      try {
+        val receiptsDir = File(context.cacheDir, "receipts").apply { mkdirs() }
+        val cutoffMs = System.currentTimeMillis() - 3_600_000L
+        receiptsDir.listFiles()?.forEach { oldFile ->
+          if (oldFile.lastModified() < cutoffMs) {
+            runCatching { oldFile.delete() }
+          }
+        }
+
+        val uris = ArrayList<Uri>()
+        var clipData: ClipData? = null
+        val maxImages = imagesArr.length().coerceAtMost(20)
+        for (i in 0 until maxImages) {
+          val item = imagesArr.optJSONObject(i) ?: continue
+          val decoded = resolveImageSourceToBytes(item.optString("dataUrl", "")) ?: continue
+          val (bytes, _, ext) = decoded
+          val safeName =
+            sanitizeExtensionFileName(
+              item.optString("fileName", ""),
+              ext,
+              "note_invoice_${System.currentTimeMillis()}_${i + 1}",
+            )
+          val imgFile = File(receiptsDir, safeName)
+          imgFile.outputStream().use { out ->
+            out.write(bytes)
+            out.flush()
+          }
+          val uri =
+            FileProvider.getUriForFile(
+              context,
+              "${context.packageName}.fileprovider",
+              imgFile,
+            )
+          uris.add(uri)
+          clipData =
+            if (clipData == null) {
+              ClipData.newUri(context.contentResolver, safeTitle, uri)
+            } else {
+              clipData.apply { addItem(ClipData.Item(uri)) }
+            }
+        }
+
+        if (uris.isEmpty()) {
+          if (safeText.isNotEmpty()) {
+            val ok = shareText(safeTitle, safeText)
+            notifyImageResult(callbackId, ok, if (ok) "تم فتح مشاركة النص" else "تعذر فتح المشاركة")
+          } else {
+            notifyImageResult(callbackId, false, "تعذر تجهيز صور الملاحظة للمشاركة")
+          }
+          return@execute
+        }
+
+        webView.post {
+          try {
+            val shareIntent =
+              if (uris.size == 1) {
+                Intent(Intent.ACTION_SEND).apply {
+                  type = "image/*"
+                  putExtra(Intent.EXTRA_STREAM, uris[0])
+                  putExtra(Intent.EXTRA_SUBJECT, safeTitle)
+                  if (safeText.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, safeText)
+                  this.clipData = clipData
+                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+              } else {
+                Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                  type = "image/*"
+                  putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                  putExtra(Intent.EXTRA_SUBJECT, safeTitle)
+                  if (safeText.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, safeText)
+                  this.clipData = clipData
+                  addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+              }
+            val chooser =
+              Intent.createChooser(shareIntent, safeTitle).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+              }
+            context.startActivity(chooser)
+            notifyImageResult(callbackId, true, "تم فتح مشاركة الملاحظة مع ${uris.size} صور")
+          } catch (_: Exception) {
+            notifyImageResult(callbackId, false, "تعذر فتح نافذة المشاركة الجماعية")
+          }
+        }
+      } catch (_: Exception) {
+        notifyImageResult(callbackId, false, "تعذر تجهيز المرفقات للمشاركة")
+      }
+    }
+    return true
+  }
+
+  @JavascriptInterface
   fun saveBackupFile(jsonContent: String?, fileName: String?, callbackId: String?): Boolean {
     val content = jsonContent.orEmpty()
     if (content.isBlank()) {
@@ -1395,7 +1632,8 @@ class AndroidAppBridge(
         while (cursor.moveToNext() && arr.length() < 25) {
           val id = cursor.getLong(idCol)
           val name = cursor.getString(nameCol) ?: continue
-          if (!name.lowercase().endsWith(".json")) continue
+          val lower = name.lowercase()
+          if (!lower.endsWith(".json") && !lower.endsWith(".zip")) continue
           val itemUri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
           arr.put(
             JSONObject()
@@ -1422,14 +1660,19 @@ class AndroidAppBridge(
     }
     ioExecutor.execute {
       try {
-        val text =
+        val rawBytes =
           context.contentResolver.openInputStream(parsed)?.use { stream ->
-            stream.readBytes().toString(StandardCharsets.UTF_8)
+            stream.readBytes()
           }
-        if (text.isNullOrBlank()) {
+        if (rawBytes == null || rawBytes.isEmpty()) {
           notifyImageResult(callbackId, false, "ملف النسخة الاحتياطية فارغ")
         } else {
-          notifyImageResult(callbackId, true, text)
+          val resolved = extractBackupJsonFromBytes(rawBytes)
+          if (resolved.isNullOrBlank()) {
+            notifyImageResult(callbackId, false, "ملف النسخة الاحتياطية غير صالح")
+          } else {
+            notifyImageResult(callbackId, true, resolved)
+          }
         }
       } catch (_: Exception) {
         notifyImageResult(callbackId, false, "تعذر قراءة ملف النسخة الاحتياطية")
@@ -1490,11 +1733,123 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
+  fun saveBackupZipFile(jsonContent: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = jsonContent.orEmpty()
+    if (content.isBlank()) {
+      notifyImageResult(callbackId, false, "لا توجد بيانات صالحة لضغط النسخة الاحتياطية")
+      return false
+    }
+    val safeName = sanitizeExtensionFileName(fileName, "zip", "AlEzzi_Notes_Backup")
+    ioExecutor.execute {
+      val zipBytes = buildBackupZipBytes(content)
+      if (zipBytes == null || zipBytes.isEmpty()) {
+        notifyImageResult(callbackId, false, "تعذر ضغط ملف النسخة الاحتياطية (ZIP)")
+        return@execute
+      }
+      saveFileToAppDownloadsSubfolder(
+        bytes = zipBytes,
+        fileName = safeName,
+        mimeType = "application/zip",
+        subfolder = FOLDER_BACKUPS,
+        successMessage = "تم حفظ النسخة المضغوطة (ZIP) في Download/$APP_ROOT_DOWNLOAD_FOLDER/$FOLDER_BACKUPS",
+        callbackId = callbackId,
+        fallbackLegacy = {
+          onRequestCreateBackup(zipBytes, safeName) { ok, msg ->
+            notifyImageResult(callbackId, ok, msg)
+          }
+        },
+      )
+    }
+    return true
+  }
+
+  @JavascriptInterface
+  fun shareBackupZipFile(jsonContent: String?, fileName: String?, callbackId: String?): Boolean {
+    val content = jsonContent.orEmpty()
+    if (content.isBlank()) {
+      notifyImageResult(callbackId, false, "لا توجد بيانات صالحة لمشاركة النسخة المضغوطة")
+      return false
+    }
+    val safeName = sanitizeExtensionFileName(fileName, "zip", "AlEzzi_Notes_Backup")
+    ioExecutor.execute {
+      try {
+        val zipBytes = buildBackupZipBytes(content)
+        if (zipBytes == null || zipBytes.isEmpty()) {
+          notifyImageResult(callbackId, false, "تعذر ضغط ملف النسخة الاحتياطية")
+          return@execute
+        }
+        val receiptsDir = File(context.cacheDir, "receipts").apply { mkdirs() }
+        val backupFile = File(receiptsDir, safeName)
+        backupFile.outputStream().use { out ->
+          out.write(zipBytes)
+          out.flush()
+        }
+        val uri =
+          FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            backupFile,
+          )
+        webView.post {
+          try {
+            val shareIntent =
+              Intent(Intent.ACTION_SEND).apply {
+                type = "application/zip"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية مضغوطة (ZIP) - نواقص العزي")
+                clipData = ClipData.newUri(context.contentResolver, safeName, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+              }
+            val chooser =
+              Intent.createChooser(shareIntent, "مشاركة النسخة المضغوطة (ZIP)").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+              }
+            context.startActivity(chooser)
+            notifyImageResult(callbackId, true, "تم فتح مشاركة النسخة المضغوطة (ZIP)")
+          } catch (_: Exception) {
+            notifyImageResult(callbackId, false, "تعذر فتح نافذة مشاركة ملف ZIP")
+          }
+        }
+      } catch (_: Exception) {
+        notifyImageResult(callbackId, false, "تعذر تجهيز ملف النسخة المضغوطة")
+      }
+    }
+    return true
+  }
+
+  @JavascriptInterface
   fun pickBackupFile(callbackId: String?): Boolean {
     onRequestPickBackup { ok, dataOrMessage ->
       notifyImageResult(callbackId, ok, dataOrMessage)
     }
     return true
+  }
+
+  private fun buildBackupZipBytes(rawJson: String): ByteArray? =
+    buildBackupZipBytesFromResolver(rawJson) { src -> resolveImageSourceToBytes(src) }
+
+  internal fun resolveImageSourceToBytes(source: String?): Triple<ByteArray, String, String>? {
+    val raw = source?.trim().orEmpty()
+    if (raw.isEmpty()) return null
+    if (raw.startsWith(LOCAL_INVOICES_PREFIX) || raw.startsWith("local-invoices/")) {
+      val fileName = raw.substringAfterLast('/')
+      if (fileName.isBlank() || fileName.contains("..")) return null
+      val dir = File(context.filesDir, LOCAL_INVOICES_DIR)
+      val target = File(dir, fileName)
+      return try {
+        if (!target.canonicalPath.startsWith(dir.canonicalPath) || !target.exists()) {
+          null
+        } else {
+          val bytes = target.readBytes()
+          val lower = fileName.lowercase()
+          val isPng = lower.endsWith(".png")
+          if (bytes.isEmpty()) null else Triple(bytes, if (isPng) "image/png" else "image/jpeg", if (isPng) "png" else "jpg")
+        }
+      } catch (_: Exception) {
+        null
+      }
+    }
+    return decodeImageDataUrl(raw)
   }
 
   private fun decodeImageDataUrl(base64DataUrl: String?): Triple<ByteArray, String, String>? {
@@ -2344,3 +2699,149 @@ class Thermal58mmPrintDocumentAdapter(
   jobName: String,
   receipt: ThermalReceiptPayload,
 ) : ThermalPrintDocumentAdapter(jobName, receipt, 58)
+
+internal fun buildBackupZipBytesFromResolver(
+  rawJson: String,
+  resolveSource: (String?) -> Triple<ByteArray, String, String>?,
+): ByteArray? {
+  return try {
+    val root = JSONObject(rawJson)
+    val invoices = root.optJSONArray("invoices")
+    val baos = ByteArrayOutputStream()
+    ZipOutputStream(baos).use { zos ->
+      if (invoices != null) {
+        for (i in 0 until invoices.length()) {
+          val inv = invoices.optJSONObject(i) ?: continue
+          val invId =
+            inv.optString("id", "inv_${i + 1}")
+              .replace(Regex("[^a-zA-Z0-9_-]"), "")
+              .ifEmpty { "inv_${i + 1}" }
+
+          val hdSrc = inv.optString("hdFileUrl", "").ifEmpty { inv.optString("hdDataUrl", "") }
+          val hdDecoded = resolveSource(hdSrc)
+          if (hdDecoded != null) {
+            val entryPath = "images/${invId}_hd.${hdDecoded.third}"
+            zos.putNextEntry(ZipEntry(entryPath))
+            zos.write(hdDecoded.first)
+            zos.closeEntry()
+            inv.put("hdZipEntry", entryPath)
+            inv.put("hdZipMime", hdDecoded.second)
+            inv.remove("hdDataUrl")
+            inv.remove("hdFileUrl")
+          }
+
+          val thumbSrc = inv.optString("thumbFileUrl", "").ifEmpty { inv.optString("thumbDataUrl", "") }
+          val thumbDecoded = resolveSource(thumbSrc)
+          if (thumbDecoded != null) {
+            val entryPath = "images/${invId}_thumb.${thumbDecoded.third}"
+            zos.putNextEntry(ZipEntry(entryPath))
+            zos.write(thumbDecoded.first)
+            zos.closeEntry()
+            inv.put("thumbZipEntry", entryPath)
+            inv.put("thumbZipMime", thumbDecoded.second)
+            inv.remove("thumbDataUrl")
+            inv.remove("thumbFileUrl")
+          }
+        }
+      }
+      val jsonBytes = root.toString(2).toByteArray(StandardCharsets.UTF_8)
+      zos.putNextEntry(ZipEntry("backup.json"))
+      zos.write(jsonBytes)
+      zos.closeEntry()
+    }
+    baos.toByteArray()
+  } catch (_: Exception) {
+    null
+  }
+}
+
+internal fun extractBackupJsonFromBytes(rawBytes: ByteArray): String? {
+  if (rawBytes.isEmpty()) return null
+  val isZip =
+    rawBytes.size >= 4 &&
+      rawBytes[0] == 0x50.toByte() &&
+      rawBytes[1] == 0x4B.toByte() &&
+      (rawBytes[2] == 0x03.toByte() || rawBytes[2] == 0x05.toByte())
+  if (!isZip) {
+    return rawBytes.toString(StandardCharsets.UTF_8)
+  }
+
+  return try {
+    var backupJsonText: String? = null
+    val imageEntries = HashMap<String, ByteArray>()
+    var entryCount = 0
+    var totalDecodedBytes = 0L
+    val maxTotalBytes = 48L * 1024L * 1024L
+
+    ZipInputStream(ByteArrayInputStream(rawBytes)).use { zis ->
+      var entry = zis.nextEntry
+      while (entry != null && entryCount < 400) {
+        if (!entry.isDirectory) {
+          entryCount++
+          val name = entry.name.replace('\\', '/').trimStart('/')
+          val buf = ByteArrayOutputStream()
+          val tmp = ByteArray(8192)
+          while (true) {
+            val read = zis.read(tmp)
+            if (read <= 0) break
+            totalDecodedBytes += read
+            if (totalDecodedBytes > maxTotalBytes) {
+              return null
+            }
+            buf.write(tmp, 0, read)
+          }
+          val entryBytes = buf.toByteArray()
+          if (name.equals("backup.json", ignoreCase = true) ||
+            (backupJsonText == null && name.lowercase().endsWith(".json"))
+          ) {
+            backupJsonText = entryBytes.toString(StandardCharsets.UTF_8)
+          } else if (name.startsWith("images/", ignoreCase = true)) {
+            imageEntries[name] = entryBytes
+          }
+        }
+        zis.closeEntry()
+        entry = zis.nextEntry
+      }
+    }
+
+    val rawJson = backupJsonText?.trim().orEmpty()
+    if (rawJson.isEmpty()) return null
+    val root = JSONObject(rawJson)
+    val invoices = root.optJSONArray("invoices")
+    if (invoices != null) {
+      for (i in 0 until invoices.length()) {
+        val inv = invoices.optJSONObject(i) ?: continue
+        val hdEntry = inv.optString("hdZipEntry", "").trimStart('/')
+        if (hdEntry.isNotEmpty()) {
+          val bytes = imageEntries[hdEntry]
+          if (bytes != null && bytes.isNotEmpty()) {
+            val mime =
+              inv.optString("hdZipMime", "").ifEmpty {
+                if (hdEntry.lowercase().endsWith(".png")) "image/png" else "image/jpeg"
+              }
+            inv.put("hdDataUrl", "data:$mime;base64,${Base64.encodeToString(bytes, Base64.NO_WRAP)}")
+          }
+          inv.remove("hdZipEntry")
+          inv.remove("hdZipMime")
+        }
+
+        val thumbEntry = inv.optString("thumbZipEntry", "").trimStart('/')
+        if (thumbEntry.isNotEmpty()) {
+          val bytes = imageEntries[thumbEntry]
+          if (bytes != null && bytes.isNotEmpty()) {
+            val mime =
+              inv.optString("thumbZipMime", "").ifEmpty {
+                if (thumbEntry.lowercase().endsWith(".png")) "image/png" else "image/jpeg"
+              }
+            inv.put("thumbDataUrl", "data:$mime;base64,${Base64.encodeToString(bytes, Base64.NO_WRAP)}")
+          }
+          inv.remove("thumbZipEntry")
+          inv.remove("thumbZipMime")
+        }
+      }
+    }
+    root.toString()
+  } catch (_: Exception) {
+    null
+  }
+}
