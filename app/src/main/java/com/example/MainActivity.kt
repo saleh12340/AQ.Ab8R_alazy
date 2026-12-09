@@ -2740,7 +2740,8 @@ internal fun buildBackupZipBytesFromResolver(
               .ifEmpty { "inv_${i + 1}" }
 
           val hdSrc = inv.optString("hdFileUrl", "").ifEmpty { inv.optString("hdDataUrl", "") }
-          val hdDecoded = resolveSource(hdSrc)
+          val hdCleanSrc = if (hdSrc.contains("?")) hdSrc.substringBefore('?').substringBefore('#') else hdSrc
+          val hdDecoded = resolveSource(hdCleanSrc)
           if (hdDecoded != null) {
             val entryPath = "images/${invId}_hd.${hdDecoded.third}"
             zos.putNextEntry(ZipEntry(entryPath))
@@ -2753,7 +2754,8 @@ internal fun buildBackupZipBytesFromResolver(
           }
 
           val thumbSrc = inv.optString("thumbFileUrl", "").ifEmpty { inv.optString("thumbDataUrl", "") }
-          val thumbDecoded = resolveSource(thumbSrc)
+          val thumbCleanSrc = if (thumbSrc.contains("?")) thumbSrc.substringBefore('?').substringBefore('#') else thumbSrc
+          val thumbDecoded = resolveSource(thumbCleanSrc)
           if (thumbDecoded != null) {
             val entryPath = "images/${invId}_thumb.${thumbDecoded.third}"
             zos.putNextEntry(ZipEntry(entryPath))

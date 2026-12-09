@@ -510,7 +510,8 @@ class ExampleRobolectricTest {
 
       val zipBytes =
         buildBackupZipBytesFromResolver(rawBackupJson) { src ->
-          val fileName = src.orEmpty().removePrefix("https://appassets.androidplatform.net/local-invoices/")
+          val rawName = src.orEmpty().removePrefix("https://appassets.androidplatform.net/local-invoices/")
+          val fileName = rawName.substringBefore('?').substringBefore('#')
           val f = File(File(context.filesDir, "invoices"), fileName)
           if (f.exists()) Triple(f.readBytes(), "image/jpeg", "jpg") else null
         }
