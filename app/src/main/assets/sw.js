@@ -41,6 +41,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/local-invoices")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
@@ -79,7 +80,7 @@ self.addEventListener("fetch", (event) => {
           }
           return networkRes;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() => new Response("Network error", { status: 404, headers: { "Content-Type": "text/plain" } }));
     })
   );
 });

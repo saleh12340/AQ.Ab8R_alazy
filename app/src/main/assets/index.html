@@ -7631,7 +7631,7 @@
           : (i) => i.thumbFileUrl || i.thumbDataUrl || i.hdFileUrl || i.hdDataUrl || "";
         const thumbsHtml = resolvedPhotos.length > 0
           ? `<div class="note-card-thumbs-row">${resolvedPhotos.slice(0, 4).map(inv =>
-              `<img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title)}" class="note-card-mini-thumb" loading="lazy" />`
+              `<img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title)}" class="note-card-mini-thumb" onerror="handleInvoiceImgError(this, '${inv.id}')" />`
             ).join("")}${resolvedPhotos.length > 4 ? `<span class="note-card-thumbs-more">+${resolvedPhotos.length - 4}</span>` : ""}</div>`
           : "";
 

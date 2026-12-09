@@ -541,6 +541,36 @@ class ExampleRobolectricTest {
   }
 
   @Test
+  fun `saveInternalInvoiceFile handles swapped args and cache busting query string`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val webView = WebView(context)
+    val executor = Executors.newSingleThreadExecutor()
+    try {
+      val bridge = AndroidAppBridge(
+        context = context,
+        webView = webView,
+        ioExecutor = executor,
+        onRequestLegacyCreateImage = { _, _, _ -> },
+        onRequestCreateBackup = { _, _, _ -> },
+        onRequestPickBackup = { _ -> },
+      )
+      val sampleDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+      val resUrl = bridge.saveInternalInvoiceFile("inv_test_swap", "hd", sampleDataUrl)
+      assertTrue("Should save and return local-invoices prefix with query", resUrl.startsWith("https://appassets.androidplatform.net/local-invoices/inv_test_swap_hd.jpg?v="))
+
+      val resolved = bridge.resolveImageSourceToBytes(resUrl)
+      assertNotNull("Should resolve image bytes even with ?v= query string", resolved)
+      assertEquals("image/jpeg", resolved?.second)
+      assertTrue("Resolved bytes should not be empty", resolved!!.first.isNotEmpty())
+
+      bridge.deleteInternalInvoiceFiles("inv_test_swap")
+    } finally {
+      webView.destroy()
+      executor.shutdown()
+    }
+  }
+
+  @Test
   fun `v1_0_23 usability upgrades exist in index html and invoices js`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val html = context.assets.open("index.html").bufferedReader().use { it.readText() }

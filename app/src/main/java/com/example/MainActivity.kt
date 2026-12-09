@@ -653,16 +653,35 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 if (url.host != LOCAL_APP_HOST) return null
 
                 val rawPath = (url.encodedPath ?: "").trimStart('/')
+                val cleanPath = rawPath.substringBefore('?').substringBefore('#')
                 val targetUri =
-                  if (rawPath.isEmpty()) Uri.parse(LOCAL_APP_URL) else url
+                  if (cleanPath.isEmpty()) Uri.parse(LOCAL_APP_URL) else url
 
-                val response = assetLoader.shouldInterceptRequest(targetUri) ?: return null
-                val lowerPath = rawPath.lowercase()
-                if (lowerPath.endsWith(".webmanifest")) {
-                  response.mimeType = "application/manifest+json"
+                val response = assetLoader.shouldInterceptRequest(targetUri) ?: run {
+                  if (cleanPath.startsWith("local-invoices/")) {
+                    return WebResourceResponse(
+                      "text/plain",
+                      "utf-8",
+                      404,
+                      "Not Found",
+                      mapOf("Cache-Control" to "no-store"),
+                      ByteArrayInputStream(ByteArray(0))
+                    )
+                  }
+                  return null
                 }
+                val lowerPath = cleanPath.lowercase()
+                val mimeType = when {
+                  lowerPath.endsWith(".png") -> "image/png"
+                  lowerPath.endsWith(".jpg") || lowerPath.endsWith(".jpeg") -> "image/jpeg"
+                  lowerPath.endsWith(".webmanifest") -> "application/manifest+json"
+                  else -> response.mimeType
+                }
+                response.mimeType = mimeType
                 val cacheHeader =
                   when {
+                    cleanPath.startsWith("local-invoices/") ->
+                      "no-store, no-cache, must-revalidate"
                     lowerPath.endsWith(".ttf") || lowerPath.endsWith(".png") ->
                       "public, max-age=31536000, immutable"
                     lowerPath.endsWith(".js") || lowerPath.endsWith(".webmanifest") ->
@@ -1225,15 +1244,17 @@ class AndroidAppBridge(
   }
 
   @JavascriptInterface
-  fun saveInternalInvoiceFile(invoiceId: String?, base64DataUrl: String?, kind: String?): String {
+  fun saveInternalInvoiceFile(invoiceId: String?, arg2: String?, arg3: String?): String {
     val safeId =
       invoiceId
         ?.trim()
         .orEmpty()
         .replace(Regex("[^a-zA-Z0-9_-]"), "")
         .take(64)
-    val safeKind = if (kind?.trim().equals("thumb", ignoreCase = true)) "thumb" else "hd"
     if (safeId.isEmpty()) return ""
+    val base64DataUrl = if (arg2?.startsWith("data:") == true) arg2 else (if (arg3?.startsWith("data:") == true) arg3 else arg2)
+    val kind = if (arg3?.startsWith("data:") == true) arg2 else arg3
+    val safeKind = if (kind?.trim().equals("thumb", ignoreCase = true)) "thumb" else "hd"
     val decoded = decodeImageDataUrl(base64DataUrl) ?: return ""
     val (bytes, _, ext) = decoded
     return try {
@@ -1253,7 +1274,7 @@ class AndroidAppBridge(
         }
         tmpFile.delete()
       }
-      "$LOCAL_INVOICES_PREFIX$fileName"
+      "$LOCAL_INVOICES_PREFIX$fileName?v=${System.currentTimeMillis()}"
     } catch (_: Exception) {
       ""
     }
@@ -1832,7 +1853,8 @@ class AndroidAppBridge(
     val raw = source?.trim().orEmpty()
     if (raw.isEmpty()) return null
     if (raw.startsWith(LOCAL_INVOICES_PREFIX) || raw.startsWith("local-invoices/")) {
-      val fileName = raw.substringAfterLast('/')
+      val rawName = raw.substringAfterLast('/')
+      val fileName = rawName.substringBefore('?').substringBefore('#')
       if (fileName.isBlank() || fileName.contains("..")) return null
       val dir = File(context.filesDir, LOCAL_INVOICES_DIR)
       val target = File(dir, fileName)

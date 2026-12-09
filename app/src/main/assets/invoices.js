@@ -67,31 +67,56 @@ function normalizeInvoiceAmountStr(val) {
 
 function getInvoiceHdSrc(inv) {
   if (!inv) return "";
-  return String(inv.hdFileUrl || inv.hdDataUrl || "").trim();
+  return String(inv.hdDataUrl || inv.hdFileUrl || "").trim();
 }
 
 function getInvoiceThumbSrc(inv) {
   if (!inv) return "";
-  return String(inv.thumbFileUrl || inv.thumbDataUrl || inv.hdFileUrl || inv.hdDataUrl || "").trim();
+  return String(inv.thumbDataUrl || inv.thumbFileUrl || inv.hdDataUrl || inv.hdFileUrl || "").trim();
 }
+
+function handleInvoiceImgError(imgEl, invId) {
+  if (!imgEl) return;
+  const inv = allInvoices.find((i) => i.id === invId);
+  if (!inv) return;
+  const sources = [
+    inv.thumbDataUrl,
+    inv.thumbFileUrl,
+    inv.hdDataUrl,
+    inv.hdFileUrl
+  ].filter(Boolean);
+  const step = parseInt(imgEl.dataset.errorStep || "0", 10) + 1;
+  imgEl.dataset.errorStep = String(step);
+  if (step < sources.length) {
+    imgEl.src = sources[step];
+  } else {
+    imgEl.style.opacity = "0.4";
+    imgEl.title = "تعذر تحميل الصورة";
+  }
+}
+if (typeof window !== "undefined") {
+  window.handleInvoiceImgError = handleInvoiceImgError;
+}
+
 
 function offloadInvoiceToInternalStorage(record) {
   if (!record || typeof window === "undefined") return record;
   if (!window.AndroidBridge || typeof window.AndroidBridge.saveInternalInvoiceFile !== "function") {
     return record;
   }
+  const ver = record.updatedAt || Date.now();
   try {
     if (record.hdDataUrl && record.hdDataUrl.startsWith("data:")) {
-      const storedHd = window.AndroidBridge.saveInternalInvoiceFile(record.id, "hd", record.hdDataUrl);
+      const storedHd = window.AndroidBridge.saveInternalInvoiceFile(record.id, record.hdDataUrl, "hd");
       if (storedHd && typeof storedHd === "string") {
-        record.hdFileUrl = storedHd;
+        record.hdFileUrl = storedHd.includes("?") ? storedHd : `${storedHd}?v=${ver}`;
         record.hdDataUrl = "";
       }
     }
     if (record.thumbDataUrl && record.thumbDataUrl.startsWith("data:")) {
-      const storedThumb = window.AndroidBridge.saveInternalInvoiceFile(record.id, "thumb", record.thumbDataUrl);
+      const storedThumb = window.AndroidBridge.saveInternalInvoiceFile(record.id, record.thumbDataUrl, "thumb");
       if (storedThumb && typeof storedThumb === "string") {
-        record.thumbFileUrl = storedThumb;
+        record.thumbFileUrl = storedThumb.includes("?") ? storedThumb : `${storedThumb}?v=${ver}`;
         record.thumbDataUrl = "";
       }
     }
@@ -500,7 +525,7 @@ function renderInvoicesGallery() {
     if (invoicesViewMode === "grid") {
       card.innerHTML = `
         <div class="invoice-grid-thumb-wrap">
-          <img src="${thumbSrc}" alt="${safeTitle}" class="invoice-grid-thumb" loading="lazy" />
+          <img src="${thumbSrc}" alt="${safeTitle}" class="invoice-grid-thumb" onerror="handleInvoiceImgError(this, '${inv.id}')" />
           <span class="invoice-serial-overlay">#${inv.serialNumber}</span>
           ${inv.hdEnhanced ? `<span class="invoice-hd-overlay">${inv.enhanceMode === "bw" ? "B&W" : "HD"}</span>` : ""}
         </div>
@@ -514,7 +539,7 @@ function renderInvoicesGallery() {
     } else {
       card.innerHTML = `
         <div class="invoice-row-thumb-wrap">
-          <img src="${thumbSrc}" alt="${safeTitle}" class="invoice-row-thumb" loading="lazy" />
+          <img src="${thumbSrc}" alt="${safeTitle}" class="invoice-row-thumb" onerror="handleInvoiceImgError(this, '${inv.id}')" />
           <span class="invoice-serial-overlay">#${inv.serialNumber}</span>
         </div>
         <div class="invoice-row-body">
@@ -2282,7 +2307,7 @@ function renderNotePhotosSection() {
     item.setAttribute("aria-label", `عرض ${inv.title}`);
     item.innerHTML = `
       <div class="note-photo-thumb-media">
-        <img src="${thumbSrc}" alt="${safeTitle}" class="note-photo-thumb-img" loading="lazy" />
+        <img src="${thumbSrc}" alt="${safeTitle}" class="note-photo-thumb-img" onerror="handleInvoiceImgError(this, '${inv.id}')" />
         <span class="note-photo-order-pill">${index + 1}</span>
         <button type="button" class="note-photo-detach-btn" title="إزالة الصورة من هذه الملاحظة" aria-label="إزالة الصورة من الملاحظة">✕</button>
       </div>
@@ -2381,7 +2406,7 @@ function renderLinkExistingInvoicesList() {
     row.className = "link-existing-invoice-row" + (isLinked ? " is-linked" : "");
     const safeTitle = typeof escapeHtml === "function" ? escapeHtml(inv.title) : inv.title;
     row.innerHTML = `
-      <img src="${getInvoiceThumbSrc(inv)}" alt="${safeTitle}" class="link-existing-thumb" />
+      <img src="${getInvoiceThumbSrc(inv)}" alt="${safeTitle}" class="link-existing-thumb" onerror="handleInvoiceImgError(this, '${inv.id}')" />
       <div style="flex:1;min-width:0;text-align:right;">
         <div style="font-size:12.5px;font-weight:700;color:#0f172a;overflow-wrap:anywhere;">${safeTitle}</div>
         <div style="font-size:10.5px;color:#64748b;">#${inv.serialNumber} • ${formatInvoiceDateTime(inv.createdAt)}</div>
@@ -2666,6 +2691,7 @@ function openInvoiceViewer(invoiceId, options = {}) {
   if (imgEl) {
     imgEl.src = getInvoiceHdSrc(inv);
     imgEl.alt = inv.title;
+    imgEl.onerror = () => handleInvoiceImgError(imgEl, inv.id);
   }
 
   applyViewerZoomTransform();
