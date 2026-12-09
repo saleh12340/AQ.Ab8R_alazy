@@ -36,8 +36,14 @@ class ExampleRobolectricTest {
   fun `wrapper package id and monotonic version are preserved`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
-    assertEquals("1.0.23", BuildConfig.VERSION_NAME)
-    assertTrue(BuildConfig.VERSION_CODE >= 1116)
+    assertTrue(
+      "Expected monotonic versionCode >= 1116, got ${BuildConfig.VERSION_CODE}",
+      BuildConfig.VERSION_CODE >= 1116,
+    )
+    assertTrue(
+      "Expected valid versionName (e.g. 1.0.23 or CI 1.0.<code), got ${BuildConfig.VERSION_NAME}",
+      Regex("""^\d+\.\d+\.\d+.*$""").matches(BuildConfig.VERSION_NAME),
+    )
   }
 
   @Test
