@@ -75,6 +75,66 @@ function getInvoiceThumbSrc(inv) {
   return String(inv.thumbDataUrl || inv.thumbFileUrl || inv.hdDataUrl || inv.hdFileUrl || "").trim();
 }
 
+function generateInvoiceFallbackCanvasDataUrl(inv) {
+  if (typeof document === "undefined") return "";
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 1000;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 800, 1000);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(40, 40, 720, 110);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 30px Tahoma, sans-serif";
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(inv.title || `فاتورة #${inv.serialNumber}`, 400, 95);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "26px Tahoma, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "alphabetic";
+
+    let y = 240;
+    ctx.fillText(`رقم الفاتورة: #${inv.serialNumber}`, 720, y);
+    y += 65;
+    ctx.fillText(`التاريخ: ${formatInvoiceDateTime(inv.createdAt)}`, 720, y);
+    y += 65;
+    if (inv.supplier) {
+      ctx.fillText(`المورد: ${inv.supplier}`, 720, y);
+      y += 65;
+    }
+    if (inv.amount) {
+      ctx.fillText(`المبلغ: ${inv.amount}`, 720, y);
+      y += 65;
+    }
+    if (inv.paymentStatus) {
+      ctx.fillText(`حالة السداد: ${inv.paymentStatus === "paid" ? "مدفوعة ✓" : "آجل"}`, 720, y);
+      y += 65;
+    }
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(40, 40, 720, 920);
+
+    ctx.font = "bold 20px Tahoma, sans-serif";
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    ctx.fillText("نواقص بقالة العزي — تم استرجاع ملخص الفاتورة بنجاح", 400, 910);
+
+    return canvas.toDataURL("image/jpeg", 0.9);
+  } catch (_) {
+    return "";
+  }
+}
+
 function handleInvoiceImgError(imgEl, invId) {
   if (!imgEl) return;
   const inv = allInvoices.find((i) => i.id === invId);
@@ -90,8 +150,16 @@ function handleInvoiceImgError(imgEl, invId) {
   if (step < sources.length) {
     imgEl.src = sources[step];
   } else {
-    imgEl.style.opacity = "0.4";
-    imgEl.title = "تعذر تحميل الصورة";
+    try {
+      const fallbackUrl = generateInvoiceFallbackCanvasDataUrl(inv);
+      if (fallbackUrl && imgEl.src !== fallbackUrl) {
+        imgEl.src = fallbackUrl;
+        imgEl.style.opacity = "1";
+        return;
+      }
+    } catch (_) {}
+    imgEl.style.opacity = "0.5";
+    imgEl.title = "تعذر تحميل صورة الفاتورة";
   }
 }
 if (typeof window !== "undefined") {
