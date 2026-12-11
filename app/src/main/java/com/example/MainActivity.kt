@@ -654,10 +654,14 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
 
                 val rawPath = (url.encodedPath ?: "").trimStart('/')
                 val cleanPath = rawPath.substringBefore('?').substringBefore('#')
-                val targetUri =
-                  if (cleanPath.isEmpty()) Uri.parse(LOCAL_APP_URL) else url
+                val cleanUri =
+                  url.buildUpon()
+                    .encodedPath("/$cleanPath")
+                    .query(null)
+                    .fragment(null)
+                    .build()
 
-                val response = assetLoader.shouldInterceptRequest(targetUri) ?: run {
+                val response = assetLoader.shouldInterceptRequest(cleanUri) ?: run {
                   if (cleanPath.startsWith("local-invoices/")) {
                     return WebResourceResponse(
                       "text/plain",
