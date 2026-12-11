@@ -2687,6 +2687,9 @@ function openInvoiceViewer(invoiceId, options = {}) {
     metaLabel.textContent = `${formatInvoiceDateTime(inv.createdAt)} • ${dims}`;
   }
   if (imgEl) {
+    imgEl.dataset.errorStep = "0";
+    imgEl.style.opacity = "1";
+    imgEl.src = "";
     imgEl.src = getInvoiceHdSrc(inv);
     imgEl.alt = inv.title;
     imgEl.onerror = () => handleInvoiceImgError(imgEl, inv.id);
