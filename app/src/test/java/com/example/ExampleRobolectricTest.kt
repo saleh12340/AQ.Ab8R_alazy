@@ -637,5 +637,7 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("editActiveVariantGroup"))
     assertTrue(html.contains("openSuggestionsManageFromSettings"))
     assertTrue(html.contains("closeSuggestionEditModal"))
+    assertTrue(html.contains("suggestions-grid-inner"))
+    assertTrue(html.contains("suggestion-card-main"))
   }
 }

@@ -1250,16 +1250,28 @@
       padding: 8px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
-      gap: 7px;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: block;
       background: var(--surface);
-      align-content: start;
     }
 
-    .suggestions-grid.is-list-view {
-      grid-template-columns: 1fr;
+    .suggestions-grid-inner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    @media (min-width: 560px) {
+      .suggestions-grid-inner {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .suggestions-grid.is-list-view .suggestions-grid-inner {
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
     }
 
@@ -1267,20 +1279,21 @@
       position: relative;
       background: var(--surface-muted);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 7px 8px;
+      border-radius: 12px;
+      padding: 8px 9px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      text-align: center;
-      min-height: 44px;
-      line-height: 1.24;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 5px;
+      text-align: right;
+      min-height: 48px;
+      height: auto;
+      line-height: 1.35;
+      overflow: visible;
       overflow-wrap: anywhere;
       word-break: break-word;
-      contain: layout style;
       transition: transform 0.11s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -1293,16 +1306,18 @@
       align-items: center;
       justify-content: space-between;
       text-align: right;
-      padding: 8px 10px;
+      padding: 9px 10px;
       gap: 8px;
-      min-height: 48px;
+      min-height: 50px;
     }
 
+    .suggestion-card-main,
     .suggestion-list-main {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
+      align-items: stretch;
+      gap: 4px;
+      width: 100%;
       min-width: 0;
       flex: 1;
     }
@@ -1337,10 +1352,18 @@
 
     .sugg-card-top-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 5px;
       width: 100%;
+    }
+
+    .sugg-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
     }
 
     .sugg-card-title {
@@ -1348,14 +1371,14 @@
       color: var(--text);
       font-size: 13px;
       overflow-wrap: anywhere;
-      line-height: 1.28;
+      line-height: 1.38;
     }
 
     .suggestion-variant-pills {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
+      justify-content: flex-start;
+      gap: 4px;
       flex-wrap: wrap;
       margin-top: 1px;
     }
@@ -1372,24 +1395,25 @@
       background: rgba(245, 158, 11, 0.16);
       border: 1px solid rgba(245, 158, 11, 0.36);
       color: var(--amber-text);
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .suggestion-meta-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 4px;
       flex-wrap: wrap;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .sugg-mini-badge {
       font-size: 9.5px;
       font-weight: 700;
-      padding: 0 6px;
+      padding: 1px 6px;
       border-radius: 999px;
-      line-height: 1.5;
+      line-height: 1.45;
+      white-space: nowrap;
       background: rgba(100, 116, 139, 0.14);
       color: var(--text-muted);
     }
@@ -1409,28 +1433,57 @@
       background: rgba(13, 122, 95, 0.1);
       color: var(--brand-dark);
       border: 1px solid var(--brand-border);
+      flex-shrink: 0;
     }
 
     .suggestion-card-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 4px;
       width: 100%;
-      margin-top: 5px;
+      margin-top: 2px;
+    }
+
+    .suggestion-card-actions .mini-action-btn {
+      min-height: 26px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      flex: 1 1 auto;
+      justify-content: center;
     }
 
     .suggestion-card.is-list-row .suggestion-card-actions {
       width: auto;
       margin-top: 0;
       flex-shrink: 0;
+      flex-wrap: nowrap;
+    }
+
+    .suggestion-card.is-list-row .suggestion-card-actions .mini-action-btn {
+      flex: 0 0 auto;
     }
 
     .suggestion-select-chk {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--brand);
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .suggestion-card.is-selected-card .suggestion-select-chk {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
     }
 
     .sugg-empty-msg {
@@ -3961,7 +4014,7 @@
         </div>
       </div>
       <div id="frequentBatchBar" class="frequent-batch-bar hidden">
-        <span class="frequent-batch-label">إضافة سريعة للأصناف المتكررة غير المضافة:</span>
+        <span class="frequent-batch-label">إضافة سريعة للمتكرر:</span>
         <button type="button" id="addAllFrequentItemsBtn" onclick="batchAddFrequentItemsToNote()" class="btn-chip btn-chip-primary" style="min-height:30px;padding:2px 10px;font-size:11px;">
           + إضافة المتكرر دفعة واحدة
         </button>
@@ -10579,6 +10632,8 @@
       const exactExists = rawQuery && savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
 
       grid.innerHTML = "";
+      const innerGrid = document.createElement("div");
+      innerGrid.className = "suggestions-grid-inner";
       const frag = document.createDocumentFragment();
 
       if (rawQuery.length >= 2 && !exactExists) {
@@ -10624,7 +10679,8 @@
           msg.textContent = "لا توجد اقتراحات محفوظة بعد — اضغط «+ صنف» لإضافة أول صنف";
         }
         frag.appendChild(msg);
-        grid.appendChild(frag);
+        innerGrid.appendChild(frag);
+        grid.appendChild(innerGrid);
         return;
       }
 
@@ -10650,20 +10706,30 @@
         const titleHtml = rawQuery ? highlightSmartMatches(displayTitle, rawQuery) : escapeHtml(displayTitle);
 
         const contentWrap = document.createElement("div");
-        if (isList) contentWrap.className = "suggestion-list-main";
+        contentWrap.className = isList ? "suggestion-list-main" : "suggestion-card-main";
 
         const topRow = document.createElement("div");
         topRow.className = "sugg-card-top-row";
+
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "sugg-card-title-group";
         if (manageMode) {
           const chk = document.createElement("span");
           chk.className = "suggestion-select-chk";
           chk.textContent = isSelected ? "✓" : "";
-          topRow.appendChild(chk);
+          titleGroup.appendChild(chk);
         }
         const titleEl = document.createElement("div");
         titleEl.className = "sugg-card-title";
         titleEl.innerHTML = titleHtml;
-        topRow.appendChild(titleEl);
+        titleGroup.appendChild(titleEl);
+        topRow.appendChild(titleGroup);
+
+        const catBadge = document.createElement("span");
+        catBadge.className = "sugg-mini-badge is-cat";
+        catBadge.textContent = catLabel;
+        topRow.appendChild(catBadge);
+
         contentWrap.appendChild(topRow);
 
         if (hasMultiple) {
@@ -10687,44 +10753,42 @@
         }
 
         const lastDateStr = !manageMode && meta.latestUsedAt > 0 ? formatLastOrderShortDate(meta.latestUsedAt) : "";
-        const metaRow = document.createElement("div");
-        metaRow.className = "suggestion-meta-row";
+        const hasBottomMeta = meta.pinned || meta.inNoteQty > 0 || (meta.totalUses >= 2 && !manageMode) || meta.preferredQty > 1 || Boolean(lastDateStr);
+        if (hasBottomMeta) {
+          const metaRow = document.createElement("div");
+          metaRow.className = "suggestion-meta-row";
 
-        const catBadge = document.createElement("span");
-        catBadge.className = "sugg-mini-badge is-cat";
-        catBadge.textContent = catLabel;
-        metaRow.appendChild(catBadge);
-
-        if (meta.pinned) {
-          const pBadge = document.createElement("span");
-          pBadge.className = "sugg-mini-badge is-pin";
-          pBadge.textContent = "★ مثبت";
-          metaRow.appendChild(pBadge);
+          if (meta.pinned) {
+            const pBadge = document.createElement("span");
+            pBadge.className = "sugg-mini-badge is-pin";
+            pBadge.textContent = "★ مثبت";
+            metaRow.appendChild(pBadge);
+          }
+          if (meta.inNoteQty > 0) {
+            const nBadge = document.createElement("span");
+            nBadge.className = "sugg-mini-badge is-note";
+            nBadge.textContent = `✓ ${meta.inNoteQty}×`;
+            metaRow.appendChild(nBadge);
+          } else if (meta.totalUses >= 2 && !manageMode) {
+            const uBadge = document.createElement("span");
+            uBadge.className = "sugg-mini-badge";
+            uBadge.textContent = `${meta.totalUses}×`;
+            metaRow.appendChild(uBadge);
+          }
+          if (meta.preferredQty > 1) {
+            const qBadge = document.createElement("span");
+            qBadge.className = "sugg-mini-badge";
+            qBadge.textContent = `كمية ${meta.preferredQty}×`;
+            metaRow.appendChild(qBadge);
+          }
+          if (lastDateStr && !manageMode) {
+            const dBadge = document.createElement("span");
+            dBadge.className = "sugg-mini-badge";
+            dBadge.textContent = `آخر: ${lastDateStr}`;
+            metaRow.appendChild(dBadge);
+          }
+          contentWrap.appendChild(metaRow);
         }
-        if (meta.inNoteQty > 0) {
-          const nBadge = document.createElement("span");
-          nBadge.className = "sugg-mini-badge is-note";
-          nBadge.textContent = `✓ ${meta.inNoteQty}×`;
-          metaRow.appendChild(nBadge);
-        } else if (meta.totalUses >= 2 && !manageMode) {
-          const uBadge = document.createElement("span");
-          uBadge.className = "sugg-mini-badge";
-          uBadge.textContent = `${meta.totalUses}×`;
-          metaRow.appendChild(uBadge);
-        }
-        if (meta.preferredQty > 1) {
-          const qBadge = document.createElement("span");
-          qBadge.className = "sugg-mini-badge";
-          qBadge.textContent = `كمية ${meta.preferredQty}×`;
-          metaRow.appendChild(qBadge);
-        }
-        if (lastDateStr && !manageMode) {
-          const dBadge = document.createElement("span");
-          dBadge.className = "sugg-mini-badge";
-          dBadge.textContent = `آخر: ${lastDateStr}`;
-          metaRow.appendChild(dBadge);
-        }
-        contentWrap.appendChild(metaRow);
         card.appendChild(contentWrap);
 
         if (manageMode) {
@@ -10779,7 +10843,8 @@
         frag.appendChild(card);
       });
 
-      grid.appendChild(frag);
+      innerGrid.appendChild(frag);
+      grid.appendChild(innerGrid);
     }
 
     function openCreateSuggestionFromBox() {
