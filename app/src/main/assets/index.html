@@ -1067,10 +1067,10 @@
     }
 
     .mini-center-box {
-      width: min(96vw, 600px);
-      max-height: min(82dvh, 470px);
-      background: #ffffff;
-      border: 2px solid #0d7a5f;
+      width: min(96vw, 640px);
+      max-height: min(88dvh, 660px);
+      background: var(--surface);
+      border: 2px solid var(--brand);
       border-radius: 14px;
       box-shadow: var(--shadow-lg);
       display: flex;
@@ -1080,9 +1080,9 @@
     }
 
     .box-header {
-      background: #f8fafc;
+      background: var(--surface-muted);
       padding: 7px 10px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1090,11 +1090,41 @@
       flex-shrink: 0;
     }
 
+    .box-title-text {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .qty-bar-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .frequent-batch-bar {
+      padding: 6px 10px;
+      background: var(--brand-soft);
+      border-bottom: 1px solid var(--brand-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .frequent-batch-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
     .box-side-toggle {
       cursor: pointer;
-      border: 1px solid #99f6e4;
-      background: #ecfdf5;
-      color: #0d7a5f;
+      border: 1px solid var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
@@ -1105,8 +1135,8 @@
     .suggestions-filter-bar,
     .suggestions-qty-bar {
       padding: 5px 8px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       gap: 5px;
@@ -1122,17 +1152,58 @@
     }
 
     .suggestions-qty-bar {
-      background: #ffffff;
-      padding: 4px 8px;
+      background: var(--surface);
+      padding: 5px 8px;
+      justify-content: space-between;
+    }
+
+    .suggestions-qty-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .suggestions-sort-select {
+      height: 26px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .suggestions-manage-bar {
+      padding: 6px 8px;
+      background: var(--amber-bg);
+      border-bottom: 1px solid var(--amber-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .suggestions-manage-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
 
     .sugg-pill-btn {
-      min-height: 26px;
-      padding: 2px 9px;
+      min-height: 28px;
+      padding: 2px 10px;
       border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -1145,19 +1216,19 @@
     }
 
     .sugg-pill-btn.is-active {
-      background: #0d7a5f;
-      border-color: #0d7a5f;
+      background: var(--brand);
+      border-color: var(--brand);
       color: #ffffff;
     }
 
     .qty-quick-btn {
-      min-height: 24px;
+      min-height: 26px;
       min-width: 34px;
       padding: 1px 8px;
       border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -1170,8 +1241,8 @@
     }
 
     .qty-quick-btn.is-active {
-      background: #0f766e;
-      border-color: #0f766e;
+      background: var(--brand);
+      border-color: var(--brand);
       color: #ffffff;
     }
 
@@ -1181,27 +1252,32 @@
       -webkit-overflow-scrolling: touch;
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
       gap: 7px;
-      background: #ffffff;
+      background: var(--surface);
       align-content: start;
+    }
+
+    .suggestions-grid.is-list-view {
+      grid-template-columns: 1fr;
+      gap: 6px;
     }
 
     .suggestion-card {
       position: relative;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 6px 7px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 8px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       text-align: center;
-      min-height: 38px;
-      line-height: 1.22;
+      min-height: 44px;
+      line-height: 1.24;
       overflow-wrap: anywhere;
       word-break: break-word;
       contain: layout style;
@@ -1209,26 +1285,94 @@
     }
 
     .suggestion-card:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
+    }
+
+    .suggestion-card.is-list-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      text-align: right;
+      padding: 8px 10px;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .suggestion-list-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .suggestion-card.is-list-row .suggestion-meta-row {
+      justify-content: flex-start;
     }
 
     .suggestion-card.has-variants {
-      background: rgba(255, 251, 235, 0.85);
-      border-color: #fbbf24;
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
     }
 
     .suggestion-card.is-in-note {
       border-color: #10b981;
-      background: #f0fdf4;
+      background: var(--brand-soft);
     }
 
     .suggestion-card.is-pinned-card {
-      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+      box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.52);
+    }
+
+    .suggestion-card.is-selected-card {
+      border-color: var(--brand);
+      border-width: 2px;
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.16);
     }
 
     .suggestion-card:hover {
       border-color: var(--brand);
-      background: var(--brand-soft);
+    }
+
+    .sugg-card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .sugg-card-title {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      line-height: 1.28;
+    }
+
+    .suggestion-variant-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin-top: 1px;
+    }
+
+    .suggestion-card.is-list-row .suggestion-variant-pills {
+      justify-content: flex-start;
+    }
+
+    .suggestion-variant-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      color: var(--amber-text);
+      line-height: 1.35;
     }
 
     .suggestion-meta-row {
@@ -1243,21 +1387,59 @@
     .sugg-mini-badge {
       font-size: 9.5px;
       font-weight: 700;
-      padding: 0 5px;
+      padding: 0 6px;
       border-radius: 999px;
-      line-height: 1.45;
-      background: #e2e8f0;
-      color: #334155;
+      line-height: 1.5;
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-muted);
     }
 
     .sugg-mini-badge.is-note {
-      background: #0d7a5f;
+      background: var(--brand);
       color: #ffffff;
     }
 
     .sugg-mini-badge.is-pin {
-      background: #fef3c7;
-      color: #92400e;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .sugg-mini-badge.is-cat {
+      background: rgba(13, 122, 95, 0.1);
+      color: var(--brand-dark);
+      border: 1px solid var(--brand-border);
+    }
+
+    .suggestion-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    .suggestion-card.is-list-row .suggestion-card-actions {
+      width: auto;
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+
+    .suggestion-select-chk {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sugg-empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-subtle);
     }
 
     .suggestion-quick-create-card {
@@ -1268,12 +1450,132 @@
       gap: 8px;
       padding: 8px 10px;
       border-radius: 10px;
-      border: 1.5px dashed #0d7a5f;
-      background: #f0fdfa;
-      color: #0d7a5f;
+      border: 1.5px dashed var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .mini-action-btn.is-manage-active {
+      background: var(--danger-solid) !important;
+      border-color: var(--danger-solid) !important;
+      color: #ffffff !important;
+    }
+
+    .mini-action-btn.is-toggle-active {
+      background: var(--brand) !important;
+      border-color: var(--brand) !important;
+      color: #ffffff !important;
+    }
+
+    .mini-action-btn.is-pin-active {
+      background: var(--amber-bg) !important;
+      border-color: var(--amber-border) !important;
+      color: var(--amber-text) !important;
+    }
+
+    .mini-action-btn.is-edit-btn {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    /* نافذة تعديل/إضافة الاقتراح والأنواع */
+    .sugg-edit-variants-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .sugg-edit-variant-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .sugg-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sugg-qty-stepper-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-subtitle {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .backup-subtitle {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .backup-accent-hint {
+      font-size: 11px;
+      color: var(--brand-dark);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .backup-section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .backup-diagnostics-box {
+      margin-bottom: 0;
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+
+    .backup-diag-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      margin-bottom: 4px;
+    }
+
+    .backup-diag-row {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .backup-diag-hint {
+      font-size: 11px;
+      color: var(--brand-dark);
+      margin-top: 4px;
+      line-height: 1.4;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3379,16 +3681,90 @@
     body.theme-dark .note-title-input,
     body.theme-dark .history-search-input,
     body.theme-dark .inline-smart-search-input,
+    body.theme-dark .suggestions-search-input,
+    body.theme-dark .suggestions-sort-select,
     body.theme-dark .smart-search-tab,
     body.theme-dark .smart-item-pick-row,
     body.theme-dark .smart-result-card,
     body.theme-dark .word-chip,
     body.theme-dark .suggestion-card,
     body.theme-dark .variant-option-btn,
-    body.theme-dark .copy-format-tab {
+    body.theme-dark .copy-format-tab,
+    body.theme-dark .paper-switch-bar,
+    body.theme-dark .paper-switch-btn,
+    body.theme-dark .print-choice-card {
       background: #1e293b;
       border-color: #334155;
       color: var(--text);
+    }
+
+    body.theme-dark .word-chip.has-variants,
+    body.theme-dark .suggestion-card.has-variants,
+    body.theme-dark .suggestions-manage-bar {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--amber-text);
+    }
+
+    body.theme-dark .word-chip.is-in-note,
+    body.theme-dark .suggestion-card.is-in-note,
+    body.theme-dark .suggestion-quick-create-card,
+    body.theme-dark .print-choice-card.is-preferred,
+    body.theme-dark .backup-diagnostics-box,
+    body.theme-dark .frequent-batch-bar,
+    body.theme-dark .batch-progress-box,
+    body.theme-dark .checklist-progress-pill {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--text);
+    }
+
+    body.theme-dark .word-chip.is-quick-create,
+    body.theme-dark .inline-bar-hint {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    body.theme-dark .print-choice-sub {
+      color: var(--text-subtle);
+    }
+
+    body.theme-dark .mini-action-btn.share,
+    body.theme-dark .mini-action-btn.is-edit-btn,
+    body.theme-dark .invoice-linked-pill {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+    }
+
+    body.theme-dark .mini-action-btn.image,
+    body.theme-dark .smart-match-badge,
+    body.theme-dark .history-badge-done,
+    body.theme-dark .invoice-status-pill.is-paid,
+    body.theme-dark .row-inline-smart-hint.is-history {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    body.theme-dark .history-badge-pin,
+    body.theme-dark .note-mode-pill.is-pin-active,
+    body.theme-dark .row-inline-smart-hint.is-duplicate {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    body.theme-dark .invoice-status-pill.is-credit {
+      background: rgba(225, 29, 72, 0.2);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+    }
+
+    body.theme-dark .smart-hit {
+      background: rgba(250, 204, 21, 0.35);
+      color: #fef9c3;
     }
 
     body.theme-dark .name-cell-area,
@@ -3409,7 +3785,8 @@
     body.theme-dark .qty-quick-btn.is-active,
     body.theme-dark .crop-tool-btn.is-active,
     body.theme-dark .copy-format-tab.is-active,
-    body.theme-dark .smart-search-tab.is-active {
+    body.theme-dark .smart-search-tab.is-active,
+    body.theme-dark .paper-switch-btn.is-active {
       background: #059669;
       border-color: #10b981;
       color: #ffffff;
@@ -3524,14 +3901,16 @@
   <div id="inlineWordBar" class="no-print hidden inline-word-bar" role="listbox"></div>
 
   <!-- صندوق الاقتراحات العرضي المصغر والذكي -->
-  <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)" class="no-print hidden modal-backdrop" style="background:rgba(15,23,42,0.22);z-index:40;">
+  <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)" class="no-print hidden modal-backdrop" style="background:rgba(15,23,42,0.34);z-index:40;">
     <div onclick="event.stopPropagation()" class="mini-center-box">
       <div class="box-header">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
-          <span style="font-weight:700;font-size:13.5px;color:#0f172a;">الاقتراحات</span>
+          <span class="box-title-text">الاقتراحات</span>
+          <span id="suggestionsVisibleCountBadge" class="pill-badge">0</span>
           <button type="button" id="boxTargetSideLabel" onclick="toggleSuggestionsTargetSide()" class="pill-badge box-side-toggle" title="اضغط للتبديل بين العمود الأيمن والأيسر">الشق الأيمن ⇄</button>
         </div>
-        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          <button type="button" onclick="toggleSuggestionsViewMode()" id="suggestionsViewModeBtn" class="mini-action-btn" title="تبديل طريقة العرض بين شبكة وقائمة">قائمة ☰</button>
           <button type="button" onclick="toggleSuggestionsMultiAdd()" id="multiAddToggleBtn" class="mini-action-btn" title="تفعيل الإضافة المتعددة دون إغلاق النافذة">متعدد</button>
           <button type="button" onclick="toggleManageMode()" id="manageModeBtn" class="mini-action-btn">إدارة</button>
           <button type="button" onclick="hideSuggestionsBox()" class="mini-action-btn" aria-label="إغلاق">✕</button>
@@ -3540,8 +3919,10 @@
       <div class="suggestions-search-bar">
         <input type="search" id="suggestionsSearchInput" class="suggestions-search-input"
                oninput="handleSuggestionsBoxSearchInput()"
+               onkeydown="handleSuggestionsSearchKeydown(event)"
                placeholder="بحث ذكي أو اكتب صنفاً جديداً لإضافته..." aria-label="بحث في الاقتراحات المحفوظة" />
         <button type="button" id="clearSuggestionsSearchBtn" onclick="clearSuggestionsBoxSearch()" class="mini-action-btn hidden" aria-label="مسح البحث">✕</button>
+        <button type="button" id="quickAddSuggestionBtn" onclick="openCreateSuggestionFromBox()" class="btn-chip btn-chip-primary" style="min-height:31px;padding:2px 10px;font-size:11.5px;" title="إضافة صنف جديد للاقتراحات">+ صنف</button>
       </div>
       <div id="suggestionsFilterBar" class="suggestions-filter-bar" role="tablist" aria-label="تصفية الاقتراحات">
         <button type="button" id="suggFilter_all" onclick="setSuggestionsFilter('all')" class="sugg-pill-btn is-active">الكل</button>
@@ -3554,16 +3935,33 @@
         <button type="button" id="suggFilter_cat_clean" onclick="setSuggestionsFilter('cat_clean')" class="sugg-pill-btn">منظفات وعناية</button>
         <button type="button" id="suggFilter_cat_other" onclick="setSuggestionsFilter('cat_other')" class="sugg-pill-btn">أخرى</button>
       </div>
-      <div id="suggestionsQtyBar" class="suggestions-qty-bar" aria-label="اختيار الكمية السريعة">
-        <span style="font-size:11px;font-weight:700;color:#475569;flex-shrink:0;">الكمية:</span>
-        <button type="button" id="suggQty_1" onclick="setSuggestionsQuickQty(1)" class="qty-quick-btn is-active">1×</button>
-        <button type="button" id="suggQty_2" onclick="setSuggestionsQuickQty(2)" class="qty-quick-btn">2×</button>
-        <button type="button" id="suggQty_3" onclick="setSuggestionsQuickQty(3)" class="qty-quick-btn">3×</button>
-        <button type="button" id="suggQty_5" onclick="setSuggestionsQuickQty(5)" class="qty-quick-btn">5×</button>
-        <button type="button" id="suggQty_10" onclick="setSuggestionsQuickQty(10)" class="qty-quick-btn">10×</button>
+      <div id="suggestionsQtyBar" class="suggestions-qty-bar" aria-label="اختيار الكمية السريعة والترتيب">
+        <div class="suggestions-qty-group">
+          <span class="qty-bar-label">الكمية:</span>
+          <button type="button" id="suggQty_1" onclick="setSuggestionsQuickQty(1)" class="qty-quick-btn is-active">1×</button>
+          <button type="button" id="suggQty_2" onclick="setSuggestionsQuickQty(2)" class="qty-quick-btn">2×</button>
+          <button type="button" id="suggQty_3" onclick="setSuggestionsQuickQty(3)" class="qty-quick-btn">3×</button>
+          <button type="button" id="suggQty_5" onclick="setSuggestionsQuickQty(5)" class="qty-quick-btn">5×</button>
+          <button type="button" id="suggQty_10" onclick="setSuggestionsQuickQty(10)" class="qty-quick-btn">10×</button>
+        </div>
+        <select id="suggestionsSortSelect" onchange="setSuggestionsSortMode(this.value)" class="suggestions-sort-select" aria-label="ترتيب الاقتراحات">
+          <option value="smart">ترتيب ذكي</option>
+          <option value="frequent">الأكثر استخداماً</option>
+          <option value="recent">الأحدث طلباً</option>
+          <option value="alpha">أبجدي أ-ي</option>
+        </select>
       </div>
-      <div id="frequentBatchBar" class="hidden" style="padding:5px 8px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;">
-        <span style="font-size:11px;font-weight:700;color:#065f46;">إضافة سريعة للأصناف المتكررة غير المضافة:</span>
+      <div id="suggestionsManageBar" class="suggestions-manage-bar hidden" role="toolbar" aria-label="أدوات إدارة الاقتراحات">
+        <span id="suggestionsManageSelectedLabel" style="font-size:11.5px;font-weight:700;color:var(--text);">وضع الإدارة (اضغط تعديل ✎ أو حذف 🗑)</span>
+        <div class="suggestions-manage-actions">
+          <button type="button" id="suggSelectAllBtn" onclick="selectAllVisibleSuggestions()" class="mini-action-btn" style="min-height:29px;padding:2px 8px;font-size:11px;">تحديد الكل</button>
+          <button type="button" id="suggBatchPinBtn" onclick="batchPinSelectedSuggestions()" class="mini-action-btn is-pin-active hidden" style="min-height:29px;padding:2px 8px;font-size:11px;">★ تثبيت</button>
+          <button type="button" id="suggBatchDeleteBtn" onclick="batchDeleteSelectedSuggestions()" class="mini-action-btn delete hidden" style="min-height:29px;padding:2px 8px;font-size:11px;">حذف المحدد</button>
+          <button type="button" id="suggRestoreDefaultsBtn" onclick="restoreMissingDefaultSuggestions()" class="mini-action-btn image" style="min-height:29px;padding:2px 8px;font-size:11px;" title="استعادة الأصناف الافتراضية المفقودة فقط">استعادة الافتراضية</button>
+        </div>
+      </div>
+      <div id="frequentBatchBar" class="frequent-batch-bar hidden">
+        <span class="frequent-batch-label">إضافة سريعة للأصناف المتكررة غير المضافة:</span>
         <button type="button" id="addAllFrequentItemsBtn" onclick="batchAddFrequentItemsToNote()" class="btn-chip btn-chip-primary" style="min-height:30px;padding:2px 10px;font-size:11px;">
           + إضافة المتكرر دفعة واحدة
         </button>
@@ -3572,15 +3970,84 @@
     </div>
   </div>
 
+  <!-- نافذة تعديل أو إضافة اقتراح / مجموعة أنواع -->
+  <div id="suggestionEditModalBackdrop" onclick="closeSuggestionEditModal()" class="no-print hidden modal-backdrop" style="z-index:55;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:440px;max-height:88dvh;" role="dialog" aria-modal="true" aria-labelledby="suggEditModalTitle">
+      <div class="modal-head">
+        <h3 id="suggEditModalTitle" style="margin:0;font-size:15px;font-weight:700;">تعديل الاقتراح</h3>
+        <button type="button" onclick="closeSuggestionEditModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll">
+        <div id="suggEditSingleSection" class="settings-group">
+          <label for="suggEditNameInput" class="settings-label">اسم الصنف</label>
+          <input type="text" id="suggEditNameInput" class="settings-text-input" maxlength="300" placeholder="مثال: حليب الموز صغير" />
+        </div>
+
+        <div id="suggEditGroupSection" class="settings-group hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+            <span class="settings-label" style="margin:0;">الأنواع / الأحجام داخل المجموعة</span>
+            <span id="suggEditVariantsCountPill" class="pill-badge">0</span>
+          </div>
+          <div id="suggEditVariantsList" class="sugg-edit-variants-list"></div>
+          <div style="display:flex;gap:5px;margin-top:8px;">
+            <input type="text" id="suggEditNewVariantInput" class="compact-meta-input" style="flex:1;height:34px;" maxlength="300" placeholder="أضف نوعاً جديداً لهذه المجموعة..." aria-label="إضافة نوع جديد للمجموعة" />
+            <button type="button" onclick="addVariantToEditDraft()" class="btn-chip btn-chip-primary" style="min-height:34px;padding:2px 11px;">+ إضافة</button>
+          </div>
+        </div>
+
+        <div class="settings-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
+          <div>
+            <span class="settings-label">الكمية الافتراضية</span>
+            <div class="sugg-qty-stepper">
+              <button type="button" onclick="stepSuggestionEditQty(-1)" class="sugg-qty-stepper-btn" aria-label="إنقاص الكمية">－</button>
+              <input type="tel" id="suggEditQtyInput" class="compact-meta-input" style="width:54px;height:34px;text-align:center;" value="1" inputmode="numeric" aria-label="الكمية الافتراضية" />
+              <button type="button" onclick="stepSuggestionEditQty(1)" class="sugg-qty-stepper-btn" aria-label="زيادة الكمية">＋</button>
+            </div>
+          </div>
+          <div>
+            <label for="suggEditCategorySelect" class="settings-label">القسم</label>
+            <select id="suggEditCategorySelect" class="compact-meta-select" style="height:34px;" aria-label="القسم">
+              <option value="auto">تصنيف تلقائي</option>
+              <option value="cat_dairy">ألبان ومشروبات</option>
+              <option value="cat_grocery">تموينية وبقوليات</option>
+              <option value="cat_clean">منظفات وعناية</option>
+              <option value="cat_other">أخرى</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-group" style="display:flex;flex-direction:column;gap:7px;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="suggEditPinChk" style="width:17px;height:17px;accent-color:var(--brand);" />
+            <span>★ تثبيت هذا الصنف في أعلى الاقتراحات</span>
+          </label>
+          <label id="suggEditUpdateNoteWrap" class="hidden" style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;cursor:pointer;color:var(--brand-dark);">
+            <input type="checkbox" id="suggEditUpdateNoteChk" checked style="width:17px;height:17px;accent-color:var(--brand);" />
+            <span>تحديث الاسم في الملاحظة الحالية أيضاً</span>
+          </label>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button type="button" id="suggEditDeleteBtn" onclick="deleteFromSuggestionEditModal()" class="btn-chip btn-chip-danger hidden" style="min-height:38px;">حذف</button>
+          <button type="button" onclick="closeSuggestionEditModal()" class="btn-chip" style="min-height:38px;">إلغاء</button>
+          <button type="button" id="suggEditSaveBtn" onclick="saveSuggestionEditModal()" class="btn-chip btn-chip-primary" style="flex:1;min-height:38px;font-size:12.5px;">حفظ التغييرات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة اختيار النوع / الحجم -->
   <div id="variantModalBackdrop" onclick="closeVariantModal()" class="no-print hidden modal-backdrop">
     <div onclick="event.stopPropagation()" class="modal-dialog">
       <div class="modal-head">
         <h3 id="variantModalTitle" style="margin:0;font-size:16px;font-weight:700;">اختر النوع</h3>
-        <button type="button" onclick="closeVariantModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="variantEditGroupBtn" onclick="editActiveVariantGroup()" class="modal-close-btn" style="width:auto;padding:0 10px;font-size:11.5px;" aria-label="تعديل أنواع الصنف">تعديل ✎</button>
+          <button type="button" onclick="closeVariantModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+        </div>
       </div>
       <div class="modal-body">
-        <p id="variantModalQuestion" style="margin:0 0 12px;font-size:14px;font-weight:700;text-align:center;color:#334155;"></p>
+        <p id="variantModalQuestion" class="modal-subtitle"></p>
         <div id="variantOptionsContainer" class="variant-grid"></div>
       </div>
     </div>
@@ -3594,7 +4061,7 @@
         <button type="button" onclick="closePrintSizeModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:#475569;text-align:center;">
+        <p class="modal-subtitle">
           اختر عرض ورق الطابعة الحرارية المتصلة:
         </p>
         <div class="print-choice-grid">
@@ -3651,11 +4118,11 @@
         <button type="button" onclick="closeBackupModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body custom-scroll">
-        <p id="backupSummaryInfo" style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;"></p>
+        <p id="backupSummaryInfo" class="backup-subtitle"></p>
 
         <div class="backup-section-box">
-          <div style="font-size:13px;font-weight:700;margin-bottom:4px;">تصدير نسخة احتياطية (JSON)</div>
-          <div style="font-size:11px;color:#047857;font-weight:700;margin-bottom:6px;">
+          <div class="backup-section-heading" style="margin-bottom:4px;">تصدير نسخة احتياطية (JSON)</div>
+          <div class="backup-accent-hint">
             مجلد الحفظ الموحد: Download/مجلد النواقص (صور النواقص • صور الفواتير • النسخ الاحتياطية)
           </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;margin-bottom:6px;cursor:pointer;">
@@ -3683,8 +4150,8 @@
         </div>
 
         <div class="backup-section-box" style="margin-bottom:10px;">
-          <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;">استعادة نسخة احتياطية سابقة</div>
-          <div style="display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;color:#334155;margin-bottom:8px;">
+          <div class="backup-section-heading">استعادة نسخة احتياطية سابقة</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
             <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
               <input type="radio" name="restoreMode" value="merge" checked />
               دمج مع الحالية
@@ -3698,11 +4165,11 @@
             اختيار ملف النسخة (.zip أو .json) من الجهاز
           </button>
           <div id="appFolderBackupsBox" class="hidden" style="margin-top:8px;">
-            <div style="font-size:11.5px;font-weight:700;color:#065f46;">ملفات النسخ في Download/مجلد النواقص/النسخ الاحتياطية:</div>
+            <div class="backup-accent-hint" style="margin-bottom:2px;">ملفات النسخ في Download/مجلد النواقص/النسخ الاحتياطية:</div>
             <div id="appFolderBackupsList" class="backup-folder-list custom-scroll"></div>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;">
-            <span style="font-size:11.5px;font-weight:700;color:#475569;">أو الصق نص النسخة الاحتياطية:</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">أو الصق نص النسخة الاحتياطية:</span>
             <button type="button" onclick="pasteBackupJsonFromClipboard()" class="btn-chip" style="min-height:28px;padding:2px 9px;">
               لصق من الحافظة
             </button>
@@ -3713,10 +4180,10 @@
           </button>
         </div>
 
-        <div id="backupAppDiagnostics" class="backup-section-box" style="margin-bottom:0;background:#f0fdf4;border-color:#a7f3d0;">
-          <div style="font-size:12px;font-weight:700;color:#065f46;margin-bottom:4px;">حالة التغليف وتوافق التحديث فوق النسخة السابقة</div>
-          <div id="diagPackageRow" style="font-size:11px;color:#334155;line-height:1.5;direction:ltr;text-align:left;"></div>
-          <div id="diagSigningHint" style="font-size:11px;color:#047857;margin-top:4px;line-height:1.4;"></div>
+        <div id="backupAppDiagnostics" class="backup-section-box backup-diagnostics-box">
+          <div class="backup-diag-title">حالة التغليف وتوافق التحديث فوق النسخة السابقة</div>
+          <div id="diagPackageRow" class="backup-diag-row"></div>
+          <div id="diagSigningHint" class="backup-diag-hint"></div>
         </div>
       </div>
     </div>
@@ -3732,7 +4199,7 @@
       <div class="modal-body custom-scroll">
         <div class="backup-section-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-            <span style="font-size:13px;font-weight:700;color:#0f172a;">نص الملاحظة القابل للتحديد والنسخ</span>
+            <span class="backup-section-heading" style="margin-bottom:0;">نص الملاحظة القابل للتحديد والنسخ</span>
             <span id="copyableModalNoteBadge" class="pill-badge">#1</span>
           </div>
 
@@ -3767,7 +4234,7 @@
 
         <div class="backup-section-box" style="margin-bottom:0;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-            <span style="font-size:13px;font-weight:700;color:#0f172a;">لصق قائمة أو نص إلى الملاحظة</span>
+            <span class="backup-section-heading" style="margin-bottom:0;">لصق قائمة أو نص إلى الملاحظة</span>
             <button type="button" onclick="pasteIntoSmartPasteArea()" class="btn-chip btn-chip-amber" style="min-height:28px;padding:2px 9px;">
               لصق من الحافظة
             </button>
@@ -3777,7 +4244,7 @@
             oninput="updateSmartPastePreviewCount()"
             placeholder="الصق الأصناف هنا (كل صنف في سطر)، مثال:&#10;2 × سكر&#10;حليب الموز صغير × 3&#10;دقيق"></textarea>
 
-          <div id="smartPasteCountHint" style="font-size:11.5px;font-weight:700;color:#475569;margin-top:5px;">
+          <div id="smartPasteCountHint" style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-top:5px;">
             اضغط «لصق من الحافظة» أو الصق مطوّلاً داخل الصندوق لإضافة الأصناف دفعة واحدة.
           </div>
 
@@ -3997,11 +4464,14 @@
         </div>
 
         <div class="settings-group">
-          <span class="settings-label">النسخ الاحتياطي وسلة المحذوفات</span>
+          <span class="settings-label">إدارة البيانات والاقتراحات</span>
           <div class="settings-choice-row is-two">
-            <button type="button" onclick="closeSettingsModal(); openBackupModal();" class="btn-chip btn-chip-emerald" style="min-height:36px;">فتح النسخ الاحتياطي</button>
+            <button type="button" onclick="closeSettingsModal(); openBackupModal();" class="btn-chip btn-chip-emerald" style="min-height:36px;">النسخ الاحتياطي</button>
             <button type="button" onclick="closeSettingsModal(); openTrashModal();" class="btn-chip btn-chip-amber" style="min-height:36px;">سلة المحذوفات</button>
           </div>
+          <button type="button" onclick="openSuggestionsManageFromSettings()" class="btn-chip" style="width:100%;margin-top:6px;min-height:36px;">
+            إدارة وتعديل الأصناف المحفوظة ★
+          </button>
         </div>
 
         <div style="display:flex;gap:6px;margin-top:10px;">
@@ -4098,7 +4568,7 @@
             <button type="button" onclick="closeSmartSearchPanel()" class="smart-panel-close-btn" aria-label="إغلاق نتائج البحث">إغلاق ✕</button>
           </div>
 
-          <div id="smartSearchSummary" style="margin-top:5px;font-size:10.5px;font-weight:700;color:#475569;"></div>
+          <div id="smartSearchSummary" style="margin-top:5px;font-size:10.5px;font-weight:700;color:var(--text-muted);"></div>
           <div id="smartSearchResultsList" class="smart-search-results"></div>
         </div>
       </div>
@@ -4112,7 +4582,7 @@
           <span id="activeSerialBadge" class="serial-pill" title="الرقم التسلسلي الثابت للملاحظة">#1</span>
           <input type="text" id="noteTitleInput" class="note-title-input" maxlength="200"
                  placeholder="اسم الملاحظة..." aria-label="اسم الملاحظة" />
-          <span id="activeNoteUpdatedLabel" style="font-size:10px;color:#64748b;white-space:nowrap;flex-shrink:0;" title="وقت آخر تعديل"></span>
+          <span id="activeNoteUpdatedLabel" style="font-size:10px;color:var(--text-subtle);white-space:nowrap;flex-shrink:0;" title="وقت آخر تعديل"></span>
           <span id="saveStatusPill" class="save-status-pill save-status-saved">تم الحفظ تلقائياً</span>
         </div>
 
@@ -4225,7 +4695,7 @@
         <div id="noteFreeformBox" class="note-freeform-box is-empty-print">
           <label for="noteBodyTextarea" class="note-freeform-label">
             <span>ملاحظات نصية إضافية</span>
-            <span id="noteBodyCharCount" class="no-print" style="font-weight:400;color:#64748b;"></span>
+            <span id="noteBodyCharCount" class="no-print" style="font-weight:400;color:var(--text-subtle);"></span>
           </label>
           <textarea id="noteBodyTextarea" class="note-freeform-area" rows="2"
             placeholder="اكتب أي تفاصيل أو ملاحظات نصية متعددة الأسطر هنا..."></textarea>
@@ -4266,7 +4736,7 @@
 
         <div id="notePhotosCollapsibleBody">
           <div id="noteBatchImportProgress" class="batch-progress-box hidden" role="status" aria-live="polite">
-            <div id="noteBatchProgressText" style="font-size:11.5px;font-weight:700;color:#065f46;">جارٍ تجهيز الصور...</div>
+            <div id="noteBatchProgressText" style="font-size:11.5px;font-weight:700;color:var(--brand-dark);">جارٍ تجهيز الصور...</div>
             <div class="batch-progress-track">
               <div id="noteBatchProgressFill" class="batch-progress-fill"></div>
             </div>
@@ -4376,7 +4846,7 @@
         </div>
 
         <div id="galleryBatchImportProgress" class="batch-progress-box hidden" style="margin-bottom:6px;" role="status" aria-live="polite">
-          <div id="galleryBatchProgressText" style="font-size:11.5px;font-weight:700;color:#065f46;">جارٍ تجهيز الصور...</div>
+          <div id="galleryBatchProgressText" style="font-size:11.5px;font-weight:700;color:var(--brand-dark);">جارٍ تجهيز الصور...</div>
           <div class="batch-progress-track">
             <div id="galleryBatchProgressFill" class="batch-progress-fill"></div>
           </div>
@@ -4519,6 +4989,8 @@
     const ITEM_STATS_STORAGE_KEY = "thermal_80mm_item_stats_v1";
     const APP_SETTINGS_KEY = "smart_notes_app_settings_v1";
     const SMART_SEARCH_COLLAPSED_KEY = "smart_notes_search_collapsed_v1";
+    const SUGGESTIONS_VIEW_MODE_KEY = "smart_notes_sugg_view_mode_v1";
+    const SUGGESTIONS_SORT_MODE_KEY = "smart_notes_sugg_sort_mode_v1";
     const REVISION_MAX_ITEMS = 10;
     const TRASH_MAX_ITEMS = 25;
 
@@ -4535,10 +5007,14 @@
     let itemUsageStats = {};
     let cachedSmartGroups = null;
     let suggestionsFilterMode = "all";
+    let suggestionsViewMode = "grid";
+    let suggestionsSortMode = "smart";
     let suggestionsQuickQty = 1;
     let suggestionsMultiAdd = false;
     let suggestionsSearchDebounceTimer = null;
     let itemStatsSaveTimer = null;
+    const selectedSuggestionGroupKeys = new Set();
+    let activeSuggestionEditDraft = null;
     let rightRows = [{ name: "", qty: "", checked: false }];
     let leftRows = [{ name: "", qty: "", checked: false }];
     let activeTarget = { side: "right", index: 0 };
@@ -5325,6 +5801,7 @@
       try {
         smartSearchCollapsed = localStorage.getItem(SMART_SEARCH_COLLAPSED_KEY) === "1";
       } catch (_) {}
+      loadSuggestionsPrefs();
       applySmartSearchCollapsedUi();
       if (document.body) {
         document.body.classList.add("view-editor");
@@ -5415,11 +5892,13 @@
 
     async function loadSavedItems() {
       let localList = null;
+      let hasLocalKey = false;
       try {
         const raw = localStorage.getItem(LEGACY_KEY_SAVED_ITEMS);
-        if (raw) {
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
+            hasLocalKey = true;
             localList = parsed.filter(item => typeof item === "string" && item.trim()).map(item => item.trim().slice(0, 300));
           }
         }
@@ -5428,13 +5907,15 @@
       }
 
       let idbList = null;
+      let hasIdbKey = false;
       let idbStats = null;
       try {
         const [stored, storedStats] = await Promise.all([
           idbGetMeta("savedItems"),
           idbGetMeta("itemStats")
         ]);
-        if (Array.isArray(stored) && stored.length > 0) {
+        if (Array.isArray(stored)) {
+          hasIdbKey = true;
           idbList = stored.filter(item => typeof item === "string" && item.trim()).map(item => item.trim().slice(0, 300));
         }
         if (storedStats && typeof storedStats === "object") {
@@ -5446,11 +5927,11 @@
 
       loadItemUsageStats(idbStats);
 
-      if (localList && localList.length > 0) {
+      if (hasLocalKey && localList !== null) {
         savedItems = localList;
         invalidateSmartGroupsCache();
         idbSetMeta("savedItems", savedItems).catch(() => {});
-      } else if (idbList && idbList.length > 0) {
+      } else if (hasIdbKey && idbList !== null) {
         savedItems = idbList;
         invalidateSmartGroupsCache();
         try { localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems)); } catch (_) {}
@@ -7205,8 +7686,8 @@
         emptyDiv.className = "empty-editor-state";
         emptyDiv.style.padding = "18px 12px";
         emptyDiv.innerHTML = `
-          <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#0f172a;">لا توجد نتائج مكتوبة مطابقة لـ «${escapeHtml(rawQuery)}»</p>
-          <p style="margin:0;font-size:12px;color:#64748b;">جرّب كلمة أخرى مكتوبة داخل الملاحظة أو انتقل إلى تبويب «كل الملاحظات»</p>
+          <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:var(--text);">لا توجد نتائج مكتوبة مطابقة لـ «${escapeHtml(rawQuery)}»</p>
+          <p style="margin:0;font-size:12px;color:var(--text-subtle);">جرّب كلمة أخرى مكتوبة داخل الملاحظة أو انتقل إلى تبويب «كل الملاحظات»</p>
         `;
         listEl.appendChild(emptyDiv);
         return;
@@ -7234,7 +7715,7 @@
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
               ${qtyPrefix}
-              <span style="font-size:12.5px;font-weight:700;color:#0f172a;min-width:0;overflow-wrap:anywhere;">${highlightedText}</span>
+              <span style="font-size:12.5px;font-weight:700;color:var(--text);min-width:0;overflow-wrap:anywhere;">${highlightedText}</span>
             </div>
             <span class="pill-badge" style="flex-shrink:0;">${escapeHtml(locLabel)}</span>
           `;
@@ -9332,7 +9813,103 @@
       return "cat_other";
     }
 
-    function getDynamicSuggestionEntries(rawQuery = "", filterMode = "all") {
+    function getCategoryShortLabel(cat) {
+      if (cat === "cat_dairy") return "ألبان";
+      if (cat === "cat_grocery") return "تموينية";
+      if (cat === "cat_clean") return "منظفات";
+      return "أخرى";
+    }
+
+    function getGroupSelectionKey(group) {
+      return (group && Array.isArray(group.variants) ? group.variants : [])
+        .map(v => normalizeArabic(v))
+        .filter(Boolean)
+        .sort()
+        .join("|");
+    }
+
+    function loadSuggestionsPrefs() {
+      try {
+        const vm = localStorage.getItem(SUGGESTIONS_VIEW_MODE_KEY);
+        if (vm === "list" || vm === "grid") suggestionsViewMode = vm;
+        const sm = localStorage.getItem(SUGGESTIONS_SORT_MODE_KEY);
+        if (sm === "smart" || sm === "frequent" || sm === "recent" || sm === "alpha") {
+          suggestionsSortMode = sm;
+        }
+      } catch (_) {}
+      updateSuggestionsViewModeUi();
+      updateSuggestionsSortUi();
+    }
+
+    function updateSuggestionsViewModeUi() {
+      const btn = document.getElementById("suggestionsViewModeBtn");
+      const grid = document.getElementById("suggestionsBoxGrid");
+      const isList = suggestionsViewMode === "list";
+      if (grid) grid.classList.toggle("is-list-view", isList);
+      if (btn) {
+        btn.textContent = isList ? "شبكة ⊞" : "قائمة ☰";
+        btn.classList.toggle("is-toggle-active", isList);
+        btn.setAttribute("aria-pressed", isList ? "true" : "false");
+      }
+    }
+
+    function toggleSuggestionsViewMode() {
+      suggestionsViewMode = suggestionsViewMode === "grid" ? "list" : "grid";
+      try { localStorage.setItem(SUGGESTIONS_VIEW_MODE_KEY, suggestionsViewMode); } catch (_) {}
+      updateSuggestionsViewModeUi();
+      renderSuggestionsBoxGrid();
+      showToast(suggestionsViewMode === "list" ? "تم التبديل إلى عرض القائمة التفصيلية" : "تم التبديل إلى عرض الشبكة");
+    }
+
+    function updateSuggestionsSortUi() {
+      const sel = document.getElementById("suggestionsSortSelect");
+      if (sel) sel.value = suggestionsSortMode;
+    }
+
+    function setSuggestionsSortMode(mode) {
+      const valid = ["smart", "frequent", "recent", "alpha"];
+      if (!valid.includes(mode)) return;
+      suggestionsSortMode = mode;
+      try { localStorage.setItem(SUGGESTIONS_SORT_MODE_KEY, suggestionsSortMode); } catch (_) {}
+      updateSuggestionsSortUi();
+      renderSuggestionsBoxGrid();
+    }
+
+    function getExactCustomCategoryRule(itemName) {
+      const norm = normalizeArabic(itemName);
+      if (!norm) return "auto";
+      const customRules = Array.isArray(appSettings && appSettings.customCategoryRules) ? appSettings.customCategoryRules : [];
+      const hit = customRules.find(r => normalizeArabic(r && r.keyword) === norm);
+      return hit && hit.cat ? hit.cat : "auto";
+    }
+
+    function applySuggestionCategoryRule(itemNames, chosenCat) {
+      const names = Array.isArray(itemNames) ? itemNames : [];
+      const normSet = new Set(names.map(n => normalizeArabic(n)).filter(Boolean));
+      if (normSet.size === 0) return;
+
+      const existing = Array.isArray(appSettings.customCategoryRules) ? appSettings.customCategoryRules : [];
+      const cleaned = existing.filter(r => !normSet.has(normalizeArabic(r && r.keyword)));
+
+      if (chosenCat && chosenCat !== "auto") {
+        const added = [];
+        const addedNorms = new Set();
+        names.forEach(n => {
+          const kw = String(n || "").trim().slice(0, 40);
+          const nk = normalizeArabic(kw);
+          if (kw && nk && !addedNorms.has(nk)) {
+            addedNorms.add(nk);
+            added.push({ keyword: kw, cat: chosenCat });
+          }
+        });
+        appSettings.customCategoryRules = sanitizeCustomCategoryRules([...added, ...cleaned]);
+      } else {
+        appSettings.customCategoryRules = sanitizeCustomCategoryRules(cleaned);
+      }
+      saveAppSettingsStorage();
+    }
+
+    function getDynamicSuggestionEntries(rawQuery = "", filterMode = "all", sortMode = suggestionsSortMode) {
       const cleanQuery = String(rawQuery || "").trim();
       const activeMap = getActiveNoteItemQtyMap();
       const allGroups = getSmartGroupsCached();
@@ -9369,12 +9946,19 @@
         filtered = filtered.filter(e => e.group.variants.some(v => classifyGroceryItemCategory(v) === filterMode));
       }
 
+      const activeSort = sortMode || "smart";
       filtered.sort((a, b) => {
         if (cleanQuery) {
           const totalA = a.matchScore * 3 + a.meta.rankScore * 0.45;
           const totalB = b.matchScore * 3 + b.meta.rankScore * 0.45;
           if (totalB !== totalA) return totalB - totalA;
-        } else if (filterMode === "frequent") {
+        } else if (activeSort === "alpha") {
+          const cmp = a.group.baseTitle.localeCompare(b.group.baseTitle, "ar");
+          if (cmp !== 0) return cmp;
+        } else if (activeSort === "recent") {
+          if (b.meta.latestUsedAt !== a.meta.latestUsedAt) return b.meta.latestUsedAt - a.meta.latestUsedAt;
+          if (b.meta.totalUses !== a.meta.totalUses) return b.meta.totalUses - a.meta.totalUses;
+        } else if (activeSort === "frequent" || filterMode === "frequent") {
           if (b.meta.totalUses !== a.meta.totalUses) return b.meta.totalUses - a.meta.totalUses;
           if (b.meta.latestUsedAt !== a.meta.latestUsedAt) return b.meta.latestUsedAt - a.meta.latestUsedAt;
         } else {
@@ -9413,7 +9997,7 @@
       const bar = document.getElementById("inlineWordBar");
       if (!bar || !inputEl) return;
       const activeMap = getActiveNoteItemQtyMap();
-      let entries = getDynamicSuggestionEntries("", "all");
+      let entries = getDynamicSuggestionEntries("", "all", "smart");
       // قدّم الأصناف المثبتة أو الأكثر استخداماً غير المضافة أولاً
       const missingOrPinned = entries.filter(e => e.meta.pinned || e.meta.inNoteQty === 0);
       const picks = (missingOrPinned.length >= 4 ? missingOrPinned : entries).slice(0, 8);
@@ -9492,9 +10076,12 @@
       const renderedText = rawQuery ? highlightSmartMatches(labelText, rawQuery) : escapeHtml(labelText);
       const pinBadge = meta.pinned ? `<span class="chip-pin-star">★</span>` : "";
       const countBadge = hasMultiple ? `<span class="variant-pill-count">${group.variants.length}</span>` : "";
+      const prefQtyBadge = (meta.inNoteQty === 0 && meta.preferredQty > 1)
+        ? `<span class="sugg-mini-badge">${meta.preferredQty}×</span>`
+        : "";
       const inNoteBadge = meta.inNoteQty > 0 ? `<span class="chip-in-note-badge">✓ ${meta.inNoteQty}</span>` : "";
 
-      chip.innerHTML = `${pinBadge}<span>${renderedText}</span>${countBadge}${inNoteBadge}`;
+      chip.innerHTML = `${pinBadge}<span>${renderedText}</span>${countBadge}${prefQtyBadge}${inNoteBadge}`;
 
       attachSwipeSafeChipTap(chip, () => {
         activeTarget = { side, index, colType: "name" };
@@ -9513,7 +10100,7 @@
         return;
       }
 
-      const entries = getDynamicSuggestionEntries(cleanText, "all");
+      const entries = getDynamicSuggestionEntries(cleanText, "all", "smart");
       const exactExists = savedItems.some(it => normalizeArabic(it) === normalizeArabic(cleanText));
       const canOfferQuickSave = cleanText.length >= 2 && !exactExists;
 
@@ -9570,6 +10157,40 @@
       }, 35);
     }
 
+    function handleSuggestionsSearchKeydown(e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const searchEl = document.getElementById("suggestionsSearchInput");
+      const rawQuery = searchEl ? searchEl.value.trim() : "";
+      if (!rawQuery) return;
+      const entries = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
+      const exactExists = savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
+
+      if (manageMode) {
+        if (!exactExists) {
+          openSuggestionEditModal(null, rawQuery);
+        } else if (entries.length > 0) {
+          openSuggestionEditModal(entries[0].group);
+        }
+        return;
+      }
+
+      if (entries.length === 1) {
+        handleGroupSelection(entries[0].group, suggestionsQuickQty);
+        return;
+      }
+
+      if (rawQuery.length >= 2 && !exactExists && getActiveNote()) {
+        applyNameToRow(rawQuery, suggestionsQuickQty);
+        if (searchEl) searchEl.value = "";
+        if (suggestionsMultiAdd) {
+          renderSuggestionsBoxGrid();
+        } else {
+          hideSuggestionsBox();
+        }
+      }
+    }
+
     function clearSuggestionsBoxSearch() {
       const input = document.getElementById("suggestionsSearchInput");
       if (input) {
@@ -9614,45 +10235,68 @@
       suggestionsMultiAdd = !suggestionsMultiAdd;
       const btn = document.getElementById("multiAddToggleBtn");
       if (btn) {
-        btn.style.background = suggestionsMultiAdd ? "#0d7a5f" : "";
-        btn.style.color = suggestionsMultiAdd ? "#ffffff" : "";
-        btn.style.borderColor = suggestionsMultiAdd ? "#0d7a5f" : "";
+        btn.classList.toggle("is-toggle-active", suggestionsMultiAdd);
+        btn.setAttribute("aria-pressed", suggestionsMultiAdd ? "true" : "false");
       }
       showToast(suggestionsMultiAdd ? "تم تفعيل الإضافة المتعددة المستمرة" : "إغلاق الصندوق تلقائياً بعد الاختيار");
     }
 
-    function toggleSuggestionsBox() {
+    function openSuggestionsBoxModal(options = {}) {
+      const forceManage = Boolean(options.forceManage);
       hideInlineWordBar();
-      if (!getActiveNote()) {
-        showToast("افتح ملاحظة أو أنشئ ملاحظة جديدة أولاً");
-        return;
+      const activeNote = getActiveNote();
+      if (!activeNote && !forceManage) {
+        manageMode = true;
+      } else if (forceManage) {
+        manageMode = true;
       }
-      if (currentView !== "editor") {
+      if (activeNote && !forceManage && currentView !== "editor") {
         switchView("editor");
       }
+
+      const backdrop = document.getElementById("suggestionsBoxBackdrop");
+      const side = activeTarget?.side || "right";
+      const list = side === "right" ? rightRows : leftRows;
+      const idx = (activeTarget && activeTarget.index >= 0 && activeTarget.index < list.length)
+        ? activeTarget.index
+        : Math.max(0, list.length - 1);
+
+      activeTarget = { side, index: idx, colType: "name" };
+      const sideLabel = document.getElementById("boxTargetSideLabel");
+      if (sideLabel) {
+        sideLabel.textContent = side === "right" ? "الشق الأيمن ⇄" : "الشق الأيسر ⇄";
+        sideLabel.classList.toggle("hidden", !activeNote);
+      }
+      const sInput = document.getElementById("suggestionsSearchInput");
+      if (sInput) sInput.value = "";
+      selectedSuggestionGroupKeys.clear();
+      updateSuggestionsViewModeUi();
+      updateSuggestionsSortUi();
+      updateManageModeBtn();
+      renderSuggestionsBoxGrid();
+      backdrop.classList.remove("hidden");
+    }
+
+    function openSuggestionsManageFromSettings() {
+      closeSettingsModal();
+      openSuggestionsBoxModal({ forceManage: true });
+      showToast("وضع إدارة وتعديل الاقتراحات");
+    }
+
+    function toggleSuggestionsBox() {
+      hideInlineWordBar();
       const backdrop = document.getElementById("suggestionsBoxBackdrop");
       if (!backdrop.classList.contains("hidden")) {
         hideSuggestionsBox();
         return;
       }
-      const side = activeTarget?.side || "right";
-      const list = side === "right" ? rightRows : leftRows;
-      const idx = (activeTarget && activeTarget.index >= 0 && activeTarget.index < list.length)
-        ? activeTarget.index
-        : list.length - 1;
-
-      activeTarget = { side, index: idx, colType: "name" };
-      const sideLabel = document.getElementById("boxTargetSideLabel");
-      if (sideLabel) sideLabel.textContent = side === "right" ? "الشق الأيمن ⇄" : "الشق الأيسر ⇄";
-      const sInput = document.getElementById("suggestionsSearchInput");
-      if (sInput) sInput.value = "";
-      renderSuggestionsBoxGrid();
-      backdrop.classList.remove("hidden");
+      openSuggestionsBoxModal({ forceManage: !getActiveNote() });
     }
 
     function hideSuggestionsBox() {
       document.getElementById("suggestionsBoxBackdrop").classList.add("hidden");
       manageMode = false;
+      selectedSuggestionGroupKeys.clear();
       updateManageModeBtn();
     }
 
@@ -9664,6 +10308,7 @@
 
     function toggleManageMode() {
       manageMode = !manageMode;
+      selectedSuggestionGroupKeys.clear();
       updateManageModeBtn();
       renderSuggestionsBoxGrid();
     }
@@ -9671,22 +10316,14 @@
     function updateManageModeBtn() {
       const btn = document.getElementById("manageModeBtn");
       if (!btn) return;
-      if (manageMode) {
-        btn.textContent = "إنهاء";
-        btn.style.background = "#e11d48";
-        btn.style.color = "#ffffff";
-        btn.style.borderColor = "#e11d48";
-      } else {
-        btn.textContent = "إدارة";
-        btn.style.background = "#f8fafc";
-        btn.style.color = "#0f172a";
-        btn.style.borderColor = "#cbd5e1";
-      }
+      btn.textContent = manageMode ? "إنهاء" : "إدارة";
+      btn.classList.toggle("is-manage-active", manageMode);
+      btn.setAttribute("aria-pressed", manageMode ? "true" : "false");
     }
 
     function batchAddFrequentItemsToNote() {
       if (!getActiveNote()) return;
-      const frequentEntries = getDynamicSuggestionEntries("", "frequent")
+      const frequentEntries = getDynamicSuggestionEntries("", "frequent", "frequent")
         .filter(e => e.meta.totalUses >= 2 && e.meta.inNoteQty === 0)
         .slice(0, 15);
       if (frequentEntries.length === 0) {
@@ -9710,50 +10347,271 @@
       showToast(`تمت إضافة ${addedCount} صنف متكرر بنجاح`);
     }
 
+    function captureSuggestionsUndoSnapshot() {
+      return {
+        savedItems: [...savedItems],
+        itemUsageStats: JSON.parse(JSON.stringify(itemUsageStats || {})),
+        customCategoryRules: Array.isArray(appSettings.customCategoryRules)
+          ? appSettings.customCategoryRules.map(r => ({ ...r }))
+          : []
+      };
+    }
+
+    function restoreSuggestionsUndoSnapshot(snap, msg = "تم التراجع واستعادة الاقتراحات") {
+      if (!snap || !Array.isArray(snap.savedItems)) return;
+      savedItems = [...snap.savedItems];
+      itemUsageStats = snap.itemUsageStats && typeof snap.itemUsageStats === "object"
+        ? JSON.parse(JSON.stringify(snap.itemUsageStats))
+        : {};
+      if (Array.isArray(snap.customCategoryRules)) {
+        appSettings.customCategoryRules = sanitizeCustomCategoryRules(snap.customCategoryRules);
+        saveAppSettingsStorage();
+      }
+      saveItemUsageStats(true);
+      saveItemsToStorage();
+      selectedSuggestionGroupKeys.clear();
+      renderSuggestionsBoxGrid();
+      showToast(msg);
+    }
+
+    function getMissingDefaultSuggestionsCount() {
+      const existingNorms = new Set(savedItems.map(normalizeArabic).filter(Boolean));
+      return DEFAULT_SAVED_ITEMS.filter(d => !existingNorms.has(normalizeArabic(d))).length;
+    }
+
+    function restoreMissingDefaultSuggestions() {
+      const existingNorms = new Set(savedItems.map(normalizeArabic).filter(Boolean));
+      const missing = DEFAULT_SAVED_ITEMS.filter(d => !existingNorms.has(normalizeArabic(d)));
+      if (missing.length === 0) {
+        showToast("جميع الأصناف الافتراضية موجودة بالفعل");
+        return;
+      }
+      const undoSnap = captureSuggestionsUndoSnapshot();
+      savedItems = [...savedItems, ...missing];
+      saveItemsToStorage();
+      renderSuggestionsBoxGrid();
+      showToast(`تمت استعادة ${missing.length} صنف افتراضي`, "تراجع", () => {
+        restoreSuggestionsUndoSnapshot(undoSnap, "تم التراجع عن الاستعادة");
+      });
+    }
+
+    function deleteSuggestionGroupWithUndo(group, onDone = null) {
+      if (!group || !Array.isArray(group.variants) || group.variants.length === 0) return;
+      const targetNorms = new Set(group.variants.map(normalizeArabic).filter(Boolean));
+      const executeDelete = () => {
+        const undoSnap = captureSuggestionsUndoSnapshot();
+        savedItems = savedItems.filter(it => !targetNorms.has(normalizeArabic(it)));
+        selectedSuggestionGroupKeys.delete(getGroupSelectionKey(group));
+        saveItemsToStorage();
+        renderSuggestionsBoxGrid();
+        if (typeof onDone === "function") onDone();
+        const label = group.variants.length > 1
+          ? `تم حذف مجموعة «${group.baseTitle}» (${group.variants.length})`
+          : `تم حذف «${group.baseTitle}»`;
+        showToast(label, "تراجع", () => {
+          restoreSuggestionsUndoSnapshot(undoSnap, "تمت استعادة الصنف المحذوف");
+        });
+      };
+
+      if (group.variants.length > 1) {
+        openConfirmModal({
+          title: "حذف مجموعة أنواع",
+          message: `هل تريد حذف «${group.baseTitle}» وجميع أنواعه (${group.variants.length}) من الاقتراحات؟ لحذف نوع واحد فقط استخدم زر «تعديل».`,
+          approveText: "حذف المجموعة",
+          isDanger: true,
+          onConfirm: executeDelete
+        });
+      } else {
+        executeDelete();
+      }
+    }
+
+    function toggleSelectSuggestionGroup(selKey) {
+      if (!selKey) return;
+      if (selectedSuggestionGroupKeys.has(selKey)) {
+        selectedSuggestionGroupKeys.delete(selKey);
+      } else {
+        selectedSuggestionGroupKeys.add(selKey);
+      }
+      renderSuggestionsBoxGrid();
+    }
+
+    function selectAllVisibleSuggestions() {
+      const searchEl = document.getElementById("suggestionsSearchInput");
+      const rawQuery = searchEl ? searchEl.value.trim() : "";
+      const visible = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
+      if (visible.length === 0) return;
+      const keys = visible.map(e => getGroupSelectionKey(e.group)).filter(Boolean);
+      const allSelected = keys.length > 0 && keys.every(k => selectedSuggestionGroupKeys.has(k));
+      if (allSelected) {
+        keys.forEach(k => selectedSuggestionGroupKeys.delete(k));
+      } else {
+        keys.forEach(k => selectedSuggestionGroupKeys.add(k));
+      }
+      renderSuggestionsBoxGrid();
+    }
+
+    function batchPinSelectedSuggestions() {
+      if (selectedSuggestionGroupKeys.size === 0) return;
+      const activeMap = getActiveNoteItemQtyMap();
+      const selectedEntries = getDynamicSuggestionEntries("", "all").filter(e =>
+        selectedSuggestionGroupKeys.has(getGroupSelectionKey(e.group))
+      );
+      if (selectedEntries.length === 0) return;
+
+      const allPinned = selectedEntries.every(e => getGroupDynamicMeta(e.group, activeMap).pinned);
+      const nextPinned = !allPinned;
+      selectedEntries.forEach(({ group }) => {
+        group.variants.forEach(v => {
+          const norm = normalizeArabic(v);
+          if (!norm) return;
+          const cur = itemUsageStats[norm] || { count: 0, lastUsedAt: 0, lastQty: 1, pinned: false };
+          itemUsageStats[norm] = { ...cur, pinned: nextPinned };
+        });
+      });
+      saveItemUsageStats(true);
+      renderSuggestionsBoxGrid();
+      showToast(nextPinned
+        ? `تم تثبيت ★ ${selectedEntries.length} عناصر`
+        : `تم إلغاء تثبيت ${selectedEntries.length} عناصر`);
+    }
+
+    function batchDeleteSelectedSuggestions() {
+      if (selectedSuggestionGroupKeys.size === 0) return;
+      const selectedEntries = getDynamicSuggestionEntries("", "all").filter(e =>
+        selectedSuggestionGroupKeys.has(getGroupSelectionKey(e.group))
+      );
+      if (selectedEntries.length === 0) return;
+
+      const targetNorms = new Set();
+      selectedEntries.forEach(({ group }) => {
+        group.variants.forEach(v => {
+          const n = normalizeArabic(v);
+          if (n) targetNorms.add(n);
+        });
+      });
+
+      openConfirmModal({
+        title: "حذف الاقتراحات المحددة",
+        message: `هل تريد حذف ${selectedEntries.length} من مجموعات الاقتراحات (${targetNorms.size} صنف)؟ يمكنك التراجع فوراً بعد الحذف.`,
+        approveText: `حذف (${selectedEntries.length})`,
+        isDanger: true,
+        onConfirm: () => {
+          const undoSnap = captureSuggestionsUndoSnapshot();
+          savedItems = savedItems.filter(it => !targetNorms.has(normalizeArabic(it)));
+          selectedSuggestionGroupKeys.clear();
+          saveItemsToStorage();
+          renderSuggestionsBoxGrid();
+          showToast(`تم حذف ${selectedEntries.length} اقتراح`, "تراجع", () => {
+            restoreSuggestionsUndoSnapshot(undoSnap, "تمت استعادة الاقتراحات المحذوفة");
+          });
+        }
+      });
+    }
+
+    function updateSuggestionsManageBarUi(visibleEntries) {
+      const bar = document.getElementById("suggestionsManageBar");
+      if (!bar) return;
+      bar.classList.toggle("hidden", !manageMode);
+      if (!manageMode) return;
+
+      const labelEl = document.getElementById("suggestionsManageSelectedLabel");
+      const selAllBtn = document.getElementById("suggSelectAllBtn");
+      const pinBtn = document.getElementById("suggBatchPinBtn");
+      const delBtn = document.getElementById("suggBatchDeleteBtn");
+      const restoreBtn = document.getElementById("suggRestoreDefaultsBtn");
+
+      const validKeys = new Set(getSmartGroupsCached().map(getGroupSelectionKey));
+      for (const key of Array.from(selectedSuggestionGroupKeys)) {
+        if (!validKeys.has(key)) selectedSuggestionGroupKeys.delete(key);
+      }
+
+      const selCount = selectedSuggestionGroupKeys.size;
+      if (labelEl) {
+        labelEl.textContent = selCount > 0
+          ? `تم تحديد ${selCount} للتعديل الجماعي`
+          : "وضع الإدارة: اضغط على البطاقة للتحديد أو «تعديل» / «حذف»";
+      }
+
+      const visKeys = (visibleEntries || []).map(e => getGroupSelectionKey(e.group)).filter(Boolean);
+      const allVisSelected = visKeys.length > 0 && visKeys.every(k => selectedSuggestionGroupKeys.has(k));
+      if (selAllBtn) {
+        selAllBtn.textContent = allVisSelected ? "إلغاء التحديد" : "تحديد الكل";
+        selAllBtn.classList.toggle("hidden", visKeys.length === 0);
+      }
+      if (pinBtn) pinBtn.classList.toggle("hidden", selCount === 0);
+      if (delBtn) {
+        delBtn.classList.toggle("hidden", selCount === 0);
+        if (selCount > 0) delBtn.textContent = `حذف (${selCount})`;
+      }
+      if (restoreBtn) {
+        const missingCount = getMissingDefaultSuggestionsCount();
+        restoreBtn.classList.toggle("hidden", missingCount === 0);
+        if (missingCount > 0) restoreBtn.textContent = `استعادة الافتراضية (${missingCount})`;
+      }
+    }
+
     function renderSuggestionsBoxGrid() {
       const grid = document.getElementById("suggestionsBoxGrid");
       const searchEl = document.getElementById("suggestionsSearchInput");
       const clearEl = document.getElementById("clearSuggestionsSearchBtn");
       const freqBar = document.getElementById("frequentBatchBar");
+      const countBadge = document.getElementById("suggestionsVisibleCountBadge");
       if (!grid) return;
+
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
+      grid.classList.toggle("is-list-view", suggestionsViewMode === "list");
 
       const entries = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
+      if (countBadge) countBadge.textContent = String(entries.length);
+
+      updateSuggestionsManageBarUi(entries);
+
       if (freqBar) {
-        const missingFreqCount = !manageMode
-          ? getDynamicSuggestionEntries("", "frequent").filter(e => e.meta.totalUses >= 2 && e.meta.inNoteQty === 0).length
+        const activeNote = getActiveNote();
+        const missingFreqCount = (!manageMode && activeNote)
+          ? getDynamicSuggestionEntries("", "frequent", "frequent").filter(e => e.meta.totalUses >= 2 && e.meta.inNoteQty === 0).length
           : 0;
         freqBar.classList.toggle("hidden", missingFreqCount === 0);
       }
+
       const exactExists = rawQuery && savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
 
       grid.innerHTML = "";
       const frag = document.createDocumentFragment();
 
-      if (rawQuery.length >= 2 && !exactExists && !manageMode) {
+      if (rawQuery.length >= 2 && !exactExists) {
         const quickCard = document.createElement("button");
         quickCard.type = "button";
         quickCard.className = "suggestion-quick-create-card";
-        quickCard.innerHTML = `
-          <span>＋ إضافة وحفظ الصنف الجديد: «${escapeHtml(rawQuery)}»</span>
-          <span class="pill-badge">${suggestionsQuickQty}×</span>
-        `;
-        quickCard.onclick = () => {
-          applyNameToRow(rawQuery, suggestionsQuickQty);
-          if (searchEl) searchEl.value = "";
-          if (suggestionsMultiAdd) {
-            renderSuggestionsBoxGrid();
-          } else {
-            hideSuggestionsBox();
-          }
-        };
+        if (manageMode || !getActiveNote()) {
+          quickCard.innerHTML = `
+            <span>＋ إضافة وحفظ «${escapeHtml(rawQuery)}» إلى الاقتراحات</span>
+            <span class="pill-badge">جديد</span>
+          `;
+          quickCard.onclick = () => openSuggestionEditModal(null, rawQuery);
+        } else {
+          quickCard.innerHTML = `
+            <span>＋ إضافة وحفظ الصنف الجديد: «${escapeHtml(rawQuery)}»</span>
+            <span class="pill-badge">${suggestionsQuickQty}×</span>
+          `;
+          quickCard.onclick = () => {
+            applyNameToRow(rawQuery, suggestionsQuickQty);
+            if (searchEl) searchEl.value = "";
+            if (suggestionsMultiAdd) {
+              renderSuggestionsBoxGrid();
+            } else {
+              hideSuggestionsBox();
+            }
+          };
+        }
         frag.appendChild(quickCard);
       }
 
       if (entries.length === 0) {
         const msg = document.createElement("div");
-        msg.style.cssText = "grid-column:1/-1;text-align:center;padding:16px 8px;font-size:12.5px;font-weight:700;color:#64748b;";
+        msg.className = "sugg-empty-msg";
         if (rawQuery) {
           msg.textContent = `لا توجد أصناف محفوظة مطابقة لـ «${rawQuery}»`;
         } else if (suggestionsFilterMode === "pinned") {
@@ -9763,75 +10621,119 @@
         } else if (suggestionsFilterMode.startsWith("cat_")) {
           msg.textContent = "لا توجد أصناف محفوظة في هذا القسم بعد";
         } else {
-          msg.textContent = "لا توجد اقتراحات محفوظة بعد";
+          msg.textContent = "لا توجد اقتراحات محفوظة بعد — اضغط «+ صنف» لإضافة أول صنف";
         }
         frag.appendChild(msg);
         grid.appendChild(frag);
         return;
       }
 
+      const activeNote = getActiveNote();
       entries.forEach(({ group, meta }) => {
         const hasMultiple = group.variants.length > 1;
+        const selKey = getGroupSelectionKey(group);
+        const isSelected = manageMode && selectedSuggestionGroupKeys.has(selKey);
+        const isList = suggestionsViewMode === "list";
+
         const card = document.createElement("div");
         const cardClasses = ["suggestion-card"];
         if (hasMultiple) cardClasses.push("has-variants");
         if (meta.inNoteQty > 0) cardClasses.push("is-in-note");
         if (meta.pinned) cardClasses.push("is-pinned-card");
+        if (isList) cardClasses.push("is-list-row");
+        if (isSelected) cardClasses.push("is-selected-card");
         card.className = cardClasses.join(" ");
 
+        const cat = classifyGroceryItemCategory(group.variants[0]);
+        const catLabel = getCategoryShortLabel(cat);
+        const displayTitle = hasMultiple ? group.baseTitle : group.variants[0];
+        const titleHtml = rawQuery ? highlightSmartMatches(displayTitle, rawQuery) : escapeHtml(displayTitle);
+
+        const contentWrap = document.createElement("div");
+        if (isList) contentWrap.className = "suggestion-list-main";
+
+        const topRow = document.createElement("div");
+        topRow.className = "sugg-card-top-row";
+        if (manageMode) {
+          const chk = document.createElement("span");
+          chk.className = "suggestion-select-chk";
+          chk.textContent = isSelected ? "✓" : "";
+          topRow.appendChild(chk);
+        }
+        const titleEl = document.createElement("div");
+        titleEl.className = "sugg-card-title";
+        titleEl.innerHTML = titleHtml;
+        topRow.appendChild(titleEl);
+        contentWrap.appendChild(topRow);
+
         if (hasMultiple) {
-          const labels = group.variants.map(v => getVariantLabel(group.baseTitle, v)).join(" / ");
-          card.innerHTML = `
-            <div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.baseTitle, rawQuery) : escapeHtml(group.baseTitle)}</div>
-            <div style="font-weight:700;color:#92400e;font-size:11px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(labels, rawQuery) : escapeHtml(labels)}</div>
-          `;
-        } else {
-          card.innerHTML = `<div style="font-weight:700;color:#0f172a;font-size:12.5px;text-align:center;overflow-wrap:anywhere;">${rawQuery ? highlightSmartMatches(group.variants[0], rawQuery) : escapeHtml(group.variants[0])}</div>`;
+          const variantsWrap = document.createElement("div");
+          variantsWrap.className = "suggestion-variant-pills";
+          const maxShow = isList ? 6 : 3;
+          group.variants.slice(0, maxShow).forEach(v => {
+            const lbl = getVariantLabel(group.baseTitle, v);
+            const pill = document.createElement("span");
+            pill.className = "suggestion-variant-pill";
+            pill.innerHTML = rawQuery ? highlightSmartMatches(lbl, rawQuery) : escapeHtml(lbl);
+            variantsWrap.appendChild(pill);
+          });
+          if (group.variants.length > maxShow) {
+            const morePill = document.createElement("span");
+            morePill.className = "suggestion-variant-pill";
+            morePill.textContent = `+${group.variants.length - maxShow}`;
+            variantsWrap.appendChild(morePill);
+          }
+          contentWrap.appendChild(variantsWrap);
         }
 
         const lastDateStr = !manageMode && meta.latestUsedAt > 0 ? formatLastOrderShortDate(meta.latestUsedAt) : "";
-        if (meta.pinned || meta.inNoteQty > 0 || (meta.totalUses >= 2 && !manageMode) || lastDateStr) {
-          const metaRow = document.createElement("div");
-          metaRow.className = "suggestion-meta-row";
-          if (meta.pinned) {
-            const pBadge = document.createElement("span");
-            pBadge.className = "sugg-mini-badge is-pin";
-            pBadge.textContent = "★ مثبت";
-            metaRow.appendChild(pBadge);
-          }
-          if (meta.inNoteQty > 0) {
-            const nBadge = document.createElement("span");
-            nBadge.className = "sugg-mini-badge is-note";
-            nBadge.textContent = `✓ ${meta.inNoteQty}×`;
-            metaRow.appendChild(nBadge);
-          } else if (meta.totalUses >= 2 && !manageMode) {
-            const uBadge = document.createElement("span");
-            uBadge.className = "sugg-mini-badge";
-            uBadge.textContent = `${meta.totalUses}×`;
-            metaRow.appendChild(uBadge);
-          }
-          if (lastDateStr && !manageMode) {
-            const dBadge = document.createElement("span");
-            dBadge.className = "sugg-mini-badge";
-            dBadge.textContent = `آخر: ${lastDateStr}`;
-            metaRow.appendChild(dBadge);
-          }
-          card.appendChild(metaRow);
+        const metaRow = document.createElement("div");
+        metaRow.className = "suggestion-meta-row";
+
+        const catBadge = document.createElement("span");
+        catBadge.className = "sugg-mini-badge is-cat";
+        catBadge.textContent = catLabel;
+        metaRow.appendChild(catBadge);
+
+        if (meta.pinned) {
+          const pBadge = document.createElement("span");
+          pBadge.className = "sugg-mini-badge is-pin";
+          pBadge.textContent = "★ مثبت";
+          metaRow.appendChild(pBadge);
         }
+        if (meta.inNoteQty > 0) {
+          const nBadge = document.createElement("span");
+          nBadge.className = "sugg-mini-badge is-note";
+          nBadge.textContent = `✓ ${meta.inNoteQty}×`;
+          metaRow.appendChild(nBadge);
+        } else if (meta.totalUses >= 2 && !manageMode) {
+          const uBadge = document.createElement("span");
+          uBadge.className = "sugg-mini-badge";
+          uBadge.textContent = `${meta.totalUses}×`;
+          metaRow.appendChild(uBadge);
+        }
+        if (meta.preferredQty > 1) {
+          const qBadge = document.createElement("span");
+          qBadge.className = "sugg-mini-badge";
+          qBadge.textContent = `كمية ${meta.preferredQty}×`;
+          metaRow.appendChild(qBadge);
+        }
+        if (lastDateStr && !manageMode) {
+          const dBadge = document.createElement("span");
+          dBadge.className = "sugg-mini-badge";
+          dBadge.textContent = `آخر: ${lastDateStr}`;
+          metaRow.appendChild(dBadge);
+        }
+        contentWrap.appendChild(metaRow);
+        card.appendChild(contentWrap);
 
         if (manageMode) {
           const actionsWrap = document.createElement("div");
-          actionsWrap.style.cssText = "display:flex;gap:4px;width:100%;margin-top:4px;";
+          actionsWrap.className = "suggestion-card-actions";
 
           const pinBtn = document.createElement("button");
           pinBtn.type = "button";
-          pinBtn.className = "mini-action-btn";
-          pinBtn.style.flex = "1";
-          if (meta.pinned) {
-            pinBtn.style.background = "#fef3c7";
-            pinBtn.style.borderColor = "#f59e0b";
-            pinBtn.style.color = "#92400e";
-          }
+          pinBtn.className = "mini-action-btn" + (meta.pinned ? " is-pin-active" : "");
           pinBtn.textContent = meta.pinned ? "★ مثبت" : "☆ تثبيت";
           pinBtn.onclick = (e) => {
             e.stopPropagation();
@@ -9839,23 +10741,36 @@
             renderSuggestionsBoxGrid();
           };
 
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "mini-action-btn delete";
-          del.style.flex = "1";
-          del.textContent = "حذف";
-          del.onclick = (e) => {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "mini-action-btn is-edit-btn";
+          editBtn.textContent = "تعديل";
+          editBtn.onclick = (e) => {
             e.stopPropagation();
-            savedItems = savedItems.filter(it => !group.variants.includes(it));
-            saveItemsToStorage();
-            renderSuggestionsBoxGrid();
+            openSuggestionEditModal(group);
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-action-btn delete";
+          delBtn.textContent = "حذف";
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteSuggestionGroupWithUndo(group);
           };
 
           actionsWrap.appendChild(pinBtn);
-          actionsWrap.appendChild(del);
+          actionsWrap.appendChild(editBtn);
+          actionsWrap.appendChild(delBtn);
           card.appendChild(actionsWrap);
+
+          card.onclick = () => toggleSelectSuggestionGroup(selKey);
         } else {
           card.onclick = () => {
+            if (!activeNote) {
+              openSuggestionEditModal(group);
+              return;
+            }
             const boxOpen = !document.getElementById("suggestionsBoxBackdrop").classList.contains("hidden");
             handleGroupSelection(group, boxOpen ? suggestionsQuickQty : null);
           };
@@ -9865,6 +10780,351 @@
       });
 
       grid.appendChild(frag);
+    }
+
+    function openCreateSuggestionFromBox() {
+      const searchEl = document.getElementById("suggestionsSearchInput");
+      const prefill = searchEl ? searchEl.value.trim() : "";
+      openSuggestionEditModal(null, prefill);
+    }
+
+    function syncSingleInputIntoDraftIfVisible() {
+      if (!activeSuggestionEditDraft) return;
+      const singleSec = document.getElementById("suggEditSingleSection");
+      const nameInput = document.getElementById("suggEditNameInput");
+      if (singleSec && !singleSec.classList.contains("hidden") && nameInput) {
+        const val = nameInput.value.trim().slice(0, 300);
+        if (val) {
+          if (activeSuggestionEditDraft.variants.length === 0) {
+            activeSuggestionEditDraft.variants.push(val);
+          } else {
+            activeSuggestionEditDraft.variants[0] = val;
+          }
+        }
+      }
+    }
+
+    function renderSuggestionEditModalSections() {
+      if (!activeSuggestionEditDraft) return;
+      const draft = activeSuggestionEditDraft;
+      const singleSec = document.getElementById("suggEditSingleSection");
+      const groupSec = document.getElementById("suggEditGroupSection");
+      const nameInput = document.getElementById("suggEditNameInput");
+      const listEl = document.getElementById("suggEditVariantsList");
+      const countPill = document.getElementById("suggEditVariantsCountPill");
+
+      const showMultiList = draft.variants.length > 1;
+      if (singleSec) singleSec.classList.toggle("hidden", showMultiList);
+      if (groupSec) groupSec.classList.toggle("hidden", draft.mode === "create" && !showMultiList);
+      if (nameInput && !showMultiList) {
+        nameInput.value = draft.variants[0] || "";
+      }
+
+      if (countPill) countPill.textContent = String(draft.variants.length);
+      if (!listEl) return;
+      listEl.classList.toggle("hidden", !showMultiList);
+      if (!showMultiList) {
+        listEl.innerHTML = "";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      draft.variants.forEach((vName, idx) => {
+        const row = document.createElement("div");
+        row.className = "sugg-edit-variant-row";
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "compact-meta-input";
+        inp.maxLength = 300;
+        inp.value = vName;
+        inp.placeholder = "اسم النوع...";
+        inp.oninput = () => {
+          draft.variants[idx] = inp.value;
+        };
+
+        const st = getItemStatsEntry(vName);
+        if (st.count >= 1) {
+          const statBadge = document.createElement("span");
+          statBadge.className = "sugg-mini-badge";
+          statBadge.style.flexShrink = "0";
+          statBadge.textContent = `${st.count}×`;
+          row.appendChild(inp);
+          row.appendChild(statBadge);
+        } else {
+          row.appendChild(inp);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-action-btn delete";
+        delBtn.style.cssText = "min-height:32px;padding:2px 8px;flex-shrink:0;";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => {
+          draft.variants.splice(idx, 1);
+          if (draft.variants.length === 0) {
+            draft.variants.push("");
+          }
+          renderSuggestionEditModalSections();
+        };
+        row.appendChild(delBtn);
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function openSuggestionEditModal(group = null, prefillName = "") {
+      const activeMap = getActiveNoteItemQtyMap();
+      const isCreate = !group;
+      const meta = group ? getGroupDynamicMeta(group, activeMap) : { totalUses: 0, latestUsedAt: 0, pinned: false, inNoteQty: 0, preferredQty: 1 };
+      const initialVariants = isCreate
+        ? (prefillName ? [String(prefillName).trim().slice(0, 300)] : [])
+        : [...group.variants];
+
+      activeSuggestionEditDraft = {
+        mode: isCreate ? "create" : "edit",
+        baseTitle: isCreate ? (prefillName || "") : group.baseTitle,
+        originalVariants: isCreate ? [] : [...group.variants],
+        variants: initialVariants
+      };
+
+      const titleEl = document.getElementById("suggEditModalTitle");
+      if (titleEl) {
+        if (isCreate) titleEl.textContent = "إضافة صنف جديد للاقتراحات";
+        else if (initialVariants.length > 1) titleEl.textContent = `تعديل مجموعة: ${group.baseTitle}`;
+        else titleEl.textContent = "تعديل الاقتراح";
+      }
+
+      const newVarInput = document.getElementById("suggEditNewVariantInput");
+      if (newVarInput) newVarInput.value = "";
+
+      const qtyInput = document.getElementById("suggEditQtyInput");
+      if (qtyInput) qtyInput.value = String(Math.max(1, Number(meta.preferredQty) || 1));
+
+      const catSelect = document.getElementById("suggEditCategorySelect");
+      if (catSelect) {
+        const refName = initialVariants[0] || "";
+        const exactCat = getExactCustomCategoryRule(refName);
+        catSelect.value = exactCat || "auto";
+      }
+
+      const pinChk = document.getElementById("suggEditPinChk");
+      if (pinChk) pinChk.checked = Boolean(meta.pinned);
+
+      const updateWrap = document.getElementById("suggEditUpdateNoteWrap");
+      const updateChk = document.getElementById("suggEditUpdateNoteChk");
+      const canUpdateNote = !isCreate && initialVariants.length === 1 && Boolean(getActiveNote()) &&
+        [...rightRows, ...leftRows].some(r => r && r.name && normalizeArabic(r.name) === normalizeArabic(initialVariants[0]));
+      if (updateWrap) updateWrap.classList.toggle("hidden", !canUpdateNote);
+      if (updateChk) updateChk.checked = true;
+
+      const delBtn = document.getElementById("suggEditDeleteBtn");
+      if (delBtn) delBtn.classList.toggle("hidden", isCreate);
+
+      const saveBtn = document.getElementById("suggEditSaveBtn");
+      if (saveBtn) saveBtn.textContent = isCreate ? "إضافة للاقتراحات" : "حفظ التغييرات";
+
+      renderSuggestionEditModalSections();
+      const backdrop = document.getElementById("suggestionEditModalBackdrop");
+      if (backdrop) backdrop.classList.remove("hidden");
+
+      setTimeout(() => {
+        const focusEl = initialVariants.length > 1 ? newVarInput : document.getElementById("suggEditNameInput");
+        if (focusEl) focusEl.focus();
+      }, 30);
+    }
+
+    function closeSuggestionEditModal() {
+      const backdrop = document.getElementById("suggestionEditModalBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+      activeSuggestionEditDraft = null;
+    }
+
+    function addVariantToEditDraft() {
+      if (!activeSuggestionEditDraft) return;
+      syncSingleInputIntoDraftIfVisible();
+      const input = document.getElementById("suggEditNewVariantInput");
+      const clean = input ? input.value.trim().replace(/\s+/g, " ").slice(0, 300) : "";
+      if (!clean) {
+        showToast("أدخل اسم النوع أولاً");
+        return;
+      }
+      const norm = normalizeArabic(clean);
+      if (activeSuggestionEditDraft.variants.some(v => normalizeArabic(v) === norm)) {
+        showToast("هذا النوع موجود بالفعل في القائمة");
+        return;
+      }
+      activeSuggestionEditDraft.variants.push(clean);
+      if (input) input.value = "";
+      renderSuggestionEditModalSections();
+    }
+
+    function stepSuggestionEditQty(delta) {
+      const qtyEl = document.getElementById("suggEditQtyInput");
+      if (!qtyEl) return;
+      const cur = parseInt(normalizeDigits(qtyEl.value || "1"), 10) || 1;
+      const next = Math.max(1, Math.min(999, cur + delta));
+      qtyEl.value = String(next);
+    }
+
+    function deleteFromSuggestionEditModal() {
+      if (!activeSuggestionEditDraft || activeSuggestionEditDraft.mode !== "edit") return;
+      const targetGroup = {
+        baseTitle: activeSuggestionEditDraft.baseTitle,
+        variants: [...activeSuggestionEditDraft.originalVariants]
+      };
+      closeSuggestionEditModal();
+      deleteSuggestionGroupWithUndo(targetGroup);
+    }
+
+    function saveSuggestionEditModal() {
+      if (!activeSuggestionEditDraft) return;
+      const draft = activeSuggestionEditDraft;
+      syncSingleInputIntoDraftIfVisible();
+
+      const pendingNewEl = document.getElementById("suggEditNewVariantInput");
+      const pendingNewVal = pendingNewEl ? pendingNewEl.value.trim().replace(/\s+/g, " ").slice(0, 300) : "";
+      if (pendingNewVal) {
+        const pnNorm = normalizeArabic(pendingNewVal);
+        if (!draft.variants.some(v => normalizeArabic(v) === pnNorm)) {
+          draft.variants.push(pendingNewVal);
+        }
+      }
+
+      const finalNames = [];
+      const seenNorms = new Set();
+      draft.variants.forEach(raw => {
+        const clean = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 300);
+        const norm = normalizeArabic(clean);
+        if (clean && norm && !seenNorms.has(norm)) {
+          seenNorms.add(norm);
+          finalNames.push(clean);
+        }
+      });
+
+      if (finalNames.length === 0) {
+        showToast("أدخل اسم الصنف أولاً");
+        return;
+      }
+
+      const qtyEl = document.getElementById("suggEditQtyInput");
+      const qtyVal = Math.max(1, Math.min(999, parseInt(normalizeDigits((qtyEl && qtyEl.value) || "1"), 10) || 1));
+      const catEl = document.getElementById("suggEditCategorySelect");
+      const catVal = catEl ? catEl.value : "auto";
+      const pinChk = document.getElementById("suggEditPinChk");
+      const pinnedVal = Boolean(pinChk && pinChk.checked);
+      const updateChk = document.getElementById("suggEditUpdateNoteChk");
+      const updateNoteVal = Boolean(updateChk && updateChk.checked);
+
+      const origNorms = new Set(draft.originalVariants.map(normalizeArabic).filter(Boolean));
+      const prevStatsCopy = {};
+      let aggregateStats = { count: 0, lastUsedAt: 0, lastQty: qtyVal, pinned: pinnedVal };
+      draft.originalVariants.forEach(ov => {
+        const n = normalizeArabic(ov);
+        if (n && itemUsageStats[n]) {
+          prevStatsCopy[n] = { ...itemUsageStats[n] };
+          aggregateStats.count += Number(itemUsageStats[n].count) || 0;
+          aggregateStats.lastUsedAt = Math.max(aggregateStats.lastUsedAt, Number(itemUsageStats[n].lastUsedAt) || 0);
+        }
+      });
+
+      if (draft.mode === "create") {
+        const existingNorms = new Set(savedItems.map(normalizeArabic).filter(Boolean));
+        const toInsert = finalNames.filter(fn => !existingNorms.has(normalizeArabic(fn)));
+        if (toInsert.length === 0) {
+          showToast("هذا الصنف محفوظ بالفعل في الاقتراحات");
+          return;
+        }
+        savedItems = [...toInsert, ...savedItems];
+      } else {
+        let insertIdx = savedItems.findIndex(it => origNorms.has(normalizeArabic(it)));
+        if (insertIdx < 0) insertIdx = 0;
+
+        const remaining = [];
+        let adjustedIdx = 0;
+        savedItems.forEach((it, idx) => {
+          const itNorm = normalizeArabic(it);
+          const isOrig = origNorms.has(itNorm);
+          const isReplacedDup = seenNorms.has(itNorm);
+          if (isOrig || isReplacedDup) {
+            if (idx < insertIdx && isOrig) {
+              // already handled
+            }
+            return;
+          }
+          if (idx < insertIdx) adjustedIdx += 1;
+          remaining.push(it);
+        });
+        remaining.splice(adjustedIdx, 0, ...finalNames);
+        savedItems = remaining;
+      }
+
+      origNorms.forEach(n => {
+        if (!seenNorms.has(n)) {
+          delete itemUsageStats[n];
+        }
+      });
+
+      finalNames.forEach((fn, idx) => {
+        const n = normalizeArabic(fn);
+        const existingForName = itemUsageStats[n] || prevStatsCopy[n];
+        if (existingForName) {
+          itemUsageStats[n] = {
+            ...existingForName,
+            lastQty: qtyVal,
+            pinned: pinnedVal
+          };
+        } else if (draft.mode === "edit" && idx === 0 && draft.originalVariants.length === 1) {
+          itemUsageStats[n] = {
+            count: aggregateStats.count,
+            lastUsedAt: aggregateStats.lastUsedAt,
+            lastQty: qtyVal,
+            pinned: pinnedVal
+          };
+        } else {
+          itemUsageStats[n] = {
+            count: 0,
+            lastUsedAt: 0,
+            lastQty: qtyVal,
+            pinned: pinnedVal
+          };
+        }
+      });
+
+      applySuggestionCategoryRule(finalNames, catVal);
+
+      if (draft.mode === "edit" && draft.originalVariants.length === 1 && finalNames.length === 1 && updateNoteVal && getActiveNote()) {
+        const fromNorm = normalizeArabic(draft.originalVariants[0]);
+        const newName = finalNames[0];
+        let changedNote = false;
+        [...rightRows, ...leftRows].forEach(r => {
+          if (r && r.name && normalizeArabic(r.name) === fromNorm) {
+            r.name = newName;
+            changedNote = true;
+          }
+        });
+        if (changedNote) {
+          renderBothSides();
+          markNoteDirty();
+          flushSaveActiveNote();
+        }
+      }
+
+      saveItemUsageStats(true);
+      saveItemsToStorage();
+      selectedSuggestionGroupKeys.clear();
+      closeSuggestionEditModal();
+      const sInput = document.getElementById("suggestionsSearchInput");
+      if (draft.mode === "create" && sInput) sInput.value = "";
+      renderSuggestionsBoxGrid();
+      showToast(draft.mode === "create" ? `تمت إضافة «${finalNames[0]}» للاقتراحات` : "تم حفظ تعديلات الاقتراح");
+    }
+
+    function editActiveVariantGroup() {
+      if (!activeVariantGroup) return;
+      const g = activeVariantGroup;
+      closeVariantModal();
+      openSuggestionEditModal(g);
     }
 
     function handleGroupSelection(group, qtyOverride = null) {
@@ -9912,12 +11172,16 @@
         btn.className = "variant-option-btn";
         btn.style.flexDirection = "column";
         btn.style.gap = "3px";
-        let subHtml = "";
+        const badges = [];
         if (inNoteQty > 0) {
-          subHtml = `<span class="sugg-mini-badge is-note">في الملاحظة (${inNoteQty}×)</span>`;
+          badges.push(`<span class="sugg-mini-badge is-note">في الملاحظة (${inNoteQty}×)</span>`);
         } else if (st.count >= 2) {
-          subHtml = `<span class="sugg-mini-badge">مُكرر ${st.count}×</span>`;
+          badges.push(`<span class="sugg-mini-badge">مُكرر ${st.count}×</span>`);
         }
+        if (st.lastQty > 1) {
+          badges.push(`<span class="sugg-mini-badge">المعتاد ${st.lastQty}×</span>`);
+        }
+        const subHtml = badges.length > 0 ? `<div class="suggestion-meta-row" style="justify-content:center;">${badges.join("")}</div>` : "";
         btn.innerHTML = `<span>${escapeHtml(label)}</span>${subHtml}`;
         btn.onclick = () => {
           applyNameToRow(fullVariant, qtyOverride);
@@ -10204,6 +11468,8 @@
       });
 
       if (dupFound) {
+        box.classList.add("is-duplicate");
+        box.classList.remove("is-history");
         box.innerHTML = `
           <span>الصنف «${escapeHtml(dupFound.name)}» مضاف مسبقاً (الكمية: ${escapeHtml(dupFound.qty)})</span>
           <button type="button" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" class="mini-action-btn image" id="inlineHintMergeBtn">دمج الكميتين</button>
@@ -10231,6 +11497,8 @@
         if (dateStr) infoParts.push(`آخر طلب: ${dateStr}`);
         infoParts.push(`الكمية: ${st.lastQty}×`);
         if (st.count >= 2) infoParts.push(`تكرر ${st.count} مرة`);
+        box.classList.add("is-history");
+        box.classList.remove("is-duplicate");
         box.innerHTML = `
           <span>${escapeHtml(infoParts.join(" • "))}</span>
           ${showApplyQty ? `<button type="button" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" class="mini-action-btn" id="inlineHintApplyQtyBtn">تعيين ${st.lastQty}×</button>` : ""}
@@ -11572,6 +12840,11 @@
         closeConfirmModal();
         return true;
       }
+      const suggEditBackdrop = document.getElementById("suggestionEditModalBackdrop");
+      if (suggEditBackdrop && !suggEditBackdrop.classList.contains("hidden")) {
+        closeSuggestionEditModal();
+        return true;
+      }
       const revisionsBackdrop = document.getElementById("noteRevisionsModalBackdrop");
       if (revisionsBackdrop && !revisionsBackdrop.classList.contains("hidden")) {
         closeNoteRevisionsModal();
@@ -11671,6 +12944,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         hideInlineWordBar();
+        closeSuggestionEditModal();
         closeVariantModal();
         hideSuggestionsBox();
         closeConfirmModal();

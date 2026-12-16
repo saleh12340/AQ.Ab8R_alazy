@@ -602,4 +602,40 @@ class ExampleRobolectricTest {
     assertTrue(invoicesJs.contains("هذا الشهر:"))
     assertFalse("Avoid ctx.roundRect for Android WebView < 99 compatibility", invoicesJs.contains("roundRect("))
   }
+
+  @Test
+  fun `suggestions box display edit and delete upgrades exist in index html`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+
+    assertTrue(html.contains("id=\"suggestionsViewModeBtn\""))
+    assertTrue(html.contains("id=\"suggestionsSortSelect\""))
+    assertTrue(html.contains("id=\"suggestionsVisibleCountBadge\""))
+    assertTrue(html.contains("id=\"quickAddSuggestionBtn\""))
+    assertTrue(html.contains("id=\"suggestionsManageBar\""))
+    assertTrue(html.contains("id=\"suggSelectAllBtn\""))
+    assertTrue(html.contains("id=\"suggBatchPinBtn\""))
+    assertTrue(html.contains("id=\"suggBatchDeleteBtn\""))
+    assertTrue(html.contains("id=\"suggRestoreDefaultsBtn\""))
+    assertTrue(html.contains("id=\"suggestionEditModalBackdrop\""))
+    assertTrue(html.contains("id=\"suggEditNameInput\""))
+    assertTrue(html.contains("id=\"suggEditVariantsList\""))
+    assertTrue(html.contains("id=\"suggEditQtyInput\""))
+    assertTrue(html.contains("id=\"suggEditCategorySelect\""))
+    assertTrue(html.contains("id=\"suggEditPinChk\""))
+    assertTrue(html.contains("id=\"suggEditUpdateNoteChk\""))
+    assertTrue(html.contains("id=\"suggEditDeleteBtn\""))
+    assertTrue(html.contains("id=\"variantEditGroupBtn\""))
+
+    assertTrue(html.contains("toggleSuggestionsViewMode"))
+    assertTrue(html.contains("setSuggestionsSortMode"))
+    assertTrue(html.contains("openSuggestionEditModal"))
+    assertTrue(html.contains("saveSuggestionEditModal"))
+    assertTrue(html.contains("deleteSuggestionGroupWithUndo"))
+    assertTrue(html.contains("batchDeleteSelectedSuggestions"))
+    assertTrue(html.contains("restoreMissingDefaultSuggestions"))
+    assertTrue(html.contains("editActiveVariantGroup"))
+    assertTrue(html.contains("openSuggestionsManageFromSettings"))
+    assertTrue(html.contains("closeSuggestionEditModal"))
+  }
 }
