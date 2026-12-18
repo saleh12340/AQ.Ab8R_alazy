@@ -24,9 +24,23 @@ let supplierTxFilterMode = "all"; // "all" | "credit" | "debit" | "with_photos"
 let supplierSaveDebounceTimer = null;
 
 let activeSupplierTxModalId = null;
-let activeSupplierTxFormDraft = null;
-let pendingSupplierPhotoContext = null; // { mode: "form" } | { mode: "tx", supplierId, txId }
+let activeSupplierInlineDraft = {
+  txId: null,
+  type: "credit",
+  dateTs: Date.now(),
+  photoIds: []
+};
+let pendingSupplierPhotoContext = null; // { mode: "inline" } | { mode: "tx", supplierId, txId }
 let activeSupplierLinkModalContext = null;
+
+let suppliersListSelectionMode = false;
+const selectedSupplierIds = new Set();
+let visibleSuppliersRowIds = [];
+
+let supplierTxSelectionMode = false;
+const selectedSupplierTxIds = new Set();
+let visibleLedgerRowIds = [];
+let supplierInlineListenersBound = false;
 
 /* ---------------- أدوات التنسيق والأرقام والتاريخ ---------------- */
 
@@ -503,7 +517,8 @@ function clearSuppliersSearch() {
 }
 
 function renderSuppliersList() {
-  const container = document.getElementById("suppliersListContainer");
+  const tbody = document.getElementById("suppliersListTableBody");
+  const listSheet = document.getElementById("suppliersListTableSheet");
   const emptyBox = document.getElementById("suppliersEmptyState");
   const emptyTitle = document.getElementById("suppliersEmptyTitle");
   const emptySub = document.getElementById("suppliersEmptySubtitle");
@@ -511,7 +526,10 @@ function renderSuppliersList() {
   const summaryLabel = document.getElementById("suppliersSummaryLabel");
   const globalBar = document.getElementById("suppliersGlobalSummaryBar");
   const openActiveBtn = document.getElementById("suppliersOpenActiveBtn");
-  if (!container || !emptyBox) return;
+  const footerCountEl = document.getElementById("supsFooterCount");
+  const footerDateEl = document.getElementById("supsFooterDate");
+  const footerNetEl = document.getElementById("supsFooterNetBalance");
+  if (!tbody || !emptyBox) return;
 
   if (openActiveBtn) {
     openActiveBtn.classList.toggle("hidden", !getActiveSupplier());
@@ -542,6 +560,10 @@ function renderSuppliersList() {
       globalBar.textContent = `الموردين: ${supplierAccounts.length}  •  له: ${formatSupplierMoney(grandCredit)}  •  عليه: ${formatSupplierMoney(grandDebit)}  •  الصافي: ${formatBalanceWithLabel(grandNet)}`;
     }
   }
+
+  if (footerCountEl) footerCountEl.textContent = String(supplierAccounts.length);
+  if (footerDateEl) footerDateEl.textContent = formatSupplierDateShort(Date.now());
+  if (footerNetEl) footerNetEl.textContent = formatBalanceWithLabel(grandNet);
 
   let list = [...supplierAccounts];
   if (suppliersSortMode === "pinned") {
@@ -574,14 +596,17 @@ function renderSuppliersList() {
     return getSupplierLastActivityTs(b) - getSupplierLastActivityTs(a);
   });
 
+  visibleSuppliersRowIds = list.map((s) => s.id);
+
   if (summaryLabel) {
     summaryLabel.textContent = normQ
       ? `نتائج البحث: ${list.length} من ${supplierAccounts.length}`
-      : `الأحدث حركة أولاً • ${supplierAccounts.length} مورد`;
+      : `صفوف مصغرة • ${supplierAccounts.length} مورد`;
   }
 
-  container.innerHTML = "";
+  tbody.innerHTML = "";
   if (supplierAccounts.length === 0) {
+    if (listSheet) listSheet.classList.add("hidden");
     emptyBox.classList.remove("hidden");
     if (emptyTitle) emptyTitle.textContent = "لا توجد حسابات موردين مسجلة بعد";
     if (emptySub) emptySub.textContent = "أضف أول مورد لمتابعة العمليات (له / عليه) والرصيد وإرفاق صور الفواتير.";
@@ -589,10 +614,12 @@ function renderSuppliersList() {
       emptyBtn.textContent = "+ إضافة أول مورد";
       emptyBtn.onclick = () => createNewSupplierAndOpen(true);
     }
+    updateSuppliersListSelectionUi();
     return;
   }
 
   if (list.length === 0) {
+    if (listSheet) listSheet.classList.add("hidden");
     emptyBox.classList.remove("hidden");
     if (emptyTitle) emptyTitle.textContent = normQ ? "لا يوجد مورد مطابق للبحث" : "لا توجد حسابات في هذا التبويب";
     if (emptySub) emptySub.textContent = normQ ? `لم يتم العثور على نتائج لـ «${rawQ}».` : "جرّب العودة لتبويب الكل أو إضافة مورد جديد.";
@@ -600,98 +627,288 @@ function renderSuppliersList() {
       emptyBtn.textContent = normQ ? "مسح البحث" : "عرض كل الموردين";
       emptyBtn.onclick = () => (normQ ? clearSuppliersSearch() : setSuppliersSortMode("recent"));
     }
+    updateSuppliersListSelectionUi();
     return;
   }
 
   emptyBox.classList.add("hidden");
-  const invById = new Map((typeof allInvoices !== "undefined" ? allInvoices : []).map((i) => [i.id, i]));
-  const thumbFn = typeof getInvoiceThumbSrc === "function"
-    ? getInvoiceThumbSrc
-    : (i) => i.thumbFileUrl || i.thumbDataUrl || i.hdFileUrl || i.hdDataUrl || "";
+  if (listSheet) listSheet.classList.remove("hidden");
 
+  const frag = document.createDocumentFragment();
   list.forEach((sup) => {
     const ledger = computedMap.get(sup.id) || computeSupplierLedgerData(sup);
     const lastTs = getSupplierLastActivityTs(sup);
-    const photoIds = getSupplierAllPhotoIds(sup);
-    const resolvedPhotos = photoIds.map((pid) => invById.get(pid)).filter(Boolean);
+    const photoCount = getSupplierAllPhotoIds(sup).length;
+    const txCount = sup.transactions ? sup.transactions.length : 0;
 
-    const card = document.createElement("article");
-    card.className = "history-card supplier-card"
-      + (sup.id === activeSupplierId ? " is-active" : "")
-      + (sup.pinned ? " is-pinned" : "");
-    card.setAttribute("tabindex", "0");
-    card.setAttribute("role", "button");
-    card.setAttribute("aria-label", `فتح حساب ${sup.name}`);
+    const tr = document.createElement("tr");
+    const isSelected = suppliersListSelectionMode && selectedSupplierIds.has(sup.id);
+    tr.className = "filled-row supplier-list-row" + (isSelected ? " is-row-selected" : "");
+    tr.setAttribute("tabindex", "0");
+    tr.setAttribute("role", "button");
+    tr.setAttribute("aria-label", `فتح حساب ${sup.name}`);
 
     const balClass = ledger.direction === "credit"
-      ? "is-credit-bal"
-      : (ledger.direction === "debit" ? "is-debit-bal" : "is-settled-bal");
-    const balText = formatBalanceWithLabel(ledger.currentBalance);
-    const txCount = sup.transactions ? sup.transactions.length : 0;
-    const latestTx = ledger.rowsNewestFirst[0] || null;
-    const latestSnippet = latestTx
-      ? `آخر عملية: ${formatSupplierMoney(latestTx.amount)} (${latestTx.type === "debit" ? "عليه" : "له"})${latestTx.details ? ` — ${latestTx.details}` : ""}`
-      : "لا توجد عمليات مسجلة بعد — اضغط لإضافة عملية";
+      ? "is-credit"
+      : (ledger.direction === "debit" ? "is-debit" : "is-settled");
+    const nameHtml = rawQ && typeof highlightSmartMatches === "function"
+      ? highlightSmartMatches(sup.name, rawQ)
+      : escapeHtml(sup.name);
+    const pinIcon = sup.pinned ? `<span style="color:#d97706;font-size:11px;">★</span>` : "";
 
-    const thumbsHtml = resolvedPhotos.length > 0
-      ? `<div class="note-card-thumbs-row">${resolvedPhotos.slice(0, 4).map((inv) =>
-          `<img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title)}" class="note-card-mini-thumb" onerror="handleInvoiceImgError(this, '${inv.id}')" />`
-        ).join("")}${resolvedPhotos.length > 4 ? `<span class="note-card-thumbs-more">+${resolvedPhotos.length - 4}</span>` : ""}</div>`
-      : "";
-
-    const pinBadgeHtml = sup.pinned ? `<span class="history-badge-pin">★ مثبت</span>` : "";
-
-    card.innerHTML = `
-      <div class="history-card-top">
-        <div class="history-card-title-wrap">
-          <span class="history-serial">#${sup.serialNumber}</span>
-          <h2 class="history-card-title">${rawQ && typeof highlightSmartMatches === "function" ? highlightSmartMatches(sup.name, rawQ) : escapeHtml(sup.name)}</h2>
-          ${pinBadgeHtml}
+    tr.innerHTML = `
+      <td class="col-sups-name">
+        <div class="sups-row-title-line">
+          <span class="sups-row-serial">#${sup.serialNumber}</span>
+          ${pinIcon}
+          <span class="sups-row-name">${nameHtml}</span>
         </div>
-        <span class="supplier-balance-badge ${balClass}">${escapeHtml(balText)}</span>
-      </div>
-      <div class="supplier-card-metrics">
-        <span class="sup-metric-chip is-credit">له: ${formatSupplierMoney(ledger.totalCredit)}</span>
-        <span class="sup-metric-chip is-debit">عليه: ${formatSupplierMoney(ledger.totalDebit)}</span>
-        <span class="history-card-date">${escapeHtml(formatSupplierDateShort(lastTs))}</span>
-      </div>
-      <p class="history-card-snippet ${latestTx ? "" : "is-empty"}">${escapeHtml(latestSnippet)}</p>
-      ${thumbsHtml}
-      <div class="history-card-footer">
-        <span class="history-card-stats">${txCount} عملية${photoIds.length > 0 ? ` • ${photoIds.length} صور` : ""}</span>
-        <div class="history-card-btns">
-          <button type="button" class="mini-action-btn" data-action="pin" title="تثبيت">${sup.pinned ? "★" : "☆"}</button>
-          <button type="button" class="mini-action-btn" data-action="copy">نسخ</button>
-          <button type="button" class="mini-action-btn image" data-action="image">صورة</button>
-          <button type="button" class="mini-action-btn share" data-action="share">مشاركة</button>
-          <button type="button" class="mini-action-btn delete" data-action="delete">حذف</button>
+        <div class="sups-row-sub">
+          <span>${txCount} عملية</span>
+          ${photoCount > 0 ? `<span>• 📷 ${photoCount}</span>` : ""}
+          <span>• ${escapeHtml(formatSupplierDateShort(lastTs))}</span>
         </div>
-      </div>
+      </td>
+      <td class="col-sups-credit">${escapeHtml(formatSupplierMoney(ledger.totalCredit))}</td>
+      <td class="col-sups-debit">${escapeHtml(formatSupplierMoney(ledger.totalDebit))}</td>
+      <td class="col-sups-bal">
+        <span class="sups-bal-pill ${balClass}">${escapeHtml(formatBalanceWithLabel(ledger.currentBalance))}</span>
+      </td>
     `;
 
-    card.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (btn) {
-        e.stopPropagation();
-        const act = btn.getAttribute("data-action");
-        if (act === "pin") toggleSupplierPinnedById(sup.id);
-        else if (act === "copy") copySupplierStatementById(sup.id);
-        else if (act === "image") openSupplierImagePreview(sup);
-        else if (act === "share") shareSupplierStatementById(sup.id);
-        else if (act === "delete") requestDeleteSupplierById(sup.id);
+    // الضغط المطوّل لتحديد مورد أو عدة موردين ومشاركتهم كإيصال صغير
+    let pressTimer = null;
+    let startX = 0;
+    let startY = 0;
+    let longPressTriggered = false;
+
+    const cancelPress = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    tr.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      longPressTriggered = false;
+      startX = e.clientX || 0;
+      startY = e.clientY || 0;
+      cancelPress();
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        longPressTriggered = true;
+        if (!suppliersListSelectionMode) {
+          suppliersListSelectionMode = true;
+          selectedSupplierIds.clear();
+        }
+        toggleSupplierRowSelection(sup.id);
+      }, 420);
+    });
+
+    tr.addEventListener("pointermove", (e) => {
+      if (!pressTimer) return;
+      const dx = Math.abs((e.clientX || 0) - startX);
+      const dy = Math.abs((e.clientY || 0) - startY);
+      if (dx > 10 || dy > 10) cancelPress();
+    });
+
+    tr.addEventListener("pointerup", cancelPress);
+    tr.addEventListener("pointercancel", cancelPress);
+    tr.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    tr.addEventListener("click", (e) => {
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        e.preventDefault();
+        return;
+      }
+      if (suppliersListSelectionMode) {
+        e.preventDefault();
+        toggleSupplierRowSelection(sup.id);
         return;
       }
       openSupplierById(sup.id);
     });
 
-    card.addEventListener("keydown", (e) => {
+    tr.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openSupplierById(sup.id);
+        if (suppliersListSelectionMode) {
+          toggleSupplierRowSelection(sup.id);
+        } else {
+          openSupplierById(sup.id);
+        }
       }
     });
 
-    container.appendChild(card);
+    frag.appendChild(tr);
+  });
+
+  tbody.appendChild(frag);
+  updateSuppliersListSelectionUi();
+}
+
+function updateSuppliersListSelectionUi() {
+  const bar = document.getElementById("suppliersListSelectionBar");
+  const countLabel = document.getElementById("suppliersSelectedCountLabel");
+  const toggleBtn = document.getElementById("suppliersListSelectToggleBtn");
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("is-active", suppliersListSelectionMode);
+    toggleBtn.textContent = suppliersListSelectionMode ? "إلغاء التحديد" : "تحديد";
+  }
+  if (!bar) return;
+  if (!suppliersListSelectionMode) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  if (countLabel) {
+    countLabel.textContent = `تم تحديد ${selectedSupplierIds.size} مورد`;
+  }
+}
+
+function toggleSuppliersListSelectionMode() {
+  if (suppliersListSelectionMode) {
+    clearSuppliersListSelectionMode();
+    return;
+  }
+  suppliersListSelectionMode = true;
+  selectedSupplierIds.clear();
+  renderSuppliersList();
+}
+
+function clearSuppliersListSelectionMode() {
+  if (!suppliersListSelectionMode && selectedSupplierIds.size === 0) return;
+  suppliersListSelectionMode = false;
+  selectedSupplierIds.clear();
+  renderSuppliersList();
+}
+
+function toggleSupplierRowSelection(supId) {
+  if (!supId) return;
+  if (selectedSupplierIds.has(supId)) {
+    selectedSupplierIds.delete(supId);
+  } else {
+    selectedSupplierIds.add(supId);
+  }
+  if (selectedSupplierIds.size === 0) {
+    suppliersListSelectionMode = false;
+  }
+  renderSuppliersList();
+}
+
+function selectAllVisibleSuppliers() {
+  if (!suppliersListSelectionMode) suppliersListSelectionMode = true;
+  if (visibleSuppliersRowIds.length === 0) return;
+  const allSelected = visibleSuppliersRowIds.every((id) => selectedSupplierIds.has(id));
+  if (allSelected) {
+    selectedSupplierIds.clear();
+  } else {
+    visibleSuppliersRowIds.forEach((id) => selectedSupplierIds.add(id));
+  }
+  renderSuppliersList();
+}
+
+function getSelectedSuppliersArray() {
+  return supplierAccounts.filter((s) => selectedSupplierIds.has(s.id));
+}
+
+async function openSelectedSuppliersMiniReceiptPreview() {
+  const chosen = getSelectedSuppliersArray();
+  if (chosen.length === 0) {
+    showToast("حدّد مورداً واحداً على الأقل لإصدار إيصال صغير");
+    return;
+  }
+  if (chosen.length === 1) {
+    const sup = chosen[0];
+    const ledger = computeSupplierLedgerData(sup);
+    await openSupplierMiniReceiptPreview({
+      mode: "transactions",
+      supplier: sup,
+      transactions: ledger.rowsNewestFirst.slice(0, 18),
+      isSelectionSubset: false
+    }, 58);
+    return;
+  }
+  await openSupplierMiniReceiptPreview({
+    mode: "suppliers",
+    suppliers: chosen
+  }, 58);
+}
+
+async function shareSelectedSuppliersText() {
+  const chosen = getSelectedSuppliersArray();
+  if (chosen.length === 0) {
+    showToast("حدّد مورداً واحداً على الأقل للمشاركة");
+    return;
+  }
+  if (chosen.length === 1) {
+    await shareSupplierStatementById(chosen[0].id);
+    return;
+  }
+  let gCredit = 0;
+  let gDebit = 0;
+  const lines = ["ملخص حسابات الموردين المحددين:", "--------------------"];
+  chosen.forEach((sup) => {
+    const ledger = computeSupplierLedgerData(sup);
+    gCredit += ledger.totalCredit;
+    gDebit += ledger.totalDebit;
+    lines.push(`#${sup.serialNumber} ${sup.name} | له: ${formatSupplierMoney(ledger.totalCredit)} | عليه: ${formatSupplierMoney(ledger.totalDebit)} | الرصيد: ${formatBalanceWithLabel(ledger.currentBalance)}`);
+  });
+  const gNet = Math.round((gCredit - gDebit) * 100) / 100;
+  lines.push("--------------------");
+  lines.push(`الإجمالي — له: ${formatSupplierMoney(gCredit)} • عليه: ${formatSupplierMoney(gDebit)} • الصافي: ${formatBalanceWithLabel(gNet)}`);
+  const text = lines.join("\n");
+  const title = `ملخص ${chosen.length} موردين`;
+  if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+    try {
+      if (window.AndroidBridge.shareText(title, text)) {
+        showToast("تم فتح نافذة المشاركة");
+        return;
+      }
+    } catch (_) {}
+  }
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  const copied = typeof copyTextToClipboard === "function" ? await copyTextToClipboard(text) : false;
+  showToast(copied ? "تم نسخ الملخص للحافظة" : "تعذر المشاركة");
+}
+
+function deleteSelectedSuppliersBatch() {
+  const chosen = getSelectedSuppliersArray();
+  if (chosen.length === 0) {
+    showToast("حدّد مورداً واحداً على الأقل للحذف");
+    return;
+  }
+  openConfirmModal({
+    title: "حذف الحسابات المحددة",
+    message: `هل تريد حذف ${chosen.length} من حسابات الموردين؟ ستبقى صور الفواتير محفوظة في المعرض ولن تُحذف.`,
+    approveText: `حذف (${chosen.length})`,
+    isDanger: true,
+    onConfirm: async () => {
+      const snapshot = JSON.parse(JSON.stringify(chosen));
+      const idsToDel = new Set(chosen.map((s) => s.id));
+      supplierAccounts = supplierAccounts.filter((s) => !idsToDel.has(s.id));
+      if (activeSupplierId && idsToDel.has(activeSupplierId)) {
+        activeSupplierId = supplierAccounts[0] ? supplierAccounts[0].id : null;
+      }
+      clearSuppliersListSelectionMode();
+      await saveSupplierAccountsToStorage(true);
+      renderInvoicesSectionView();
+      showToast(`تم حذف ${snapshot.length} حساب`, "تراجع", async () => {
+        const restored = snapshot.map((s) => normalizeSupplierAccount(s, s.serialNumber));
+        supplierAccounts = [...restored, ...supplierAccounts];
+        await saveSupplierAccountsToStorage(true);
+        renderInvoicesSectionView();
+      });
+    }
   });
 }
 
@@ -716,6 +933,11 @@ function createNewSupplierAndOpen(openAddTxPrompt = false) {
   invoicesSectionTab = "accounts";
   supplierSubView = "ledger";
   supplierTxFilterMode = "all";
+  suppliersListSelectionMode = false;
+  selectedSupplierIds.clear();
+  supplierTxSelectionMode = false;
+  selectedSupplierTxIds.clear();
+  resetSupplierInlineForm(false);
   saveSupplierAccountsToStorage(true);
   renderInvoicesSectionView();
   showToast(`تم إنشاء حساب ${newSup.name} (#${newSup.serialNumber})`);
@@ -735,12 +957,19 @@ function openSupplierById(supplierId) {
   invoicesSectionTab = "accounts";
   supplierSubView = "ledger";
   supplierTxFilterMode = "all";
+  suppliersListSelectionMode = false;
+  selectedSupplierIds.clear();
+  supplierTxSelectionMode = false;
+  selectedSupplierTxIds.clear();
+  resetSupplierInlineForm(false);
   renderInvoicesSectionView();
   requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
 }
 
 function backToSuppliersList() {
   flushSaveSupplierAccounts();
+  supplierTxSelectionMode = false;
+  selectedSupplierTxIds.clear();
   supplierSubView = "list";
   renderInvoicesSectionView();
 }
@@ -834,9 +1063,10 @@ function renderSupplierLedger() {
     return;
   }
 
+  initSupplierInlineEntryListeners();
+
   const serialBadge = document.getElementById("activeSupplierSerialBadge");
   const nameInput = document.getElementById("supplierNameInput");
-  const updatedEl = document.getElementById("activeSupplierUpdatedLabel");
   const pinBtn = document.getElementById("editorPinSupplierBtn");
   const tbody = document.getElementById("supplierLedgerTableBody");
   const sumCreditEl = document.getElementById("supSummaryCreditVal");
@@ -846,15 +1076,19 @@ function renderSupplierLedger() {
   const footerDateEl = document.getElementById("supFooterDate");
   const footerBalEl = document.getElementById("supFooterBalance");
   const emptyLedgerRow = document.getElementById("supplierLedgerEmptyHint");
+  const inlineDateInput = document.getElementById("supInlineDateInput");
+
+  if (inlineDateInput && !inlineDateInput.value) {
+    inlineDateInput.value = formatSupplierDateInputValue(activeSupplierInlineDraft.dateTs || Date.now());
+  }
 
   if (serialBadge) serialBadge.textContent = `#${sup.serialNumber}`;
   if (nameInput && document.activeElement !== nameInput) {
     nameInput.value = sup.name;
   }
-  if (updatedEl) updatedEl.textContent = formatSupplierDateShort(getSupplierLastActivityTs(sup));
   if (pinBtn) {
     pinBtn.classList.toggle("is-pin-active", Boolean(sup.pinned));
-    pinBtn.textContent = sup.pinned ? "★ مثبت" : "☆ تثبيت";
+    pinBtn.textContent = sup.pinned ? "★" : "☆";
   }
 
   ["all", "credit", "debit", "with_photos"].forEach((m) => {
@@ -867,9 +1101,7 @@ function renderSupplierLedger() {
   if (sumDebitEl) sumDebitEl.textContent = formatSupplierMoney(ledger.totalDebit);
   if (sumBalanceEl) {
     sumBalanceEl.textContent = formatBalanceWithLabel(ledger.currentBalance);
-    sumBalanceEl.className = "sup-bal-tile-val " + (
-      ledger.direction === "credit" ? "is-credit" : (ledger.direction === "debit" ? "is-debit" : "is-settled")
-    );
+    sumBalanceEl.className = ledger.direction === "credit" ? "is-credit" : (ledger.direction === "debit" ? "is-debit" : "is-settled");
   }
 
   if (footerCountEl) footerCountEl.textContent = String(ledger.rowsNewestFirst.length);
@@ -888,8 +1120,11 @@ function renderSupplierLedger() {
     visibleRows = visibleRows.filter((r) => Array.isArray(r.photoIds) && r.photoIds.length > 0);
   }
 
+  visibleLedgerRowIds = visibleRows.map((r) => r.id);
+
   if (visibleRows.length === 0) {
     if (emptyLedgerRow) emptyLedgerRow.classList.remove("hidden");
+    updateSupplierTxSelectionUi();
     return;
   }
   if (emptyLedgerRow) emptyLedgerRow.classList.add("hidden");
@@ -902,7 +1137,8 @@ function renderSupplierLedger() {
   const frag = document.createDocumentFragment();
   visibleRows.forEach((tx) => {
     const tr = document.createElement("tr");
-    tr.className = "filled-row supplier-tx-row";
+    const isSelected = supplierTxSelectionMode && selectedSupplierTxIds.has(tx.id);
+    tr.className = "filled-row supplier-tx-row" + (isSelected ? " is-row-selected" : "");
     tr.setAttribute("tabindex", "0");
     tr.setAttribute("role", "button");
     tr.setAttribute("aria-label", `تفاصيل عملية ${formatSupplierMoney(tx.amount)}`);
@@ -939,87 +1175,206 @@ function renderSupplierLedger() {
       </td>
     `;
 
-    tr.addEventListener("click", () => openSupplierTxGalleryModal(tx.id));
+    // الضغط المطوّل أو التحديد لاختيار عملية أو عدة عمليات ومشاركة إيصال صغير
+    let pressTimer = null;
+    let startX = 0;
+    let startY = 0;
+    let longPressTriggered = false;
+
+    const cancelPress = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    tr.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      longPressTriggered = false;
+      startX = e.clientX || 0;
+      startY = e.clientY || 0;
+      cancelPress();
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        longPressTriggered = true;
+        if (!supplierTxSelectionMode) {
+          supplierTxSelectionMode = true;
+          selectedSupplierTxIds.clear();
+        }
+        toggleSupplierTxRowSelection(tx.id);
+      }, 420);
+    });
+
+    tr.addEventListener("pointermove", (e) => {
+      if (!pressTimer) return;
+      const dx = Math.abs((e.clientX || 0) - startX);
+      const dy = Math.abs((e.clientY || 0) - startY);
+      if (dx > 10 || dy > 10) cancelPress();
+    });
+
+    tr.addEventListener("pointerup", cancelPress);
+    tr.addEventListener("pointercancel", cancelPress);
+    tr.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    tr.addEventListener("click", (e) => {
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        e.preventDefault();
+        return;
+      }
+      if (supplierTxSelectionMode) {
+        e.preventDefault();
+        toggleSupplierTxRowSelection(tx.id);
+        return;
+      }
+      openSupplierTxGalleryModal(tx.id);
+    });
+
     tr.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openSupplierTxGalleryModal(tx.id);
+        if (supplierTxSelectionMode) {
+          toggleSupplierTxRowSelection(tx.id);
+        } else {
+          openSupplierTxGalleryModal(tx.id);
+        }
       }
     });
+
     frag.appendChild(tr);
   });
 
   tbody.appendChild(frag);
+  updateSupplierTxSelectionUi();
 }
 
-/* ---------------- نافذة إضافة / تعديل العملية وإرفاق صورة الفاتورة ---------------- */
+/* ---------------- الإدخال الثابت بأعلى شاشة العمليات (بدون نافذة منبثقة) ---------------- */
 
-function openSupplierTxFormModal(txId = null) {
-  const sup = getActiveSupplier();
-  if (!sup) return;
-  const existingTx = txId ? (sup.transactions || []).find((t) => t.id === txId) : null;
+function initSupplierInlineEntryListeners() {
+  if (supplierInlineListenersBound) return;
+  const amtInput = document.getElementById("supInlineAmountInput");
+  const detInput = document.getElementById("supInlineDetailsInput");
+  if (!amtInput && !detInput) return;
+  supplierInlineListenersBound = true;
+  [amtInput, detInput].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveSupplierInlineEntry();
+      }
+    });
+  });
+}
+
+function resetSupplierInlineForm(focusAmount = false) {
   const now = Date.now();
-
-  activeSupplierTxFormDraft = {
-    txId: existingTx ? existingTx.id : null,
-    type: existingTx ? existingTx.type : "credit",
-    dateTs: existingTx ? existingTx.dateTs : now,
-    photoIds: existingTx ? [...(existingTx.photoIds || [])] : []
+  activeSupplierInlineDraft = {
+    txId: null,
+    type: "credit",
+    dateTs: now,
+    photoIds: []
   };
+  const card = document.getElementById("supplierInlineEntryCard");
+  const banner = document.getElementById("supInlineEditingBanner");
+  const amtInput = document.getElementById("supInlineAmountInput");
+  const dateInput = document.getElementById("supInlineDateInput");
+  const detailsInput = document.getElementById("supInlineDetailsInput");
+  const saveBtn = document.getElementById("supInlineSaveBtn");
 
-  const titleEl = document.getElementById("supTxFormModalTitle");
-  const amtInput = document.getElementById("supTxFormAmountInput");
-  const dateInput = document.getElementById("supTxFormDateInput");
-  const detailsInput = document.getElementById("supTxFormDetailsInput");
+  if (card) card.classList.remove("is-editing");
+  if (banner) banner.classList.add("hidden");
+  if (amtInput) amtInput.value = "";
+  if (dateInput) dateInput.value = formatSupplierDateInputValue(now);
+  if (detailsInput) detailsInput.value = "";
+  if (saveBtn) saveBtn.textContent = "+ إضافة";
 
-  if (titleEl) titleEl.textContent = existingTx ? `تعديل عملية — ${sup.name}` : `عملية جديدة — ${sup.name}`;
-  if (amtInput) amtInput.value = existingTx && existingTx.amount ? String(existingTx.amount) : "";
-  if (dateInput) dateInput.value = formatSupplierDateInputValue(activeSupplierTxFormDraft.dateTs);
-  if (detailsInput) detailsInput.value = existingTx ? (existingTx.details || "") : "";
+  setSupplierInlineType("credit");
+  renderSupplierInlinePhotosPreview();
 
-  setSupplierTxFormType(activeSupplierTxFormDraft.type);
-  renderSupplierTxFormPhotosPreview();
-
-  const backdrop = document.getElementById("supplierTxFormModalBackdrop");
-  if (backdrop) backdrop.classList.remove("hidden");
-  if (amtInput) {
+  if (focusAmount && amtInput) {
     requestAnimationFrame(() => amtInput.focus());
   }
 }
 
-function closeSupplierTxFormModal() {
-  const backdrop = document.getElementById("supplierTxFormModalBackdrop");
-  if (backdrop) backdrop.classList.add("hidden");
-  activeSupplierTxFormDraft = null;
+function loadTxIntoSupplierInlineForm(txId) {
+  const sup = getActiveSupplier();
+  if (!sup) return;
+  const existingTx = txId ? (sup.transactions || []).find((t) => t.id === txId) : null;
+  if (!existingTx) {
+    resetSupplierInlineForm(true);
+    return;
+  }
+
+  activeSupplierInlineDraft = {
+    txId: existingTx.id,
+    type: existingTx.type === "debit" ? "debit" : "credit",
+    dateTs: existingTx.dateTs || Date.now(),
+    photoIds: [...(existingTx.photoIds || [])]
+  };
+
+  const card = document.getElementById("supplierInlineEntryCard");
+  const banner = document.getElementById("supInlineEditingBanner");
+  const amtInput = document.getElementById("supInlineAmountInput");
+  const dateInput = document.getElementById("supInlineDateInput");
+  const detailsInput = document.getElementById("supInlineDetailsInput");
+  const saveBtn = document.getElementById("supInlineSaveBtn");
+
+  if (supplierTxSelectionMode) {
+    supplierTxSelectionMode = false;
+    selectedSupplierTxIds.clear();
+    updateSupplierTxSelectionUi();
+  }
+
+  if (card) card.classList.add("is-editing");
+  if (banner) banner.classList.remove("hidden");
+  if (amtInput) amtInput.value = existingTx.amount ? String(existingTx.amount) : "";
+  if (dateInput) dateInput.value = formatSupplierDateInputValue(activeSupplierInlineDraft.dateTs);
+  if (detailsInput) detailsInput.value = existingTx.details || "";
+  if (saveBtn) saveBtn.textContent = "✓ حفظ";
+
+  setSupplierInlineType(activeSupplierInlineDraft.type);
+  renderSupplierInlinePhotosPreview();
+
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (amtInput) amtInput.focus();
+  });
 }
 
-function setSupplierTxFormType(type) {
-  if (!activeSupplierTxFormDraft) return;
-  activeSupplierTxFormDraft.type = type === "debit" ? "debit" : "credit";
-  const btnCredit = document.getElementById("supTxTypeBtn_credit");
-  const btnDebit = document.getElementById("supTxTypeBtn_debit");
-  if (btnCredit) btnCredit.classList.toggle("is-active", activeSupplierTxFormDraft.type === "credit");
-  if (btnDebit) btnDebit.classList.toggle("is-active", activeSupplierTxFormDraft.type === "debit");
+function openSupplierTxFormModal(txId = null) {
+  loadTxIntoSupplierInlineForm(txId);
 }
 
-function renderSupplierTxFormPhotosPreview() {
-  const wrap = document.getElementById("supTxFormPhotosPreview");
-  if (!wrap || !activeSupplierTxFormDraft) return;
+function setSupplierInlineType(type) {
+  activeSupplierInlineDraft.type = type === "debit" ? "debit" : "credit";
+  const btnCredit = document.getElementById("supInlineTypeBtn_credit");
+  const btnDebit = document.getElementById("supInlineTypeBtn_debit");
+  if (btnCredit) btnCredit.classList.toggle("is-active", activeSupplierInlineDraft.type === "credit");
+  if (btnDebit) btnDebit.classList.toggle("is-active", activeSupplierInlineDraft.type === "debit");
+}
+
+function renderSupplierInlinePhotosPreview() {
+  const wrap = document.getElementById("supInlinePhotosPreview");
+  if (!wrap) return;
   const invById = new Map((typeof allInvoices !== "undefined" ? allInvoices : []).map((i) => [i.id, i]));
   const thumbFn = typeof getInvoiceThumbSrc === "function"
     ? getInvoiceThumbSrc
     : (i) => i.thumbFileUrl || i.thumbDataUrl || i.hdFileUrl || i.hdDataUrl || "";
 
-  const resolved = (activeSupplierTxFormDraft.photoIds || []).map((pid) => invById.get(pid)).filter(Boolean);
+  const resolved = (activeSupplierInlineDraft.photoIds || []).map((pid) => invById.get(pid)).filter(Boolean);
   wrap.innerHTML = "";
   if (resolved.length === 0) {
-    wrap.innerHTML = `<div style="font-size:11.5px;color:var(--text-subtle);padding:4px 2px;">لم يتم إرفاق صور فواتير لهذه العملية بعد.</div>`;
+    wrap.classList.add("hidden");
     return;
   }
+  wrap.classList.remove("hidden");
 
   resolved.forEach((inv) => {
     const item = document.createElement("div");
     item.className = "sup-form-thumb-chip";
+    item.style.width = "42px";
+    item.style.height = "42px";
     item.innerHTML = `
       <img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title || "صورة")}" class="sup-form-thumb-img" onerror="handleInvoiceImgError(this, '${inv.id}')" />
       <button type="button" class="sup-form-thumb-remove" aria-label="إزالة الصورة">✕</button>
@@ -1031,24 +1386,24 @@ function renderSupplierTxFormPhotosPreview() {
     };
     item.querySelector(".sup-form-thumb-remove").onclick = (e) => {
       e.stopPropagation();
-      activeSupplierTxFormDraft.photoIds = activeSupplierTxFormDraft.photoIds.filter((id) => id !== inv.id);
-      renderSupplierTxFormPhotosPreview();
+      activeSupplierInlineDraft.photoIds = activeSupplierInlineDraft.photoIds.filter((id) => id !== inv.id);
+      renderSupplierInlinePhotosPreview();
     };
     wrap.appendChild(item);
   });
 }
 
-async function saveSupplierTxFormModal() {
+async function saveSupplierInlineEntry() {
   const sup = getActiveSupplier();
-  if (!sup || !activeSupplierTxFormDraft) return;
+  if (!sup) return;
 
-  const amtInput = document.getElementById("supTxFormAmountInput");
-  const dateInput = document.getElementById("supTxFormDateInput");
-  const detailsInput = document.getElementById("supTxFormDetailsInput");
+  const amtInput = document.getElementById("supInlineAmountInput");
+  const dateInput = document.getElementById("supInlineDateInput");
+  const detailsInput = document.getElementById("supInlineDetailsInput");
 
   const amount = normalizeSupplierAmount(amtInput ? amtInput.value : 0);
   const details = detailsInput ? detailsInput.value.trim() : "";
-  const photoIds = sanitizeSupplierPhotoIds(activeSupplierTxFormDraft.photoIds);
+  const photoIds = sanitizeSupplierPhotoIds(activeSupplierInlineDraft.photoIds);
 
   if (amount <= 0 && !details && photoIds.length === 0) {
     showToast("أدخل المبلغ أو تفاصيل العملية أو أرفق صورة فاتورة");
@@ -1059,20 +1414,21 @@ async function saveSupplierTxFormModal() {
   const now = Date.now();
   const dateTs = parseSupplierDateInputValue(
     dateInput ? dateInput.value : "",
-    activeSupplierTxFormDraft.dateTs || now
+    activeSupplierInlineDraft.dateTs || now
   );
 
   if (!Array.isArray(sup.transactions)) sup.transactions = [];
 
-  if (activeSupplierTxFormDraft.txId) {
-    const idx = sup.transactions.findIndex((t) => t.id === activeSupplierTxFormDraft.txId);
+  const wasEditId = activeSupplierInlineDraft.txId;
+  if (wasEditId) {
+    const idx = sup.transactions.findIndex((t) => t.id === wasEditId);
     if (idx >= 0) {
       sup.transactions[idx] = normalizeSupplierTransaction({
         ...sup.transactions[idx],
         dateTs,
         amount,
         details,
-        type: activeSupplierTxFormDraft.type,
+        type: activeSupplierInlineDraft.type,
         photoIds,
         updatedAt: now
       });
@@ -1083,7 +1439,7 @@ async function saveSupplierTxFormModal() {
       dateTs,
       amount,
       details,
-      type: activeSupplierTxFormDraft.type,
+      type: activeSupplierInlineDraft.type,
       photoIds,
       createdAt: now,
       updatedAt: now
@@ -1091,14 +1447,198 @@ async function saveSupplierTxFormModal() {
   }
 
   sup.updatedAt = now;
-  const savedTxId = activeSupplierTxFormDraft.txId;
-  closeSupplierTxFormModal();
+  resetSupplierInlineForm(false);
   await saveSupplierAccountsToStorage(true);
   renderInvoicesSectionView();
-  if (savedTxId && activeSupplierTxModalId === savedTxId) {
-    openSupplierTxGalleryModal(savedTxId);
+  showToast(wasEditId ? "تم تحديث العملية بنجاح" : "تمت إضافة العملية بنجاح");
+}
+
+/* ---------------- تحديد العمليات ومشاركة إيصال صغير ---------------- */
+
+function updateSupplierTxSelectionUi() {
+  const bar = document.getElementById("supplierTxSelectionBar");
+  const entryCard = document.getElementById("supplierInlineEntryCard");
+  const countLabel = document.getElementById("supTxSelectedCountLabel");
+  const toggleBtn = document.getElementById("supLedgerSelectToggleBtn");
+
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("is-active", supplierTxSelectionMode);
+    toggleBtn.textContent = supplierTxSelectionMode ? "إلغاء" : "تحديد";
   }
-  showToast(savedTxId ? "تم تحديث العملية بنجاح" : "تمت إضافة العملية بنجاح");
+
+  if (!bar) return;
+  if (!supplierTxSelectionMode) {
+    bar.classList.add("hidden");
+    if (entryCard) entryCard.classList.remove("hidden");
+    return;
+  }
+
+  bar.classList.remove("hidden");
+  if (entryCard) entryCard.classList.add("hidden");
+  if (countLabel) {
+    countLabel.textContent = `تم تحديد ${selectedSupplierTxIds.size} عملية`;
+  }
+}
+
+function toggleSupplierTxSelectionMode() {
+  if (supplierTxSelectionMode) {
+    clearSupplierTxSelectionMode();
+    return;
+  }
+  supplierTxSelectionMode = true;
+  selectedSupplierTxIds.clear();
+  renderSupplierLedger();
+}
+
+function clearSupplierTxSelectionMode() {
+  if (!supplierTxSelectionMode && selectedSupplierTxIds.size === 0) return;
+  supplierTxSelectionMode = false;
+  selectedSupplierTxIds.clear();
+  renderSupplierLedger();
+}
+
+function toggleSupplierTxRowSelection(txId) {
+  if (!txId) return;
+  if (selectedSupplierTxIds.has(txId)) {
+    selectedSupplierTxIds.delete(txId);
+  } else {
+    selectedSupplierTxIds.add(txId);
+  }
+  if (selectedSupplierTxIds.size === 0) {
+    supplierTxSelectionMode = false;
+  }
+  renderSupplierLedger();
+}
+
+function selectAllVisibleSupplierTxs() {
+  if (!supplierTxSelectionMode) supplierTxSelectionMode = true;
+  if (visibleLedgerRowIds.length === 0) return;
+  const allSelected = visibleLedgerRowIds.every((id) => selectedSupplierTxIds.has(id));
+  if (allSelected) {
+    selectedSupplierTxIds.clear();
+  } else {
+    visibleLedgerRowIds.forEach((id) => selectedSupplierTxIds.add(id));
+  }
+  renderSupplierLedger();
+}
+
+function getSelectedLedgerTransactions() {
+  const sup = getActiveSupplier();
+  if (!sup) return [];
+  const ledger = computeSupplierLedgerData(sup);
+  return ledger.rowsNewestFirst.filter((t) => selectedSupplierTxIds.has(t.id));
+}
+
+async function openSelectedSupplierMiniReceiptPreview() {
+  const sup = getActiveSupplier();
+  if (!sup) return;
+  const chosen = getSelectedLedgerTransactions();
+  if (chosen.length === 0) {
+    showToast("حدّد عملية واحدة على الأقل لإصدار إيصال صغير");
+    return;
+  }
+  await openSupplierMiniReceiptPreview({
+    mode: "transactions",
+    supplier: sup,
+    transactions: chosen,
+    isSelectionSubset: true
+  }, 58);
+}
+
+async function shareSingleTxMiniReceiptFromGallery() {
+  const sup = getActiveSupplier();
+  if (!sup || !activeSupplierTxModalId) return;
+  const ledger = computeSupplierLedgerData(sup);
+  const tx = ledger.rowsNewestFirst.find((t) => t.id === activeSupplierTxModalId);
+  if (!tx) return;
+  await openSupplierMiniReceiptPreview({
+    mode: "transactions",
+    supplier: sup,
+    transactions: [tx],
+    isSelectionSubset: true
+  }, 58);
+}
+
+async function shareSelectedSupplierTxText() {
+  const sup = getActiveSupplier();
+  if (!sup) return;
+  const chosen = getSelectedLedgerTransactions();
+  if (chosen.length === 0) {
+    showToast("حدّد عملية واحدة على الأقل للمشاركة");
+    return;
+  }
+  const ledger = computeSupplierLedgerData(sup);
+  let selCredit = 0;
+  let selDebit = 0;
+  const lines = [
+    `إيصال عمليات — ${sup.name} (#${sup.serialNumber})`,
+    "--------------------"
+  ];
+  chosen.forEach((tx) => {
+    if (tx.type === "debit") selDebit += tx.amount;
+    else selCredit += tx.amount;
+    const tLabel = tx.type === "debit" ? "عليه" : "له";
+    const det = tx.details ? ` | ${tx.details}` : "";
+    lines.push(`${formatSupplierDateShort(tx.dateTs)} | ${formatSupplierMoney(tx.amount)} (${tLabel})${det}`);
+  });
+  const selNet = Math.round((selCredit - selDebit) * 100) / 100;
+  lines.push("--------------------");
+  lines.push(`المحددة: ${chosen.length} • الصافي: ${formatBalanceWithLabel(selNet)}`);
+  lines.push(`الرصيد الكلي للحساب: ${formatBalanceWithLabel(ledger.currentBalance)}`);
+
+  const text = lines.join("\n");
+  const title = `إيصال ${sup.name}`;
+  if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+    try {
+      if (window.AndroidBridge.shareText(title, text)) {
+        showToast("تم فتح نافذة المشاركة");
+        return;
+      }
+    } catch (_) {}
+  }
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  const copied = typeof copyTextToClipboard === "function" ? await copyTextToClipboard(text) : false;
+  showToast(copied ? "تم نسخ الإيصال للحافظة" : "تعذر المشاركة");
+}
+
+function deleteSelectedSupplierTxs() {
+  const sup = getActiveSupplier();
+  if (!sup) return;
+  const chosen = getSelectedLedgerTransactions();
+  if (chosen.length === 0) {
+    showToast("حدّد عملية واحدة على الأقل للحذف");
+    return;
+  }
+  openConfirmModal({
+    title: "حذف العمليات المحددة",
+    message: `هل تريد حذف ${chosen.length} من العمليات المسجلة؟ ستبقى صور الفواتير في المعرض.`,
+    approveText: `حذف (${chosen.length})`,
+    isDanger: true,
+    onConfirm: async () => {
+      const snapshot = JSON.parse(JSON.stringify(chosen));
+      const idsToDel = new Set(chosen.map((t) => t.id));
+      sup.transactions = (sup.transactions || []).filter((t) => !idsToDel.has(t.id));
+      sup.updatedAt = Date.now();
+      clearSupplierTxSelectionMode();
+      await saveSupplierAccountsToStorage(true);
+      renderInvoicesSectionView();
+      showToast(`تم حذف ${snapshot.length} عملية`, "تراجع", async () => {
+        const target = supplierAccounts.find((s) => s.id === sup.id);
+        if (!target) return;
+        snapshot.forEach((t) => target.transactions.push(normalizeSupplierTransaction(t)));
+        target.updatedAt = Date.now();
+        await saveSupplierAccountsToStorage(true);
+        renderInvoicesSectionView();
+      });
+    }
+  });
 }
 
 /* ---------------- المعرض المصغر للعملية + العرض الكامل للصور ---------------- */
@@ -1197,7 +1737,7 @@ function editActiveSupplierTxFromGallery() {
   const txId = activeSupplierTxModalId;
   if (!txId) return;
   closeSupplierTxGalleryModal();
-  openSupplierTxFormModal(txId);
+  loadTxIntoSupplierInlineForm(txId);
 }
 
 function deleteActiveSupplierTxFromGallery() {
@@ -1253,12 +1793,12 @@ async function attachInvoiceIdsToSupplierTarget(invoiceIds) {
   const ids = sanitizeSupplierPhotoIds(invoiceIds);
   if (ids.length === 0) return;
 
-  if (pendingSupplierPhotoContext && pendingSupplierPhotoContext.mode === "form" && activeSupplierTxFormDraft) {
-    activeSupplierTxFormDraft.photoIds = sanitizeSupplierPhotoIds([
-      ...(activeSupplierTxFormDraft.photoIds || []),
+  if (pendingSupplierPhotoContext && pendingSupplierPhotoContext.mode === "inline") {
+    activeSupplierInlineDraft.photoIds = sanitizeSupplierPhotoIds([
+      ...(activeSupplierInlineDraft.photoIds || []),
       ...ids
     ]);
-    renderSupplierTxFormPhotosPreview();
+    renderSupplierInlinePhotosPreview();
     return;
   }
 
@@ -1284,7 +1824,7 @@ function registerSupplierPhotoHook(mode) {
   if (mode === "tx" && sup && activeSupplierTxModalId) {
     pendingSupplierPhotoContext = { mode: "tx", supplierId: sup.id, txId: activeSupplierTxModalId };
   } else {
-    pendingSupplierPhotoContext = { mode: "form" };
+    pendingSupplierPhotoContext = { mode: "inline", supplierId: sup ? sup.id : null };
   }
   if (typeof setPendingExternalInvoiceTarget === "function") {
     setPendingExternalInvoiceTarget(async (invIds) => {
@@ -1294,21 +1834,21 @@ function registerSupplierPhotoHook(mode) {
   }
 }
 
-async function pickSupplierPhotosFromGallery(mode = "form") {
+async function pickSupplierPhotosFromGallery(mode = "inline") {
   registerSupplierPhotoHook(mode);
   if (typeof startMultiPhotoPickerFlow === "function") {
     await startMultiPhotoPickerFlow(null);
   }
 }
 
-async function captureSupplierPhotoForTx(mode = "form") {
+async function captureSupplierPhotoForTx(mode = "inline") {
   registerSupplierPhotoHook(mode);
   if (typeof captureNewInvoicePhoto === "function") {
     await captureNewInvoicePhoto(null);
   }
 }
 
-async function openSupplierLinkExistingInvoicesModal(mode = "form") {
+async function openSupplierLinkExistingInvoicesModal(mode = "inline") {
   if (typeof ensureInvoicesLoaded === "function") {
     await ensureInvoicesLoaded();
   }
@@ -1319,10 +1859,8 @@ async function openSupplierLinkExistingInvoicesModal(mode = "form") {
     const tx = (sup.transactions || []).find((t) => t.id === activeSupplierTxModalId);
     if (!tx) return;
     activeSupplierLinkModalContext = { mode: "tx", supplierId: sup.id, txId: tx.id };
-  } else if (activeSupplierTxFormDraft) {
-    activeSupplierLinkModalContext = { mode: "form" };
   } else {
-    return;
+    activeSupplierLinkModalContext = { mode: "inline" };
   }
 
   renderSupplierLinkExistingInvoicesList();
@@ -1335,8 +1873,8 @@ function renderSupplierLinkExistingInvoicesList() {
   if (!listEl || !activeSupplierLinkModalContext) return;
 
   let currentPhotoIds = [];
-  if (activeSupplierLinkModalContext.mode === "form" && activeSupplierTxFormDraft) {
-    currentPhotoIds = activeSupplierTxFormDraft.photoIds || [];
+  if (activeSupplierLinkModalContext.mode === "inline") {
+    currentPhotoIds = activeSupplierInlineDraft.photoIds || [];
   } else if (activeSupplierLinkModalContext.mode === "tx") {
     const sup = supplierAccounts.find((s) => s.id === activeSupplierLinkModalContext.supplierId);
     const tx = sup && (sup.transactions || []).find((t) => t.id === activeSupplierLinkModalContext.txId);
@@ -1352,7 +1890,7 @@ function renderSupplierLinkExistingInvoicesList() {
   if (sorted.length === 0) {
     listEl.innerHTML = `
       <div style="text-align:center;padding:18px 10px;color:var(--text-subtle);font-size:12.5px;font-weight:700;">
-        لا توجد صور فواتير محفوظة بعد. استخدم «+ إضافة صورة» أو «تصوير فاتورة».
+        لا توجد صور فواتير محفوظة بعد. استخدم «+ صورة» أو «📷».
       </div>
     `;
     return;
@@ -1377,13 +1915,13 @@ function renderSupplierLinkExistingInvoicesList() {
       <span class="pill-badge" style="flex-shrink:0;">${isLinked ? "✓ مرفقة" : "+ إرفاق"}</span>
     `;
     row.addEventListener("click", async () => {
-      if (activeSupplierLinkModalContext.mode === "form" && activeSupplierTxFormDraft) {
+      if (activeSupplierLinkModalContext.mode === "inline") {
         if (linkedSet.has(inv.id)) {
-          activeSupplierTxFormDraft.photoIds = activeSupplierTxFormDraft.photoIds.filter((id) => id !== inv.id);
+          activeSupplierInlineDraft.photoIds = activeSupplierInlineDraft.photoIds.filter((id) => id !== inv.id);
         } else {
-          activeSupplierTxFormDraft.photoIds.push(inv.id);
+          activeSupplierInlineDraft.photoIds.push(inv.id);
         }
-        renderSupplierTxFormPhotosPreview();
+        renderSupplierInlinePhotosPreview();
       } else if (activeSupplierLinkModalContext.mode === "tx") {
         const sup = supplierAccounts.find((s) => s.id === activeSupplierLinkModalContext.supplierId);
         const tx = sup && (sup.transactions || []).find((t) => t.id === activeSupplierLinkModalContext.txId);
@@ -1479,6 +2017,7 @@ async function openSupplierImagePreview(sup, requestedPaperMm = null) {
     ? (typeof setPreferredPaperWidthMm === "function" ? setPreferredPaperWidthMm(requestedPaperMm) : requestedPaperMm)
     : (typeof getPreferredPaperWidthMm === "function" ? getPreferredPaperWidthMm() : 80);
   if (typeof currentPreviewNoteObject !== "undefined") currentPreviewNoteObject = null;
+  window.currentPreviewSupplierMiniOptions = null;
   window.currentPreviewSupplierObject = sup;
   if (typeof currentPreviewPaperMm !== "undefined") currentPreviewPaperMm = paperMm;
   if (typeof updateImagePaperSwitchButtons === "function") updateImagePaperSwitchButtons(paperMm);
@@ -1498,6 +2037,313 @@ async function openSupplierImagePreview(sup, requestedPaperMm = null) {
     console.error("openSupplierImagePreview error:", err);
     showToast("تعذر توليد صورة كشف الحساب HD");
   }
+}
+
+async function openSupplierMiniReceiptPreview(options, requestedPaperMm = 58) {
+  if (!options) return;
+  const paperMm = requestedPaperMm === 80 ? 80 : 58;
+  if (typeof currentPreviewNoteObject !== "undefined") currentPreviewNoteObject = null;
+  window.currentPreviewSupplierObject = null;
+  window.currentPreviewSupplierMiniOptions = options;
+  if (typeof currentPreviewPaperMm !== "undefined") currentPreviewPaperMm = paperMm;
+  if (typeof updateImagePaperSwitchButtons === "function") updateImagePaperSwitchButtons(paperMm);
+
+  try {
+    const rendered = await generateHdSupplierMiniReceiptPng(options, paperMm);
+    if (typeof currentGeneratedImageState !== "undefined") {
+      currentGeneratedImageState = rendered;
+    }
+    const imgEl = document.getElementById("receiptImagePreviewImg");
+    const dimsEl = document.getElementById("receiptImageDimsBadge");
+    if (imgEl) imgEl.src = rendered.dataUrl;
+    if (dimsEl) dimsEl.textContent = `إيصال صغير ${paperMm}mm • ${rendered.width}×${rendered.height}`;
+    const backdrop = document.getElementById("receiptImageModalBackdrop");
+    if (backdrop) backdrop.classList.remove("hidden");
+  } catch (err) {
+    console.error("openSupplierMiniReceiptPreview error:", err);
+    showToast("تعذر توليد الإيصال الصغير");
+  }
+}
+
+async function generateHdSupplierMiniReceiptPng(options, requestedPaperMm = 58) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
+  const paperMm = Number(requestedPaperMm) >= 70 ? 80 : 58;
+  const is80 = paperMm === 80;
+  const HD_SCALE = 2;
+  const LOGICAL_W = is80 ? 520 : 376;
+  const SIDE_PAD = 10;
+  const TOP_PAD = 10;
+  const BOTTOM_PAD = 10;
+  const CONTENT_W = LOGICAL_W - SIDE_PAD * 2;
+  const FONT_FAMILY = "'Noto Sans Arabic', 'Tahoma', 'Arial', 'Amiri', sans-serif";
+  const storeLabel = typeof getEffectiveStoreName === "function" ? getEffectiveStoreName() : "بقالة العزي";
+
+  const isSuppliersMode = options.mode === "suppliers";
+  const measureCanvas = document.createElement("canvas");
+  const mCtx = measureCanvas.getContext("2d");
+  mCtx.direction = "rtl";
+
+  const rowFont = is80 ? 13 : 11;
+  const headFont = is80 ? 12 : 10;
+  const lineH = Math.round(rowFont * 1.25);
+
+  if (isSuppliersMode) {
+    const sups = Array.isArray(options.suppliers) ? options.suppliers : [];
+    const colNameW = Math.round(CONTENT_W * 0.42);
+    const colCredW = Math.round(CONTENT_W * 0.18);
+    const colDebW = Math.round(CONTENT_W * 0.18);
+    const colBalW = Math.max(54, CONTENT_W - colNameW - colCredW - colDebW);
+
+    let gCred = 0;
+    let gDeb = 0;
+    mCtx.font = `700 ${rowFont}px ${FONT_FAMILY}`;
+    const prepared = sups.map((sup) => {
+      const l = computeSupplierLedgerData(sup);
+      gCred += l.totalCredit;
+      gDeb += l.totalDebit;
+      const nameLines = typeof wrapCanvasArabicText === "function"
+        ? wrapCanvasArabicText(mCtx, `#${sup.serialNumber} ${sup.name}`, colNameW - 8)
+        : [`#${sup.serialNumber} ${sup.name}`];
+      const rowH = Math.max(26, nameLines.length * lineH + 10);
+      return { sup, ledger: l, nameLines, rowH };
+    });
+    const gNet = Math.round((gCred - gDeb) * 100) / 100;
+
+    const headerH = 44;
+    const headRowH = 24;
+    const bodyH = prepared.reduce((s, r) => s + r.rowH, 0) || 30;
+    const sumH = 38;
+    const footerH = 24;
+    const LOGICAL_H = TOP_PAD + headerH + headRowH + bodyH + sumH + footerH + BOTTOM_PAD + 8;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = LOGICAL_W * HD_SCALE;
+    canvas.height = LOGICAL_H * HD_SCALE;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(HD_SCALE, HD_SCALE);
+    ctx.direction = "rtl";
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    let y = TOP_PAD;
+    ctx.fillStyle = "#0f172a";
+    ctx.textAlign = "center";
+    ctx.font = `700 ${is80 ? 17 : 14}px ${FONT_FAMILY}`;
+    ctx.fillText(`${storeLabel} • إيصال موردين`, LOGICAL_W / 2, y + 16);
+    ctx.fillStyle = "#0d7a5f";
+    ctx.font = `700 ${is80 ? 13 : 11}px ${FONT_FAMILY}`;
+    ctx.fillText(`العدد: ${sups.length} • ${formatSupplierDateShort(Date.now())}`, LOGICAL_W / 2, y + 34);
+    y += headerH;
+
+    const rightEdge = SIDE_PAD + CONTENT_W;
+    const cols = [
+      { label: "المورد", xRight: rightEdge, w: colNameW },
+      { label: "له", xRight: rightEdge - colNameW, w: colCredW },
+      { label: "عليه", xRight: rightEdge - colNameW - colCredW, w: colDebW },
+      { label: "الرصيد", xRight: rightEdge - colNameW - colCredW - colDebW, w: colBalW }
+    ];
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(SIDE_PAD, y, CONTENT_W, headRowH);
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(SIDE_PAD, y, CONTENT_W, headRowH + bodyH);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `700 ${headFont}px ${FONT_FAMILY}`;
+    cols.forEach((c, idx) => {
+      ctx.fillText(c.label, c.xRight - c.w / 2, y + headRowH / 2 + 4);
+      if (idx > 0) {
+        ctx.beginPath();
+        ctx.moveTo(c.xRight, y);
+        ctx.lineTo(c.xRight, y + headRowH + bodyH);
+        ctx.stroke();
+      }
+    });
+    y += headRowH;
+
+    prepared.forEach((item) => {
+      const { ledger, nameLines, rowH } = item;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(SIDE_PAD, y + rowH);
+      ctx.lineTo(SIDE_PAD + CONTENT_W, y + rowH);
+      ctx.stroke();
+
+      ctx.font = `700 ${rowFont}px ${FONT_FAMILY}`;
+      ctx.fillStyle = "#0f172a";
+      const startY = y + (rowH - nameLines.length * lineH) / 2 + lineH - 2;
+      nameLines.forEach((ln, li) => {
+        ctx.fillText(ln, cols[0].xRight - cols[0].w / 2, startY + li * lineH);
+      });
+      const midY = y + rowH / 2 + 4;
+      ctx.fillStyle = "#065f46";
+      ctx.fillText(formatSupplierMoney(ledger.totalCredit), cols[1].xRight - cols[1].w / 2, midY);
+      ctx.fillStyle = "#be123c";
+      ctx.fillText(formatSupplierMoney(ledger.totalDebit), cols[2].xRight - cols[2].w / 2, midY);
+      ctx.fillStyle = ledger.currentBalance > 0 ? "#065f46" : (ledger.currentBalance < 0 ? "#be123c" : "#475569");
+      ctx.fillText(formatBalanceWithLabel(ledger.currentBalance), cols[3].xRight - cols[3].w / 2, midY);
+      y += rowH;
+    });
+
+    y += 6;
+    ctx.fillStyle = "#ecfdf5";
+    ctx.strokeStyle = "#0d7a5f";
+    ctx.fillRect(SIDE_PAD, y, CONTENT_W, 30);
+    ctx.strokeRect(SIDE_PAD, y, CONTENT_W, 30);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `700 ${is80 ? 12.5 : 10.5}px ${FONT_FAMILY}`;
+    ctx.fillText(`الصافي الإجمالي: ${formatBalanceWithLabel(gNet)}`, LOGICAL_W / 2, y + 19);
+
+    return {
+      dataUrl: canvas.toDataURL("image/png"),
+      width: canvas.width,
+      height: canvas.height,
+      fileName: `Suppliers_MiniReceipt_${paperMm}mm.png`,
+      title: "إيصال أرصدة موردين"
+    };
+  }
+
+  // وضع العمليات المحددة لمورد واحد
+  const sup = options.supplier;
+  const txs = Array.isArray(options.transactions) ? options.transactions : [];
+  const fullLedger = computeSupplierLedgerData(sup);
+
+  const colDateW = Math.round(CONTENT_W * 0.22);
+  const colAmtW = Math.round(CONTENT_W * 0.21);
+  const colTypeW = Math.round(CONTENT_W * 0.14);
+  const colDetW = Math.max(60, CONTENT_W - colDateW - colAmtW - colTypeW);
+
+  let selCred = 0;
+  let selDeb = 0;
+  mCtx.font = `700 ${rowFont}px ${FONT_FAMILY}`;
+  const prepared = txs.map((tx) => {
+    const amt = normalizeSupplierAmount(tx.amount);
+    if (tx.type === "debit") selDeb += amt;
+    else selCred += amt;
+    const detTxt = tx.details || (tx.photoIds && tx.photoIds.length > 0 ? `فاتورة (${tx.photoIds.length})` : "—");
+    const detLines = typeof wrapCanvasArabicText === "function"
+      ? wrapCanvasArabicText(mCtx, detTxt, colDetW - 8)
+      : [detTxt];
+    const rowH = Math.max(24, detLines.length * lineH + 9);
+    return { tx, amt, detLines, rowH };
+  });
+  const selNet = Math.round((selCred - selDeb) * 100) / 100;
+
+  const headerH = 44;
+  const headRowH = 22;
+  const bodyH = prepared.reduce((s, r) => s + r.rowH, 0) || 28;
+  const sumH = 46;
+  const footerH = 22;
+  const LOGICAL_H = TOP_PAD + headerH + headRowH + bodyH + sumH + footerH + BOTTOM_PAD + 6;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = LOGICAL_W * HD_SCALE;
+  canvas.height = LOGICAL_H * HD_SCALE;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(HD_SCALE, HD_SCALE);
+  ctx.direction = "rtl";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+  let y = TOP_PAD;
+  ctx.fillStyle = "#0f172a";
+  ctx.textAlign = "center";
+  ctx.font = `700 ${is80 ? 17 : 13.5}px ${FONT_FAMILY}`;
+  ctx.fillText(`${storeLabel} • إيصال عمليات`, LOGICAL_W / 2, y + 15);
+  ctx.fillStyle = "#0d7a5f";
+  ctx.font = `700 ${is80 ? 15 : 12.5}px ${FONT_FAMILY}`;
+  ctx.fillText(`#${sup.serialNumber} ${sup.name}`, LOGICAL_W / 2, y + 34);
+  y += headerH;
+
+  const rightEdge = SIDE_PAD + CONTENT_W;
+  const cols = [
+    { label: "التاريخ", xRight: rightEdge, w: colDateW },
+    { label: "المبلغ", xRight: rightEdge - colDateW, w: colAmtW },
+    { label: "تفاصيل العملية", xRight: rightEdge - colDateW - colAmtW, w: colDetW },
+    { label: "النوع", xRight: rightEdge - colDateW - colAmtW - colDetW, w: colTypeW }
+  ];
+
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(SIDE_PAD, y, CONTENT_W, headRowH);
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 1.1;
+  ctx.strokeRect(SIDE_PAD, y, CONTENT_W, headRowH + bodyH);
+  ctx.fillStyle = "#0f172a";
+  ctx.font = `700 ${headFont}px ${FONT_FAMILY}`;
+  cols.forEach((c, idx) => {
+    ctx.fillText(c.label, c.xRight - c.w / 2, y + headRowH / 2 + 4);
+    if (idx > 0) {
+      ctx.beginPath();
+      ctx.moveTo(c.xRight, y);
+      ctx.lineTo(c.xRight, y + headRowH + bodyH);
+      ctx.stroke();
+    }
+  });
+  y += headRowH;
+
+  prepared.forEach((item) => {
+    const { tx, amt, detLines, rowH } = item;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(SIDE_PAD, y + rowH);
+    ctx.lineTo(SIDE_PAD + CONTENT_W, y + rowH);
+    ctx.stroke();
+
+    const midY = y + rowH / 2 + 4;
+    ctx.font = `700 ${rowFont}px ${FONT_FAMILY}`;
+    ctx.fillStyle = "#0f172a";
+    ctx.fillText(formatSupplierDateShort(tx.dateTs), cols[0].xRight - cols[0].w / 2, midY);
+    ctx.fillText(formatSupplierMoney(amt), cols[1].xRight - cols[1].w / 2, midY);
+
+    const startDetY = y + (rowH - detLines.length * lineH) / 2 + lineH - 2;
+    detLines.forEach((ln, li) => {
+      ctx.fillText(ln, cols[2].xRight - cols[2].w / 2, startDetY + li * lineH);
+    });
+
+    ctx.fillStyle = tx.type === "debit" ? "#be123c" : "#065f46";
+    ctx.fillText(tx.type === "debit" ? "عليه" : "له", cols[3].xRight - cols[3].w / 2, midY);
+    y += rowH;
+  });
+
+  y += 6;
+  ctx.fillStyle = "#ecfdf5";
+  ctx.strokeStyle = "#0d7a5f";
+  ctx.lineWidth = 1;
+  ctx.fillRect(SIDE_PAD, y, CONTENT_W, 40);
+  ctx.strokeRect(SIDE_PAD, y, CONTENT_W, 40);
+  ctx.fillStyle = "#0f172a";
+  ctx.font = `700 ${is80 ? 12.5 : 10.5}px ${FONT_FAMILY}`;
+  ctx.fillText(
+    `العمليات: ${txs.length} • له: ${formatSupplierMoney(selCred)} • عليه: ${formatSupplierMoney(selDeb)}`,
+    LOGICAL_W / 2,
+    y + 15
+  );
+  ctx.fillStyle = "#0d7a5f";
+  ctx.fillText(
+    `صافي المحددة: ${formatBalanceWithLabel(selNet)} | الرصيد الكلي: ${formatBalanceWithLabel(fullLedger.currentBalance)}`,
+    LOGICAL_W / 2,
+    y + 32
+  );
+  y += 46;
+
+  ctx.fillStyle = "#475569";
+  ctx.font = `700 ${is80 ? 11 : 9.5}px ${FONT_FAMILY}`;
+  ctx.fillText(`${formatSupplierDateShort(Date.now())} • ${storeLabel}`, LOGICAL_W / 2, y + 10);
+
+  const cleanName = String(sup.name || "supplier").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 32);
+  return {
+    dataUrl: canvas.toDataURL("image/png"),
+    width: canvas.width,
+    height: canvas.height,
+    fileName: `MiniReceipt_${cleanName}_${paperMm}mm.png`,
+    title: `إيصال ${sup.name}`
+  };
 }
 
 async function generateHdSupplierLedgerPng(sup, requestedPaperMm = 80) {

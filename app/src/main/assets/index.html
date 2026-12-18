@@ -4446,6 +4446,406 @@
     body.theme-dark.receipt-always-white .sup-bal-cell.is-debit,
     body.theme-dark.receipt-always-white .sup-type-pill.is-debit { color: #be123c; }
     body.theme-dark.receipt-always-white .sup-bal-cell.is-settled { color: #475569; }
+
+    /* جدول قائمة الموردين بصفوف مصغرة مثل جدول العمليات */
+    .suppliers-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .suppliers-summary-table th,
+    .suppliers-summary-table td {
+      border-bottom: 1px solid #cbd5e1;
+      border-left: 1px solid #cbd5e1;
+      padding: 5px 4px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 11.5px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .suppliers-summary-table th:last-child,
+    .suppliers-summary-table td:last-child {
+      border-left: none;
+    }
+
+    .suppliers-summary-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 11px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    .col-sups-name { width: 41%; text-align: right !important; padding: 4px 6px !important; }
+    .col-sups-credit { width: 18%; color: #065f46; }
+    .col-sups-debit { width: 18%; color: #be123c; }
+    .col-sups-bal { width: 23%; }
+
+    .supplier-list-row {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .supplier-list-row:hover {
+      background: rgba(13, 122, 95, 0.06);
+    }
+
+    .supplier-list-row:active {
+      background: rgba(13, 122, 95, 0.14);
+    }
+
+    .sups-row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sups-row-serial {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border-radius: 5px;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .sups-row-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+    }
+
+    .sups-row-sub {
+      font-size: 9.5px;
+      color: var(--text-subtle);
+      font-weight: 600;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .sups-bal-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      line-height: 1.25;
+    }
+
+    .sups-bal-pill.is-credit {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .sups-bal-pill.is-debit {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+
+    .sups-bal-pill.is-settled {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    /* رأس عمليات العميل/المورد المخفف + مربعات الإدخال الثابتة بأعلى الصفحة */
+    .supplier-sticky-top-wrap {
+      position: sticky;
+      top: 44px;
+      z-index: 22;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto 6px auto;
+      background: var(--bg);
+      padding-bottom: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .supplier-compact-header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sup-top-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .sup-top-icon-btn {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sup-top-icon-btn.is-pin-active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .sup-top-icon-btn.is-danger {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+
+    .sup-summary-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 3px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .sup-inline-summary-nums {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sup-inline-summary-nums .is-credit { color: #065f46; }
+    .sup-inline-summary-nums .is-debit { color: #be123c; }
+    .sup-inline-summary-nums .is-settled { color: var(--text-muted); }
+
+    .sup-mini-tools-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .supplier-inline-entry-card {
+      background: var(--card);
+      border: 1.5px solid var(--brand-border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      box-shadow: 0 2px 8px rgba(13, 122, 95, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .supplier-inline-entry-card.is-editing {
+      border-color: #d97706;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.14);
+    }
+
+    .sup-inline-edit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border-radius: 7px;
+      padding: 3px 8px;
+    }
+
+    .sup-inline-grid-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .sup-inline-input {
+      height: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      min-width: 0;
+    }
+
+    .sup-inline-input:focus {
+      border-color: var(--brand);
+      background: var(--card);
+    }
+
+    .sup-inline-type-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .sup-inline-type-btn {
+      height: 36px;
+      min-width: 44px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sup-inline-type-btn.is-credit.is-active {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #065f46;
+    }
+
+    .sup-inline-type-btn.is-debit.is-active {
+      background: #fff1f2;
+      border-color: #e11d48;
+      color: #be123c;
+    }
+
+    .sup-inline-photo-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sup-inline-submit-btn {
+      height: 36px;
+      min-width: 68px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--brand);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .supplier-tx-select-bar {
+      width: 100%;
+      background: #ecfdf5;
+      border: 1.5px solid #0d7a5f;
+      border-radius: 12px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 10px rgba(13, 122, 95, 0.14);
+    }
+
+    body.theme-dark .suppliers-summary-table th,
+    body.theme-dark .suppliers-summary-table td {
+      border-color: #334155;
+      color: var(--text);
+    }
+
+    body.theme-dark .suppliers-summary-table th {
+      background: #1e293b;
+    }
+
+    body.theme-dark .sups-bal-pill.is-credit,
+    body.theme-dark .sup-inline-summary-nums .is-credit,
+    body.theme-dark .col-sups-credit { color: #6ee7b7; }
+    body.theme-dark .sups-bal-pill.is-debit,
+    body.theme-dark .sup-inline-summary-nums .is-debit,
+    body.theme-dark .col-sups-debit { color: #fda4af; }
+    body.theme-dark .sups-bal-pill.is-credit {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    body.theme-dark .sups-bal-pill.is-debit {
+      background: rgba(225, 29, 72, 0.2);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+    body.theme-dark .sups-bal-pill.is-settled {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+
+    body.theme-dark .supplier-tx-select-bar {
+      background: rgba(6, 78, 59, 0.92);
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+
+    body.theme-dark.receipt-always-white .suppliers-summary-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .suppliers-summary-table td {
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .sups-row-name {
+      color: #0f172a;
+    }
+
+    body.theme-dark.receipt-always-white .col-sups-credit,
+    body.theme-dark.receipt-always-white .sups-bal-pill.is-credit {
+      color: #065f46;
+    }
+
+    body.theme-dark.receipt-always-white .col-sups-debit,
+    body.theme-dark.receipt-always-white .sups-bal-pill.is-debit {
+      color: #be123c;
+    }
   </style>
   <style id="dynamicPrintPageStyle"></style>
 </head>
@@ -5115,60 +5515,7 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة / تعديل عملية مورد وإرفاق صور الفواتير -->
-  <div id="supplierTxFormModalBackdrop" onclick="closeSupplierTxFormModal()" class="no-print hidden modal-backdrop" style="z-index:55;">
-    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:440px;max-height:90dvh;" role="dialog" aria-modal="true" aria-labelledby="supTxFormModalTitle">
-      <div class="modal-head">
-        <h3 id="supTxFormModalTitle" style="margin:0;font-size:15px;font-weight:700;">إضافة عملية</h3>
-        <button type="button" onclick="closeSupplierTxFormModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
-      </div>
-      <div class="modal-body custom-scroll" style="display:flex;flex-direction:column;gap:10px;">
-        <div>
-          <label for="supTxFormAmountInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">المبلغ</label>
-          <input type="text" id="supTxFormAmountInput" inputmode="decimal" class="history-search-input"
-                 style="padding-right:12px;font-size:15px;font-weight:700;" placeholder="مثال: 15000" />
-        </div>
-        <div>
-          <span style="display:block;font-size:12px;font-weight:700;">نوع العملية</span>
-          <div class="sup-type-switch-grid">
-            <button type="button" id="supTxTypeBtn_credit" onclick="setSupplierTxFormType('credit')" class="sup-type-choice-btn is-credit is-active">
-              له (فاتورة / بضاعة للمورد)
-            </button>
-            <button type="button" id="supTxTypeBtn_debit" onclick="setSupplierTxFormType('debit')" class="sup-type-choice-btn is-debit">
-              عليه (دفعة / سداد للمورد)
-            </button>
-          </div>
-        </div>
-        <div>
-          <label for="supTxFormDateInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">التاريخ</label>
-          <input type="date" id="supTxFormDateInput" class="history-search-input" style="padding-right:12px;" />
-        </div>
-        <div>
-          <label for="supTxFormDetailsInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">تفاصيل العملية</label>
-          <textarea id="supTxFormDetailsInput" rows="2" class="note-freeform-area"
-                    style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface-soft);"
-                    placeholder="مثال: فاتورة بضاعة رقم ... أو دفعة نقدية"></textarea>
-        </div>
-        <div style="border-top:1px dashed var(--border);padding-top:8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:12px;font-weight:700;">صورة الفاتورة</span>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" onclick="pickSupplierPhotosFromGallery('form')" class="btn-chip btn-chip-primary" style="min-height:36px;padding:4px 10px;">+ إضافة صورة</button>
-              <button type="button" onclick="captureSupplierPhotoForTx('form')" class="btn-chip btn-chip-emerald" style="min-height:36px;padding:4px 10px;">تصوير فاتورة</button>
-              <button type="button" onclick="openSupplierLinkExistingInvoicesModal('form')" class="btn-chip" style="min-height:36px;padding:4px 10px;">من المحفوظة</button>
-            </div>
-          </div>
-          <div id="supTxFormPhotosPreview" class="sup-form-photos-preview"></div>
-        </div>
-        <div class="confirm-actions" style="margin-top:4px;">
-          <button type="button" onclick="closeSupplierTxFormModal()" class="btn-chip" style="min-height:42px;">إلغاء</button>
-          <button type="button" id="supTxFormSaveBtn" onclick="saveSupplierTxFormModal()" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 18px;">حفظ العملية</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة تفاصيل العملية والمعرض المصغر للصور مع إمكانية العرض الكامل -->
+  <!-- نافذة تفاصيل العملية والمعرض المصغر للصور مع إمكانية العرض الكامل ومشاركة إيصال صغير -->
   <div id="supplierTxGalleryModalBackdrop" onclick="closeSupplierTxGalleryModal()" class="no-print hidden modal-backdrop" style="z-index:55;">
     <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:460px;max-height:90dvh;" role="dialog" aria-modal="true" aria-labelledby="supTxGalleryModalTitle">
       <div class="modal-head">
@@ -5189,9 +5536,10 @@
         <p id="supTxGalleryNoPhotosHint" class="hidden" style="margin:10px 0;text-align:center;font-size:12px;color:var(--text-subtle);">
           لا توجد صور فواتير مرفقة بهذه العملية بعد. أضف صورة لتظهر مصغرة داخل الصف ويمكن عرضها كاملة هنا.
         </p>
-        <div class="confirm-actions" style="margin-top:12px;justify-content:space-between;">
-          <div style="display:flex;gap:6px;">
-            <button type="button" onclick="editActiveSupplierTxFromGallery()" class="btn-chip btn-chip-primary" style="min-height:40px;">تعديل العملية</button>
+        <div class="confirm-actions" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" onclick="shareSingleTxMiniReceiptFromGallery()" class="btn-chip btn-chip-emerald" style="min-height:40px;">إيصال صغير</button>
+            <button type="button" onclick="editActiveSupplierTxFromGallery()" class="btn-chip btn-chip-primary" style="min-height:40px;">تعديل</button>
             <button type="button" onclick="deleteActiveSupplierTxFromGallery()" class="btn-chip btn-chip-danger" style="min-height:40px;">حذف</button>
           </div>
           <button type="button" onclick="closeSupplierTxGalleryModal()" class="btn-chip" style="min-height:40px;">إغلاق</button>
@@ -5538,22 +5886,25 @@
         </button>
       </div>
 
-      <!-- أ) قسم حسابات الموردين (نفس تصميم شاشات الملاحظات + جدول واحد) -->
+      <!-- أ) قسم حسابات الموردين (جدول بصفوف مصغرة + جدول عمليات بإدخال ثابت) -->
       <div id="suppliersAccountsSection">
-        <!-- أ-1) قائمة الموردين -->
+        <!-- أ-1) قائمة الموردين بصفوف مصغرة مثل شاشة العمليات -->
         <div id="suppliersListView">
           <div class="history-header-card">
             <div class="history-title-bar">
               <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
                 <h1 style="margin:0;font-size:14.5px;font-weight:700;">حسابات الموردين</h1>
-                <p id="suppliersSummaryLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">الأحدث حركة أولاً</p>
+                <p id="suppliersSummaryLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">صفوف مصغرة • الأحدث حركة</p>
               </div>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:wrap;">
                 <button type="button" onclick="createNewSupplierAndOpen(true)" class="btn-chip btn-chip-primary" style="min-height:36px;padding:4px 12px;">
-                  + مورد جديد
+                  + مورد
+                </button>
+                <button type="button" id="suppliersListSelectToggleBtn" onclick="toggleSuppliersListSelectionMode()" class="btn-chip" style="min-height:36px;padding:4px 10px;">
+                  تحديد
                 </button>
                 <button type="button" id="suppliersOpenActiveBtn" onclick="openSupplierById(activeSupplierId)" class="btn-chip btn-chip-emerald hidden" style="min-height:36px;padding:4px 10px;">
-                  المورد الحالي
+                  الحالي
                 </button>
               </div>
             </div>
@@ -5582,7 +5933,39 @@
             <div id="suppliersGlobalSummaryBar" class="invoices-summary-stats hidden"></div>
           </div>
 
-          <div id="suppliersListContainer" class="history-list"></div>
+          <!-- شريط التحديد والمشاركة في قائمة الموردين -->
+          <div id="suppliersListSelectionBar" class="supplier-tx-select-bar hidden" style="margin-bottom:6px;" role="toolbar" aria-label="إجراءات الموردين المحددين">
+            <span id="suppliersSelectedCountLabel" style="font-size:12px;font-weight:700;">تم تحديد 0</span>
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+              <button type="button" onclick="selectAllVisibleSuppliers()" class="mini-action-btn" style="min-height:36px;">تحديد الكل</button>
+              <button type="button" onclick="openSelectedSuppliersMiniReceiptPreview()" class="mini-action-btn image" style="min-height:36px;">إيصال صغير</button>
+              <button type="button" onclick="shareSelectedSuppliersText()" class="mini-action-btn share" style="min-height:36px;">مشاركة</button>
+              <button type="button" onclick="deleteSelectedSuppliersBatch()" class="mini-action-btn delete" style="min-height:36px;">حذف</button>
+              <button type="button" onclick="clearSuppliersListSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
+            </div>
+          </div>
+
+          <!-- جدول الموردين بصفوف مصغرة -->
+          <div id="suppliersListTableSheet" class="thermal-sheet supplier-thermal-sheet">
+            <div class="receipt-half supplier-single-half">
+              <table class="receipt-table suppliers-summary-table" aria-label="جدول حسابات الموردين المصغر">
+                <thead>
+                  <tr>
+                    <th class="col-sups-name">المورد / العميل</th>
+                    <th class="col-sups-credit">له</th>
+                    <th class="col-sups-debit">عليه</th>
+                    <th class="col-sups-bal">الرصيد</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliersListTableBody"></tbody>
+              </table>
+            </div>
+            <div class="sheet-footer">
+              <span>الموردين: <span id="supsFooterCount">0</span></span>
+              <span id="supsFooterDate"></span>
+              <span>الصافي: <span id="supsFooterNetBalance">0</span></span>
+            </div>
+          </div>
 
           <div id="suppliersEmptyState" class="empty-editor-state hidden">
             <p id="suppliersEmptyTitle" style="margin:0 0 6px;font-size:17px;font-weight:700;">لا توجد حسابات موردين مسجلة بعد</p>
@@ -5593,67 +5976,77 @@
           </div>
         </div>
 
-        <!-- أ-2) كشف حساب المورد (جدول واحد من 5 أعمدة والأحدث أولاً) -->
+        <!-- أ-2) شاشة عمليات العميل/المورد (رأس مخفف + إدخال ثابت بأعلى الصفحة + تحديد ومشاركة إيصال صغير) -->
         <div id="supplierLedgerView" class="hidden">
-          <div id="supplierMetaCard" class="note-meta-card">
-            <div class="note-title-row">
-              <button type="button" id="supplierBackToListBtn" onclick="backToSuppliersList()" class="editor-back-btn" aria-label="العودة إلى قائمة الموردين">
-                → الموردين
-              </button>
-              <span id="activeSupplierSerialBadge" class="serial-pill">#1</span>
-              <input type="text" id="supplierNameInput" class="note-title-input" maxlength="120"
-                     oninput="handleSupplierNameInputChange()"
-                     placeholder="اسم المورد..." aria-label="اسم المورد" />
-              <span id="activeSupplierUpdatedLabel" style="font-size:10px;color:var(--text-subtle);white-space:nowrap;flex-shrink:0;"></span>
-              <span id="supplierSaveStatusPill" class="save-status-pill save-status-saved">تم الحفظ تلقائياً</span>
-            </div>
-
-            <div class="note-actions-grid">
-              <button type="button" id="supplierAddTxBtn" onclick="openSupplierTxFormModal(null)" class="action-btn action-btn-new">
-                + عملية
-              </button>
-              <button type="button" onclick="manualSaveActiveSupplier()" class="action-btn action-btn-save">
-                حفظ
-              </button>
-              <button type="button" onclick="createNewSupplierAndOpen(true)" class="action-btn action-btn-copy">
-                + مورد
-              </button>
-              <button type="button" onclick="openActiveSupplierImagePreview()" class="action-btn action-btn-image">
-                صورة HD
-              </button>
-              <button type="button" onclick="shareActiveSupplierStatement()" class="action-btn action-btn-share">
-                مشاركة
-              </button>
-              <button type="button" onclick="requestDeleteActiveSupplier()" class="action-btn action-btn-delete">
-                حذف
-              </button>
-            </div>
-
-            <div class="note-status-strip">
-              <div class="note-mini-pill-group">
-                <button type="button" id="supTxFilter_all" onclick="setSupplierTxFilterMode('all')" class="note-mode-pill is-active">الكل</button>
-                <button type="button" id="supTxFilter_credit" onclick="setSupplierTxFilterMode('credit')" class="note-mode-pill">له</button>
-                <button type="button" id="supTxFilter_debit" onclick="setSupplierTxFilterMode('debit')" class="note-mode-pill">عليه</button>
-                <button type="button" id="supTxFilter_with_photos" onclick="setSupplierTxFilterMode('with_photos')" class="note-mode-pill">بها صور</button>
+          <div id="supplierLedgerStickyTop" class="supplier-sticky-top-wrap">
+            <!-- شريط علوي مختصر بأقل أزرار + ملخص سريع -->
+            <div id="supplierMetaCard" class="supplier-compact-header-card">
+              <div class="sup-top-bar-row">
+                <button type="button" id="supplierBackToListBtn" onclick="backToSuppliersList()" class="editor-back-btn" aria-label="العودة إلى قائمة الموردين">
+                  → الموردين
+                </button>
+                <span id="activeSupplierSerialBadge" class="serial-pill">#1</span>
+                <input type="text" id="supplierNameInput" class="note-title-input" maxlength="120"
+                       oninput="handleSupplierNameInputChange()"
+                       placeholder="اسم المورد أو العميل..." aria-label="اسم المورد" />
+                <span id="supplierSaveStatusPill" class="save-status-pill save-status-saved" style="display:none;">تم الحفظ</span>
+                <button type="button" id="editorPinSupplierBtn" onclick="toggleActiveSupplierPinned()" class="sup-top-icon-btn" title="تثبيت الحساب" aria-label="تثبيت">☆</button>
+                <button type="button" id="supLedgerSelectToggleBtn" onclick="toggleSupplierTxSelectionMode()" class="sup-top-icon-btn" title="تحديد عمليات ومشاركتها كإيصال صغير">تحديد</button>
+                <button type="button" id="supLedgerShareImageBtn" onclick="openActiveSupplierImagePreview()" class="sup-top-icon-btn" title="كشف الحساب كامل HD">كشف</button>
+                <button type="button" id="supLedgerDeleteBtn" onclick="requestDeleteActiveSupplier()" class="sup-top-icon-btn is-danger" title="حذف الحساب" aria-label="حذف">🗑</button>
               </div>
-              <div class="note-mini-pill-group">
-                <button type="button" id="editorPinSupplierBtn" onclick="toggleActiveSupplierPinned()" class="note-mode-pill">☆ تثبيت</button>
+
+              <div class="sup-summary-filter-row">
+                <div class="sup-inline-summary-nums" aria-label="ملخص الرصيد">
+                  <span>له: <strong id="supSummaryCreditVal" class="is-credit">0</strong></span>
+                  <span>عليه: <strong id="supSummaryDebitVal" class="is-debit">0</strong></span>
+                  <span>الرصيد: <strong id="supSummaryBalanceVal" class="is-settled">0</strong></span>
+                </div>
+                <div class="sup-mini-tools-group">
+                  <button type="button" id="supTxFilter_all" onclick="setSupplierTxFilterMode('all')" class="note-mode-pill is-active">الكل</button>
+                  <button type="button" id="supTxFilter_credit" onclick="setSupplierTxFilterMode('credit')" class="note-mode-pill">له</button>
+                  <button type="button" id="supTxFilter_debit" onclick="setSupplierTxFilterMode('debit')" class="note-mode-pill">عليه</button>
+                  <button type="button" id="supTxFilter_with_photos" onclick="setSupplierTxFilterMode('with_photos')" class="note-mode-pill">صور</button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="supplier-balance-summary-bar" aria-label="ملخص رصيد المورد">
-            <div class="sup-bal-tile">
-              <span class="sup-bal-tile-label">إجمالي له</span>
-              <span id="supSummaryCreditVal" class="sup-bal-tile-val is-credit">0</span>
+            <!-- مربعات الإدخال وأزرار الإضافة ثابتة في أعلى الصفحة (بدلاً من الشاشة المنبثقة) -->
+            <div id="supplierInlineEntryCard" class="supplier-inline-entry-card" aria-label="إدخال عملية جديدة">
+              <div id="supInlineEditingBanner" class="sup-inline-edit-banner hidden">
+                <span>وضع تعديل العملية المحددة</span>
+                <button type="button" onclick="resetSupplierInlineForm(false)" class="mini-action-btn" style="min-height:26px;padding:1px 8px;">إلغاء التعديل</button>
+              </div>
+              <div class="sup-inline-grid-row">
+                <input type="text" id="supInlineAmountInput" inputmode="decimal" class="sup-inline-input"
+                       style="flex:1.1;" placeholder="المبلغ..." aria-label="مبلغ العملية" />
+                <div class="sup-inline-type-pair" role="group" aria-label="نوع العملية">
+                  <button type="button" id="supInlineTypeBtn_credit" onclick="setSupplierInlineType('credit')" class="sup-inline-type-btn is-credit is-active">له</button>
+                  <button type="button" id="supInlineTypeBtn_debit" onclick="setSupplierInlineType('debit')" class="sup-inline-type-btn is-debit">عليه</button>
+                </div>
+                <input type="date" id="supInlineDateInput" class="sup-inline-input" style="flex:0.95;font-size:11.5px;padding:2px 5px;" aria-label="تاريخ العملية" />
+              </div>
+              <div class="sup-inline-grid-row">
+                <input type="text" id="supInlineDetailsInput" class="sup-inline-input"
+                       style="flex:1;" placeholder="تفاصيل العملية..." aria-label="تفاصيل العملية" />
+                <button type="button" onclick="pickSupplierPhotosFromGallery('inline')" class="sup-inline-photo-btn" title="إضافة صورة فاتورة" aria-label="إضافة صورة">+ صورة</button>
+                <button type="button" onclick="captureSupplierPhotoForTx('inline')" class="sup-inline-photo-btn" title="تصوير فاتورة" aria-label="تصوير">📷</button>
+                <button type="button" onclick="openSupplierLinkExistingInvoicesModal('inline')" class="sup-inline-photo-btn" title="اختيار من المحفوظة" aria-label="من المحفوظة">📁</button>
+                <button type="button" id="supInlineSaveBtn" onclick="saveSupplierInlineEntry()" class="sup-inline-submit-btn">+ إضافة</button>
+              </div>
+              <div id="supInlinePhotosPreview" class="sup-form-photos-preview hidden" style="margin-top:2px;"></div>
             </div>
-            <div class="sup-bal-tile">
-              <span class="sup-bal-tile-label">إجمالي عليه</span>
-              <span id="supSummaryDebitVal" class="sup-bal-tile-val is-debit">0</span>
-            </div>
-            <div class="sup-bal-tile">
-              <span class="sup-bal-tile-label">الرصيد الحالي</span>
-              <span id="supSummaryBalanceVal" class="sup-bal-tile-val is-settled">0</span>
+
+            <!-- شريط تحديد العمليات ومشاركة إيصال صغير -->
+            <div id="supplierTxSelectionBar" class="supplier-tx-select-bar hidden" role="toolbar" aria-label="إجراءات العمليات المحددة">
+              <span id="supTxSelectedCountLabel" style="font-size:12px;font-weight:700;">تم تحديد 0 عملية</span>
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                <button type="button" onclick="selectAllVisibleSupplierTxs()" class="mini-action-btn" style="min-height:36px;">تحديد الكل</button>
+                <button type="button" onclick="openSelectedSupplierMiniReceiptPreview()" class="mini-action-btn image" style="min-height:36px;">إيصال صغير</button>
+                <button type="button" onclick="shareSelectedSupplierTxText()" class="mini-action-btn share" style="min-height:36px;">مشاركة نص</button>
+                <button type="button" onclick="deleteSelectedSupplierTxs()" class="mini-action-btn delete" style="min-height:36px;">حذف</button>
+                <button type="button" onclick="clearSupplierTxSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
+              </div>
             </div>
           </div>
 
@@ -5675,13 +6068,7 @@
             </div>
 
             <div id="supplierLedgerEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
-              لا توجد عمليات مسجلة لهذا المورد بعد.
-            </div>
-
-            <div style="padding:8px 10px;border-top:1px dashed var(--border);display:flex;justify-content:center;">
-              <button type="button" onclick="openSupplierTxFormModal(null)" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 18px;">
-                + إضافة عملية جديدة للمورد
-              </button>
+              لا توجد عمليات مسجلة لهذا المورد بعد. أدخل المبلغ والتفاصيل بالأعلى واضغط إضافة.
             </div>
 
             <div class="sheet-footer">
@@ -9661,6 +10048,7 @@
       const paperMm = (requestedPaperMm === 58 || requestedPaperMm === 80)
         ? setPreferredPaperWidthMm(requestedPaperMm)
         : getPreferredPaperWidthMm();
+      window.currentPreviewSupplierMiniOptions = null;
       window.currentPreviewSupplierObject = null;
       currentPreviewNoteObject = note;
       currentPreviewPaperMm = paperMm;
@@ -9680,6 +10068,10 @@
     }
 
     async function switchImagePreviewPaperWidth(paperMm) {
+      if (window.currentPreviewSupplierMiniOptions && typeof openSupplierMiniReceiptPreview === "function") {
+        await openSupplierMiniReceiptPreview(window.currentPreviewSupplierMiniOptions, paperMm);
+        return;
+      }
       if (window.currentPreviewSupplierObject && typeof openSupplierImagePreview === "function") {
         await openSupplierImagePreview(window.currentPreviewSupplierObject, paperMm);
         return;
@@ -14070,11 +14462,6 @@
         hideInlineWordBar();
         return true;
       }
-      const supTxFormBackdrop = document.getElementById("supplierTxFormModalBackdrop");
-      if (supTxFormBackdrop && !supTxFormBackdrop.classList.contains("hidden")) {
-        if (typeof closeSupplierTxFormModal === "function") closeSupplierTxFormModal();
-        return true;
-      }
       const supTxGalBackdrop = document.getElementById("supplierTxGalleryModalBackdrop");
       if (supTxGalBackdrop && !supTxGalBackdrop.classList.contains("hidden")) {
         if (typeof closeSupplierTxGalleryModal === "function") closeSupplierTxGalleryModal();
@@ -14093,6 +14480,16 @@
         return true;
       }
       if (currentView === "invoices") {
+        if (typeof supplierTxSelectionMode !== "undefined" && supplierTxSelectionMode &&
+            typeof clearSupplierTxSelectionMode === "function") {
+          clearSupplierTxSelectionMode();
+          return true;
+        }
+        if (typeof suppliersListSelectionMode !== "undefined" && suppliersListSelectionMode &&
+            typeof clearSuppliersListSelectionMode === "function") {
+          clearSuppliersListSelectionMode();
+          return true;
+        }
         if (typeof invoicesSectionTab !== "undefined" && invoicesSectionTab === "accounts" &&
             typeof supplierSubView !== "undefined" && supplierSubView === "ledger" &&
             typeof backToSuppliersList === "function") {
@@ -14119,6 +14516,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         clearEditorRowSelectionMode();
+        if (typeof clearSupplierTxSelectionMode === "function") clearSupplierTxSelectionMode();
+        if (typeof clearSuppliersListSelectionMode === "function") clearSuppliersListSelectionMode();
         hideInlineWordBar();
         closeSuggestionEditModal();
         closeVariantModal();
@@ -14132,7 +14531,6 @@
         closeBackupModal();
         closeCopyPasteModal();
         closeSmartSearchPanel();
-        if (typeof closeSupplierTxFormModal === "function") closeSupplierTxFormModal();
         if (typeof closeSupplierTxGalleryModal === "function") closeSupplierTxGalleryModal();
         if (typeof closeLinkExistingInvoicesModal === "function") closeLinkExistingInvoicesModal();
         if (typeof closeInvoiceCropModal === "function") closeInvoiceCropModal();
