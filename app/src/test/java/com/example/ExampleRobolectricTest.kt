@@ -748,6 +748,13 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("id=\"fiInlineDetailsInput\""))
     assertTrue(html.contains("id=\"fiInlineUnitPricePreview\""))
     assertTrue(html.contains("id=\"freeInvoiceTableBody\""))
+    assertTrue(html.contains("fi-quick-entry-card"))
+    assertTrue(html.contains("fi-ledger-table"))
+    assertTrue(html.contains("fi-grand-total-banner"))
+    assertTrue(html.contains("<th class=\"col-fi-total\">الإجمالي</th>"))
+    assertTrue(html.contains("<th class=\"col-fi-qty\">الكمية</th>"))
+    assertTrue(html.contains("<th class=\"col-fi-details\">اسم الصنف</th>"))
+    assertTrue(html.contains("<th class=\"col-fi-unit\">السعر</th>"))
     assertTrue(html.contains("freeInvoices"))
     assertTrue(html.contains("lastFreeInvoiceSerialNumber"))
 

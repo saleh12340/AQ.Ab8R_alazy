@@ -792,15 +792,36 @@ function initFreeInvoiceInlineListeners() {
     el.addEventListener("input", updateFreeInvoiceUnitPricePreview);
   });
 
-  [totalInput, qtyInput, detInput].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("keydown", (e) => {
+  if (totalInput) {
+    totalInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (qtyInput) {
+          qtyInput.focus();
+          if (typeof qtyInput.select === "function") qtyInput.select();
+        } else {
+          saveFreeInvoiceInlineItem();
+        }
+      }
+    });
+  }
+  if (qtyInput) {
+    qtyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (detInput) detInput.focus();
+        else saveFreeInvoiceInlineItem();
+      }
+    });
+  }
+  if (detInput) {
+    detInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         saveFreeInvoiceInlineItem();
       }
     });
-  });
+  }
 }
 
 function resetFreeInvoiceInlineForm(focusTotal = false) {
@@ -991,12 +1012,12 @@ function renderFreeInvoiceEditor() {
       : `<span class="sup-tx-details-txt is-muted">—</span>`;
 
     tr.innerHTML = `
-      <td class="col-fi-details">${detHtml}</td>
-      <td class="col-fi-qty">${escapeHtml(formatFreeInvoiceQty(item.qty))}</td>
-      <td class="col-fi-unit">
-        <span class="fi-unit-pill">${unitPrice > 0 ? escapeHtml(formatFreeInvoiceMoney(unitPrice, 3)) : "—"}</span>
-      </td>
       <td class="col-fi-total">${escapeHtml(formatFreeInvoiceMoney(item.total))}</td>
+      <td class="col-fi-qty">${escapeHtml(formatFreeInvoiceQty(item.qty))}</td>
+      <td class="col-fi-details">${detHtml}</td>
+      <td class="col-fi-unit">
+        <span class="fi-unit-pill">${unitPrice > 0 ? escapeHtml(formatFreeInvoiceMoney(unitPrice, 2)) : "—"}</span>
+      </td>
     `;
 
     let pressTimer = null;
@@ -1316,10 +1337,10 @@ async function generateHdFreeInvoicePng(inv, subsetItems = null, requestedPaperM
   const totals = computeFreeInvoiceTotals(inv);
   const rows = Array.isArray(subsetItems) && subsetItems.length > 0 ? subsetItems : totals.rowsNewestFirst;
 
-  const colDetW = Math.round(CONTENT_W * 0.36);
-  const colQtyW = Math.round(CONTENT_W * 0.16);
-  const colUnitW = Math.round(CONTENT_W * 0.23);
-  const colTotW = Math.max(58, CONTENT_W - colDetW - colQtyW - colUnitW);
+  const colTotW = Math.round(CONTENT_W * 0.23);
+  const colQtyW = Math.round(CONTENT_W * 0.14);
+  const colDetW = Math.round(CONTENT_W * 0.40);
+  const colUnitW = Math.max(58, CONTENT_W - colTotW - colQtyW - colDetW);
 
   const rowFont = is80 ? 13 : 11;
   const headFont = is80 ? 12 : 10;
@@ -1377,10 +1398,10 @@ async function generateHdFreeInvoicePng(inv, subsetItems = null, requestedPaperM
 
   const rightEdge = SIDE_PAD + CONTENT_W;
   const cols = [
-    { label: "التفاصيل", xRight: rightEdge, w: colDetW },
-    { label: "الكمية", xRight: rightEdge - colDetW, w: colQtyW },
-    { label: "سعر الوحدة", xRight: rightEdge - colDetW - colQtyW, w: colUnitW },
-    { label: "الإجمالي", xRight: rightEdge - colDetW - colQtyW - colUnitW, w: colTotW }
+    { label: "الإجمالي", xRight: rightEdge, w: colTotW },
+    { label: "الكمية", xRight: rightEdge - colTotW, w: colQtyW },
+    { label: "اسم الصنف", xRight: rightEdge - colTotW - colQtyW, w: colDetW },
+    { label: "السعر", xRight: rightEdge - colTotW - colQtyW - colDetW, w: colUnitW }
   ];
 
   ctx.fillStyle = "#f1f5f9";
@@ -1417,17 +1438,20 @@ async function generateHdFreeInvoicePng(inv, subsetItems = null, requestedPaperM
 
       const midY = y + item.rowH / 2 + 4;
       ctx.font = `700 ${rowFont}px ${FONT_FAMILY}`;
+
+      ctx.fillStyle = "#15803d";
+      ctx.fillText(formatFreeInvoiceMoney(item.tot), cols[0].xRight - cols[0].w / 2, midY);
+
       ctx.fillStyle = "#0f172a";
+      ctx.fillText(formatFreeInvoiceQty(item.qty), cols[1].xRight - cols[1].w / 2, midY);
 
       const startDetY = y + (item.rowH - item.detLines.length * lineH) / 2 + lineH - 2;
       item.detLines.forEach((ln, li) => {
-        ctx.fillText(ln, cols[0].xRight - cols[0].w / 2, startDetY + li * lineH);
+        ctx.fillText(ln, cols[2].xRight - cols[2].w / 2, startDetY + li * lineH);
       });
-      ctx.fillText(formatFreeInvoiceQty(item.qty), cols[1].xRight - cols[1].w / 2, midY);
-      ctx.fillStyle = "#0d7a5f";
-      ctx.fillText(item.unit > 0 ? formatFreeInvoiceMoney(item.unit, 3) : "—", cols[2].xRight - cols[2].w / 2, midY);
-      ctx.fillStyle = "#0f172a";
-      ctx.fillText(formatFreeInvoiceMoney(item.tot), cols[3].xRight - cols[3].w / 2, midY);
+
+      ctx.fillStyle = "#334155";
+      ctx.fillText(item.unit > 0 ? formatFreeInvoiceMoney(item.unit, 2) : "—", cols[3].xRight - cols[3].w / 2, midY);
       y += item.rowH;
     });
   }

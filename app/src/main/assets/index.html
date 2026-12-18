@@ -4868,7 +4868,7 @@
       color: #be123c;
     }
 
-    /* ---------------- الفواتير الحرة (جدول مصغر + سعر وحدة مستنتج تلقائياً) ---------------- */
+    /* ---------------- الفواتير الحرة (مستوحى من تصميم الإدخال السريع + سعر وحدة مستنتج) ---------------- */
     .col-fi-list-name {
       width: 46%;
       text-align: right;
@@ -4899,24 +4899,199 @@
       padding: 6px 4px !important;
     }
 
-    .col-fi-details {
-      width: 37%;
-      text-align: right;
-      padding: 5px 5px !important;
-      word-break: break-word;
+    /* بطاقة الإدخال السريع الخضراء الثابتة */
+    .fi-quick-entry-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 13px;
+      padding: 7px 8px;
+      box-shadow: 0 2px 8px rgba(21, 128, 61, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fi-quick-entry-card.is-editing {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.14);
+    }
+
+    .fi-quick-entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fi-quick-entry-title {
       font-size: 11.5px;
+      font-weight: 800;
+      color: #14532d;
+      white-space: nowrap;
+    }
+
+    .fi-quick-fields-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.62fr 1.35fr;
+      gap: 5px;
+      align-items: end;
+      min-width: 0;
+    }
+
+    .fi-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .fi-field-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #166534;
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fi-field-input {
+      width: 100%;
+      height: 38px;
+      padding: 4px 7px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      min-width: 0;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fi-field-input:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.16);
+    }
+
+    .fi-field-input.is-num {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fi-quick-submit-btn {
+      width: 100%;
+      min-height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #15803d 0%, #0d7a5f 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .fi-quick-submit-btn:active {
+      transform: scale(0.99);
+      filter: brightness(0.95);
+    }
+
+    .fi-quick-entry-card.is-editing .fi-quick-submit-btn {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.24);
+    }
+
+    .fi-inline-unit-preview {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 22px;
+      max-width: 55%;
+      background: rgba(13, 122, 95, 0.1);
+      border: 1px dashed rgba(13, 122, 95, 0.45);
+      border-radius: 999px;
+      color: #065f46;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fi-inline-unit-preview.has-value {
+      background: #dcfce7;
+      border-style: solid;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* أعمدة جدول الفاتورة الحرة (مطابقة لترتيب الصورة: الإجمالي | الكمية | اسم الصنف | السعر) */
+    .fi-ledger-table {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .fi-ledger-table th,
+    .fi-ledger-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 3px;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fi-ledger-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 3px;
+      white-space: nowrap;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    .col-fi-total {
+      width: 24%;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #15803d;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding: 6px 3px !important;
     }
 
     .col-fi-qty {
       width: 13%;
       text-align: center;
-      font-weight: 700;
-      font-size: 11.5px;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #0f172a;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 5px 2px !important;
+      padding: 6px 2px !important;
+    }
+
+    .col-fi-details {
+      width: 39%;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 6px 6px !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .col-fi-unit {
@@ -4924,56 +5099,71 @@
       text-align: center;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 5px 2px !important;
-    }
-
-    .col-fi-total {
-      width: 26%;
-      text-align: center;
-      font-weight: 800;
-      font-size: 11.5px;
-      color: #065f46;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 5px 3px !important;
+      padding: 6px 2px !important;
     }
 
     .fi-unit-pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
-      vertical-align: middle;
-      background: rgba(13, 122, 95, 0.1);
-      color: #0d7a5f;
-      border: 1px solid rgba(13, 122, 95, 0.22);
-      border-radius: 999px;
-      padding: 1px 4px;
-      font-size: 10.5px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 2px 5px;
+      font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
-    .fi-inline-unit-preview {
-      height: 36px;
-      flex: 0.9;
-      min-width: 0;
-      display: inline-flex;
+    .fi-summary-footer {
+      border-top: 1.5px dashed #cbd5e1;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--card);
+    }
+
+    .fi-summary-meta-row {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      background: rgba(13, 122, 95, 0.08);
-      border: 1px dashed rgba(13, 122, 95, 0.45);
-      border-radius: 8px;
-      color: var(--brand-dark);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 5px;
-      white-space: nowrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
       font-variant-numeric: tabular-nums;
+    }
+
+    .fi-grand-total-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      border: 1.5px solid #86efac;
+      min-width: 0;
+    }
+
+    .fi-grand-total-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #14532d;
+      white-space: nowrap;
+    }
+
+    .fi-grand-total-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: #15803d;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -4983,30 +5173,120 @@
       background: rgba(217, 119, 6, 0.13) !important;
     }
 
-    body.theme-dark .col-fi-total {
-      color: #6ee7b7;
+    body.theme-dark .fi-quick-entry-card {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.45);
     }
 
-    body.theme-dark .fi-unit-pill {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.35);
+    body.theme-dark .fi-quick-entry-card.is-editing {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    body.theme-dark .fi-quick-entry-title,
+    body.theme-dark .fi-field-label {
       color: #a7f3d0;
     }
 
+    body.theme-dark .fi-field-input {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
     body.theme-dark .fi-inline-unit-preview {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
       color: #6ee7b7;
     }
 
+    body.theme-dark .fi-ledger-table th {
+      background: #1e293b;
+      color: #f1f5f9;
+      border-bottom-color: #334155;
+    }
+
+    body.theme-dark .fi-ledger-table td {
+      border-bottom-color: #1e293b;
+    }
+
+    body.theme-dark .col-fi-total {
+      color: #4ade80;
+    }
+
+    body.theme-dark .col-fi-qty,
+    body.theme-dark .col-fi-details {
+      color: #f1f5f9;
+    }
+
+    body.theme-dark .fi-unit-pill {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    body.theme-dark .fi-summary-footer {
+      border-top-color: #334155;
+    }
+
+    body.theme-dark .fi-grand-total-banner {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.72) 0%, rgba(20, 83, 45, 0.72) 100%);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    body.theme-dark .fi-grand-total-label {
+      color: #d1fae5;
+    }
+
+    body.theme-dark .fi-grand-total-value {
+      color: #4ade80;
+    }
+
+    body.theme-dark.receipt-always-white .fi-ledger-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-bottom-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .fi-ledger-table td {
+      border-bottom-color: #e2e8f0;
+    }
+
     body.theme-dark.receipt-always-white .col-fi-total {
-      color: #065f46;
+      color: #15803d;
+    }
+
+    body.theme-dark.receipt-always-white .col-fi-qty,
+    body.theme-dark.receipt-always-white .col-fi-details {
+      color: #0f172a;
     }
 
     body.theme-dark.receipt-always-white .fi-unit-pill {
-      background: rgba(13, 122, 95, 0.1);
-      border-color: rgba(13, 122, 95, 0.25);
-      color: #0d7a5f;
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #334155;
+    }
+
+    body.theme-dark.receipt-always-white .fi-summary-footer {
+      background: #ffffff;
+      border-top-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .fi-summary-meta-row {
+      color: #334155;
+    }
+
+    body.theme-dark.receipt-always-white .fi-grand-total-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      border-color: #86efac;
+    }
+
+    body.theme-dark.receipt-always-white .fi-grand-total-label {
+      color: #14532d;
+    }
+
+    body.theme-dark.receipt-always-white .fi-grand-total-value {
+      color: #15803d;
     }
 
     /* ---------------- الشاشة الرئيسية الجامعة لجميع التبويبات (مضغوطة وملائمة لشاشة واحدة) ---------------- */
@@ -6979,24 +7259,34 @@
               </div>
             </div>
 
-            <!-- نموذج الإدخال الثابت في أعلى الصفحة -->
-            <div id="freeInvoiceInlineEntryCard" class="supplier-inline-entry-card" aria-label="إضافة بند للفاتورة الحرة">
+            <!-- بطاقة الإدخال السريع الخضراء الثابتة (مستوحاة من الصورة) -->
+            <div id="freeInvoiceInlineEntryCard" class="fi-quick-entry-card" aria-label="إدخال سريع للأصناف">
               <div id="fiInlineEditingBanner" class="sup-inline-edit-banner hidden">
                 <span>وضع تعديل البند المحدد</span>
                 <button type="button" onclick="resetFreeInvoiceInlineForm(false)" class="mini-action-btn" style="min-height:26px;padding:1px 8px;">إلغاء التعديل</button>
               </div>
-              <div class="sup-inline-grid-row">
-                <input type="text" id="fiInlineTotalInput" inputmode="decimal" class="sup-inline-input"
-                       style="flex:1.1;" placeholder="القيمة الإجمالية..." aria-label="القيمة الإجمالية" />
-                <input type="text" id="fiInlineQtyInput" inputmode="decimal" class="sup-inline-input"
-                       style="flex:0.7;" placeholder="الكمية (1)" aria-label="الكمية" />
+              <div class="fi-quick-entry-head">
+                <span class="fi-quick-entry-title">⚡ إدخال سريع للأصناف</span>
                 <span id="fiInlineUnitPricePreview" class="fi-inline-unit-preview" aria-live="polite">الوحدة: —</span>
               </div>
-              <div class="sup-inline-grid-row">
-                <input type="text" id="fiInlineDetailsInput" class="sup-inline-input"
-                       style="flex:1;" placeholder="التفاصيل..." aria-label="التفاصيل" />
-                <button type="button" id="fiInlineSaveBtn" onclick="saveFreeInvoiceInlineItem()" class="sup-inline-submit-btn">+ إضافة</button>
+              <div class="fi-quick-fields-grid">
+                <label class="fi-field-group">
+                  <span class="fi-field-label">الإجمالي *</span>
+                  <input type="text" id="fiInlineTotalInput" inputmode="decimal" class="fi-field-input is-num"
+                         placeholder="0" aria-label="القيمة الإجمالية" />
+                </label>
+                <label class="fi-field-group">
+                  <span class="fi-field-label">الكمية *</span>
+                  <input type="text" id="fiInlineQtyInput" inputmode="decimal" class="fi-field-input is-num"
+                         placeholder="1" aria-label="الكمية" />
+                </label>
+                <label class="fi-field-group">
+                  <span class="fi-field-label">اسم الصنف</span>
+                  <input type="text" id="fiInlineDetailsInput" class="fi-field-input"
+                         placeholder="اسم الصنف..." aria-label="اسم الصنف أو التفاصيل" />
+                </label>
               </div>
+              <button type="button" id="fiInlineSaveBtn" onclick="saveFreeInvoiceInlineItem()" class="fi-quick-submit-btn">+ إضافة</button>
             </div>
 
             <!-- شريط تحديد البنود -->
@@ -7012,16 +7302,16 @@
             </div>
           </div>
 
-          <!-- جدول الفاتورة الحرة: 4 أعمدة (التفاصيل | الكمية | سعر الوحدة | القيمة الإجمالية) -->
+          <!-- جدول الفاتورة الحرة (مطابق لترتيب الصورة: الإجمالي | الكمية | اسم الصنف | السعر) -->
           <div class="thermal-sheet supplier-thermal-sheet">
             <div class="receipt-half supplier-single-half">
-              <table class="receipt-table supplier-ledger-table" aria-label="جدول بنود الفاتورة الحرة">
+              <table class="fi-ledger-table" aria-label="جدول بنود الفاتورة الحرة">
                 <thead>
                   <tr>
-                    <th class="col-fi-details">التفاصيل</th>
-                    <th class="col-fi-qty">الكمية</th>
-                    <th class="col-fi-unit">سعر الوحدة</th>
                     <th class="col-fi-total">الإجمالي</th>
+                    <th class="col-fi-qty">الكمية</th>
+                    <th class="col-fi-details">اسم الصنف</th>
+                    <th class="col-fi-unit">السعر</th>
                   </tr>
                 </thead>
                 <tbody id="freeInvoiceTableBody"></tbody>
@@ -7029,13 +7319,18 @@
             </div>
 
             <div id="freeInvoiceEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
-              لا توجد بنود في هذه الفاتورة بعد. أدخل القيمة الإجمالية والكمية والتفاصيل بالأعلى ليُحسب سعر الوحدة تلقائياً.
+              لا توجد بنود في هذه الفاتورة بعد. أدخل الإجمالي والكمية واسم الصنف بالأعلى ليُحسب سعر الوحدة تلقائياً.
             </div>
 
-            <div class="sheet-footer">
-              <span>البنود: <span id="fiFooterItemsCount">0</span></span>
-              <span>الكمية: <span id="fiFooterTotalQty">0</span></span>
-              <span>الإجمالي: <span id="fiFooterTotalAmount">0</span></span>
+            <div class="fi-summary-footer">
+              <div class="fi-summary-meta-row">
+                <span>عدد الأصناف: <strong id="fiFooterItemsCount">0</strong></span>
+                <span>إجمالي الكمية: <strong id="fiFooterTotalQty">0</strong></span>
+              </div>
+              <div class="fi-grand-total-banner">
+                <span class="fi-grand-total-label">المبلغ الإجمالي:</span>
+                <span id="fiFooterTotalAmount" class="fi-grand-total-value">0</span>
+              </div>
             </div>
           </div>
         </div>
