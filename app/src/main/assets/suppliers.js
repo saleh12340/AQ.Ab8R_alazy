@@ -420,6 +420,9 @@ function updateSuppliersCountBadges() {
   if (galTabBadge && typeof allInvoices !== "undefined") {
     galTabBadge.textContent = String(allInvoices.length);
   }
+  if (typeof renderHomeDashboard === "function") {
+    renderHomeDashboard();
+  }
 }
 
 function removeDeletedInvoiceFromSuppliers(invoiceId) {

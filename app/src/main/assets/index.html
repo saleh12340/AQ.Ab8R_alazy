@@ -5261,8 +5261,8 @@
 
     .home-tile-quick-btn {
       align-self: flex-start;
-      min-height: 30px;
-      padding: 2px 10px;
+      min-height: 36px;
+      padding: 4px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #f8fafc;
@@ -6111,7 +6111,7 @@
               </svg>
             </div>
             <div style="min-width:0;">
-              <h1 class="home-hero-title">نواقص بقالة العزي</h1>
+              <h1 id="homeHeroStoreTitle" class="home-hero-title">نواقص بقالة العزي</h1>
               <p id="homeGreetingDate" class="home-hero-subtitle">لوحة التحكم السريعة</p>
             </div>
           </div>
@@ -7273,10 +7273,14 @@
         const supCount = (typeof suppliersLoaded !== "undefined" && suppliersLoaded && typeof supplierAccounts !== "undefined")
           ? supplierAccounts.length
           : (existing ? (Number(existing.suppliersCount) || 0) : 0);
+        const fiCount = (typeof freeInvoicesLoaded !== "undefined" && freeInvoicesLoaded && typeof freeInvoices !== "undefined")
+          ? freeInvoices.length
+          : (existing ? (Number(existing.freeInvoicesCount) || 0) : 0);
         const snap = {
           notesCount: allNotes.length,
           invoicesCount: invCount,
           suppliersCount: supCount,
+          freeInvoicesCount: fiCount,
           lastSerialNumber: lastSerialNumber,
           activeNoteId: activeNoteId || "",
           activeNote: note ? normalizeLoadedNote(note) : null
@@ -7996,6 +8000,17 @@
           if (warmNavInv && warmSnap.suppliersCount !== undefined) {
             warmNavInv.textContent = String(Number(warmSnap.suppliersCount) || 0);
           }
+          if (typeof renderHomeDashboard === "function") renderHomeDashboard();
+          const warmSupCount = String(Number(warmSnap.suppliersCount) || 0);
+          const warmFiCount = String(Number(warmSnap.freeInvoicesCount) || 0);
+          const warmInvCount = String(Number(warmSnap.invoicesCount) || 0);
+          const wSet = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+          wSet("homeKpiSuppliers", warmSupCount);
+          wSet("homeCardSuppliersCount", warmSupCount);
+          wSet("homeKpiFreeInv", warmFiCount);
+          wSet("homeCardFreeInvCount", warmFiCount);
+          wSet("homeKpiPhotos", warmInvCount);
+          wSet("homeCardPhotosCount", warmInvCount);
           notifyNativeAppReady();
         } catch (_) {}
       }
@@ -9203,6 +9218,11 @@
     }
 
     function renderHomeDashboard() {
+      const heroTitleEl = document.getElementById("homeHeroStoreTitle");
+      if (heroTitleEl && typeof getEffectiveStoreName === "function") {
+        const sName = getEffectiveStoreName();
+        heroTitleEl.textContent = sName.startsWith("نواقص") ? sName : `نواقص ${sName}`;
+      }
       const greetingEl = document.getElementById("homeGreetingDate");
       if (greetingEl) {
         const now = new Date();
@@ -15560,6 +15580,9 @@
           if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
           else if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
           invoicesRenderDirty = false;
+        }
+        if (typeof renderHomeDashboard === "function") {
+          renderHomeDashboard();
         }
         closeBackupModal();
         showToast(`تمت استعادة ${finalNotes.length} ملاحظة و${finalInvoices.length} فاتورة و${finalSuppliers.length} مورد و${finalFreeInvoices.length} فاتورة حرة بنجاح`);

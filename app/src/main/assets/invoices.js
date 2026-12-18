@@ -333,6 +333,10 @@ function updateInvoicesCountBadges(overrideCount = null) {
     }
   }
   if (headerBadge) headerBadge.textContent = countStr;
+  const homePhotoKpi = document.getElementById("homeKpiPhotos");
+  const homePhotoCard = document.getElementById("homeCardPhotosCount");
+  if (homePhotoKpi) homePhotoKpi.textContent = countStr;
+  if (homePhotoCard) homePhotoCard.textContent = countStr;
   if (countLabel) {
     const sortDesc = invoicesSortMode === "oldest"
       ? "الأقدم أولاً"

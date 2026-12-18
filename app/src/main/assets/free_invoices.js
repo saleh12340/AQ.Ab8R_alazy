@@ -262,6 +262,9 @@ function updateFreeInvoicesCountBadges() {
   if (tabBadge) {
     tabBadge.textContent = String(freeInvoices.length);
   }
+  if (typeof renderHomeDashboard === "function") {
+    renderHomeDashboard();
+  }
 }
 
 /* ---------------- عرض قسم الفواتير الحرة ---------------- */
