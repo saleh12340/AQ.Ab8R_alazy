@@ -715,4 +715,66 @@ class ExampleRobolectricTest {
     assertTrue(invoicesJs.contains("setPendingExternalInvoiceTarget"))
     assertTrue(invoicesJs.contains("removeDeletedInvoiceFromSuppliers"))
   }
+
+  @Test
+  fun `free invoices and unified home hub dashboard exist and load via WebViewAssetLoader`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val assets = context.assets.list("")?.toSet().orEmpty()
+    assertTrue("free_invoices.js missing from assets", assets.contains("free_invoices.js"))
+
+    val assetLoader =
+      WebViewAssetLoader.Builder()
+        .setDomain("appassets.androidplatform.net")
+        .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(context))
+        .build()
+    val freeInvJsResponse =
+      assetLoader.shouldInterceptRequest(Uri.parse("https://appassets.androidplatform.net/free_invoices.js"))
+    assertNotNull("WebViewAssetLoader must serve free_invoices.js", freeInvJsResponse)
+    assertNotNull(freeInvJsResponse?.data)
+
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val freeInvJs = context.assets.open("free_invoices.js").bufferedReader().use { it.readText() }
+    val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
+
+    // Free Invoice tab, sticky inline form, inferred unit price, backup integration
+    assertTrue(html.contains("./free_invoices.js"))
+    assertTrue(swJs.contains("./free_invoices.js"))
+    assertTrue(html.contains("id=\"supSectionTab_free_invoices\""))
+    assertTrue(html.contains("id=\"supTabFreeInvoicesCount\""))
+    assertTrue(html.contains("id=\"freeInvoicesSection\""))
+    assertTrue(html.contains("id=\"freeInvoiceInlineEntryCard\""))
+    assertTrue(html.contains("id=\"fiInlineTotalInput\""))
+    assertTrue(html.contains("id=\"fiInlineQtyInput\""))
+    assertTrue(html.contains("id=\"fiInlineDetailsInput\""))
+    assertTrue(html.contains("id=\"fiInlineUnitPricePreview\""))
+    assertTrue(html.contains("id=\"freeInvoiceTableBody\""))
+    assertTrue(html.contains("freeInvoices"))
+    assertTrue(html.contains("lastFreeInvoiceSerialNumber"))
+
+    assertTrue(freeInvJs.contains("computeFreeInvoiceUnitPrice"))
+    assertTrue(freeInvJs.contains("generateHdFreeInvoicePng"))
+    assertFalse("Avoid ctx.roundRect in free_invoices.js for WebView compatibility", freeInvJs.contains("roundRect("))
+
+    // Unified Home Hub dashboard & 3-tab bottom navigation
+    assertTrue(html.contains("id=\"homeView\""))
+    assertTrue(html.contains("id=\"navHomeBtn\""))
+    assertTrue(html.contains("id=\"homeKpiNotes\""))
+    assertTrue(html.contains("id=\"homeKpiSuppliers\""))
+    assertTrue(html.contains("id=\"homeKpiFreeInv\""))
+    assertTrue(html.contains("id=\"homeKpiPhotos\""))
+    assertTrue(html.contains("id=\"homeStatSuppliersNet\""))
+    assertTrue(html.contains("id=\"homeStatFreeInvTotal\""))
+    assertTrue(html.contains("id=\"homeContinueNoteBtn\""))
+    assertTrue(html.contains("renderHomeDashboard"))
+    assertTrue(html.contains("openHomeTabShortcut"))
+    assertTrue(html.contains("openHomeTabShortcut('notes')"))
+    assertTrue(html.contains("openHomeTabShortcut('suppliers')"))
+    assertTrue(html.contains("openHomeTabShortcut('free_invoices')"))
+    assertTrue(html.contains("openHomeTabShortcut('gallery')"))
+    assertTrue(html.contains("openHomeTabShortcut('suggestions')"))
+    assertTrue(html.contains("openHomeTabShortcut('backup')"))
+    assertTrue(html.contains("openHomeTabShortcut('settings')"))
+    assertTrue(html.contains("openHomeTabShortcut('trash')"))
+  }
 }
+

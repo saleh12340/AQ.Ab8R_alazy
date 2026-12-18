@@ -273,7 +273,7 @@ function ensureSuppliersLoaded() {
 async function loadSupplierAccountsFromStorage() {
   try {
     const savedTab = localStorage.getItem(SUPPLIERS_TAB_STORAGE_KEY);
-    if (savedTab === "gallery" || savedTab === "accounts") {
+    if (savedTab === "gallery" || savedTab === "accounts" || savedTab === "free_invoices") {
       invoicesSectionTab = savedTab;
     }
   } catch (_) {}
@@ -412,6 +412,10 @@ function updateSuppliersCountBadges() {
   }
   const supTabBadge = document.getElementById("supTabAccountsCount");
   if (supTabBadge) supTabBadge.textContent = String(supplierAccounts.length);
+  const fiTabBadge = document.getElementById("supTabFreeInvoicesCount");
+  if (fiTabBadge && typeof freeInvoices !== "undefined") {
+    fiTabBadge.textContent = String(freeInvoices.length);
+  }
   const galTabBadge = document.getElementById("supTabGalleryCount");
   if (galTabBadge && typeof allInvoices !== "undefined") {
     galTabBadge.textContent = String(allInvoices.length);
@@ -440,10 +444,12 @@ function removeDeletedInvoiceFromSuppliers(invoiceId) {
   }
 }
 
-/* ---------------- التبديل بين حسابات الموردين ومعرض الفواتير ---------------- */
+/* ---------------- التبديل بين حسابات الموردين والفاتورة الحرة ومعرض الفواتير ---------------- */
 
 function setInvoicesSectionTab(tab) {
-  invoicesSectionTab = tab === "gallery" ? "gallery" : "accounts";
+  if (tab === "gallery") invoicesSectionTab = "gallery";
+  else if (tab === "free_invoices") invoicesSectionTab = "free_invoices";
+  else invoicesSectionTab = "accounts";
   try {
     localStorage.setItem(SUPPLIERS_TAB_STORAGE_KEY, invoicesSectionTab);
   } catch (_) {}
@@ -453,22 +459,42 @@ function setInvoicesSectionTab(tab) {
 function renderInvoicesSectionView() {
   const tabsBar = document.getElementById("suppliersSectionTabs");
   const tabAccountsBtn = document.getElementById("supSectionTab_accounts");
+  const tabFreeBtn = document.getElementById("supSectionTab_free_invoices");
   const tabGalleryBtn = document.getElementById("supSectionTab_gallery");
   const accountsWrap = document.getElementById("suppliersAccountsSection");
+  const freeWrap = document.getElementById("freeInvoicesSection");
   const galleryWrap = document.getElementById("invoicesGallerySection");
 
   const inLedger = invoicesSectionTab === "accounts" && supplierSubView === "ledger" && Boolean(getActiveSupplier());
-  if (tabsBar) tabsBar.classList.toggle("hidden", inLedger);
+  const inFreeEditor = invoicesSectionTab === "free_invoices" &&
+    typeof freeInvoiceSubView !== "undefined" && freeInvoiceSubView === "editor" &&
+    typeof getActiveFreeInvoice === "function" && Boolean(getActiveFreeInvoice());
+
+  if (tabsBar) tabsBar.classList.toggle("hidden", inLedger || inFreeEditor);
   if (tabAccountsBtn) tabAccountsBtn.classList.toggle("is-active", invoicesSectionTab === "accounts");
+  if (tabFreeBtn) tabFreeBtn.classList.toggle("is-active", invoicesSectionTab === "free_invoices");
   if (tabGalleryBtn) tabGalleryBtn.classList.toggle("is-active", invoicesSectionTab === "gallery");
 
   if (accountsWrap) accountsWrap.classList.toggle("hidden", invoicesSectionTab !== "accounts");
+  if (freeWrap) freeWrap.classList.toggle("hidden", invoicesSectionTab !== "free_invoices");
   if (galleryWrap) galleryWrap.classList.toggle("hidden", invoicesSectionTab !== "gallery");
 
   updateSuppliersCountBadges();
 
   if (invoicesSectionTab === "gallery") {
     if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
+    return;
+  }
+
+  if (invoicesSectionTab === "free_invoices") {
+    if (typeof ensureFreeInvoicesLoaded === "function" && typeof freeInvoicesLoaded !== "undefined" && !freeInvoicesLoaded) {
+      ensureFreeInvoicesLoaded().then(() => {
+        if (invoicesSectionTab === "free_invoices" && typeof renderFreeInvoicesSection === "function") {
+          renderFreeInvoicesSection();
+        }
+      }).catch(() => {});
+    }
+    if (typeof renderFreeInvoicesSection === "function") renderFreeInvoicesSection();
     return;
   }
 
@@ -2018,6 +2044,7 @@ async function openSupplierImagePreview(sup, requestedPaperMm = null) {
     : (typeof getPreferredPaperWidthMm === "function" ? getPreferredPaperWidthMm() : 80);
   if (typeof currentPreviewNoteObject !== "undefined") currentPreviewNoteObject = null;
   window.currentPreviewSupplierMiniOptions = null;
+  window.currentPreviewFreeInvoiceOptions = null;
   window.currentPreviewSupplierObject = sup;
   if (typeof currentPreviewPaperMm !== "undefined") currentPreviewPaperMm = paperMm;
   if (typeof updateImagePaperSwitchButtons === "function") updateImagePaperSwitchButtons(paperMm);
@@ -2044,6 +2071,7 @@ async function openSupplierMiniReceiptPreview(options, requestedPaperMm = 58) {
   const paperMm = requestedPaperMm === 80 ? 80 : 58;
   if (typeof currentPreviewNoteObject !== "undefined") currentPreviewNoteObject = null;
   window.currentPreviewSupplierObject = null;
+  window.currentPreviewFreeInvoiceOptions = null;
   window.currentPreviewSupplierMiniOptions = options;
   if (typeof currentPreviewPaperMm !== "undefined") currentPreviewPaperMm = paperMm;
   if (typeof updateImagePaperSwitchButtons === "function") updateImagePaperSwitchButtons(paperMm);
