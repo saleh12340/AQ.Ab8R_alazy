@@ -3891,6 +3891,561 @@
     body.theme-dark.receipt-always-white .note-freeform-label {
       color: #475569;
     }
+
+    /* ---------------- تحديد وحذف الأصناف بالضغط المطول في المحرر ---------------- */
+    .editor-row-select-bar {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto 8px auto;
+      padding: 8px 10px;
+      background: #ecfdf5;
+      border: 1.5px solid #0d7a5f;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 10px rgba(13, 122, 95, 0.14);
+      position: sticky;
+      top: 56px;
+      z-index: 26;
+    }
+
+    body.row-select-mode .qty-cell-input,
+    body.row-select-mode .name-cell-area {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    tr.is-row-selected,
+    tr.is-row-selected td,
+    tr.is-row-selected td.col-qty {
+      background: rgba(13, 122, 95, 0.18) !important;
+    }
+
+    tr.is-row-selected {
+      outline: 2px solid #0d7a5f;
+      outline-offset: -2px;
+    }
+
+    body.theme-dark .editor-row-select-bar {
+      background: rgba(6, 78, 59, 0.92);
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+
+    body.theme-dark tr.is-row-selected,
+    body.theme-dark tr.is-row-selected td,
+    body.theme-dark tr.is-row-selected td.col-qty {
+      background: rgba(16, 185, 129, 0.25) !important;
+    }
+
+    body.theme-dark.receipt-always-white tr.is-row-selected,
+    body.theme-dark.receipt-always-white tr.is-row-selected td,
+    body.theme-dark.receipt-always-white tr.is-row-selected td.col-qty {
+      background: rgba(13, 122, 95, 0.18) !important;
+    }
+
+    /* ---------------- حسابات الموردين (جدول واحد 5 أعمدة + معرض مصغر) ---------------- */
+    .suppliers-section-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+    }
+
+    .sup-section-tab {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .sup-section-tab.is-active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 122, 95, 0.22);
+    }
+
+    .sup-tab-badge {
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sup-section-tab.is-active .sup-tab-badge {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .supplier-card-metrics {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 4px 0;
+    }
+
+    .sup-metric-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .sup-metric-chip.is-credit {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .sup-metric-chip.is-debit {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+
+    .supplier-balance-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .supplier-balance-badge.is-credit-bal {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .supplier-balance-badge.is-debit-bal {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fda4af;
+    }
+
+    .supplier-balance-badge.is-settled-bal {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .supplier-balance-summary-bar {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto 8px auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .sup-bal-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sup-bal-tile-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-subtle);
+    }
+
+    .sup-bal-tile-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .sup-bal-tile-val.is-credit { color: #065f46; }
+    .sup-bal-tile-val.is-debit { color: #be123c; }
+    .sup-bal-tile-val.is-settled { color: var(--text-muted); }
+
+    .supplier-thermal-sheet {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .supplier-single-half {
+      width: 100%;
+      border: none;
+    }
+
+    .supplier-ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .supplier-ledger-table th,
+    .supplier-ledger-table td {
+      border-bottom: 1px solid #cbd5e1;
+      border-left: 1px solid #cbd5e1;
+      padding: 5px 3px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 12px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .supplier-ledger-table th:last-child,
+    .supplier-ledger-table td:last-child {
+      border-left: none;
+    }
+
+    .supplier-ledger-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 11px;
+      padding: 6px 3px;
+      white-space: nowrap;
+    }
+
+    .col-sup-date { width: 19%; }
+    .col-sup-amt { width: 17%; }
+    .col-sup-details { width: 31%; text-align: right !important; padding: 4px 5px !important; }
+    .col-sup-type { width: 12%; }
+    .col-sup-bal { width: 21%; }
+
+    .sup-cell-date {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .sup-cell-time {
+      font-size: 9.5px;
+      color: var(--text-subtle);
+      font-weight: 600;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+    .supplier-tx-row {
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .supplier-tx-row:hover {
+      background: rgba(13, 122, 95, 0.06);
+    }
+
+    .supplier-tx-row:active {
+      background: rgba(13, 122, 95, 0.13);
+    }
+
+    .sup-tx-details-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 24px;
+    }
+
+    .sup-tx-details-txt {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: right;
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .sup-tx-details-txt.is-muted {
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .sup-tx-micro-thumbs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .sup-tx-micro-img {
+      width: 21px;
+      height: 21px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid #94a3b8;
+      background: #e2e8f0;
+      display: block;
+    }
+
+    .sup-tx-micro-more {
+      font-size: 9.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #0f172a;
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+
+    .sup-type-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .sup-type-pill.is-credit {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .sup-type-pill.is-debit {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+
+    .sup-bal-cell {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: inline-block;
+    }
+
+    .sup-bal-cell.is-credit { color: #065f46; }
+    .sup-bal-cell.is-debit { color: #be123c; }
+    .sup-bal-cell.is-settled { color: #475569; }
+
+    .sup-type-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sup-type-choice-btn {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sup-type-choice-btn.is-credit.is-active {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #065f46;
+    }
+
+    .sup-type-choice-btn.is-debit.is-active {
+      background: #fff1f2;
+      border-color: #e11d48;
+      color: #be123c;
+    }
+
+    .sup-form-photos-preview {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      min-height: 36px;
+    }
+
+    .sup-form-thumb-chip {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .sup-form-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+
+    .sup-form-thumb-remove {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sup-tx-summary-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sup-tx-modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sup-mini-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sup-mini-gallery-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sup-mini-gallery-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+    }
+
+    .sup-mini-gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+
+    .sup-mini-gallery-foot {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sup-mini-gallery-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sup-mini-full-btn {
+      width: 100%;
+      min-height: 36px;
+      font-size: 11.5px;
+    }
+
+    body.theme-dark .sup-metric-chip.is-credit,
+    body.theme-dark .supplier-balance-badge.is-credit-bal,
+    body.theme-dark .sup-type-pill.is-credit {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    body.theme-dark .sup-metric-chip.is-debit,
+    body.theme-dark .supplier-balance-badge.is-debit-bal,
+    body.theme-dark .sup-type-pill.is-debit {
+      background: rgba(225, 29, 72, 0.2);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+    }
+
+    body.theme-dark .sup-bal-tile-val.is-credit,
+    body.theme-dark .sup-bal-cell.is-credit { color: #6ee7b7; }
+    body.theme-dark .sup-bal-tile-val.is-debit,
+    body.theme-dark .sup-bal-cell.is-debit { color: #fda4af; }
+    body.theme-dark .sup-bal-tile-val.is-settled,
+    body.theme-dark .sup-bal-cell.is-settled { color: #cbd5e1; }
+
+    body.theme-dark .supplier-ledger-table th,
+    body.theme-dark .supplier-ledger-table td {
+      border-color: #334155;
+      color: var(--text);
+    }
+
+    body.theme-dark .supplier-ledger-table th {
+      background: #1e293b;
+      color: var(--text);
+    }
+
+    body.theme-dark.receipt-always-white .supplier-thermal-sheet,
+    body.theme-dark.receipt-always-white .supplier-single-half {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .supplier-ledger-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .supplier-ledger-table td {
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    body.theme-dark.receipt-always-white .sup-bal-cell.is-credit,
+    body.theme-dark.receipt-always-white .sup-type-pill.is-credit { color: #065f46; }
+    body.theme-dark.receipt-always-white .sup-bal-cell.is-debit,
+    body.theme-dark.receipt-always-white .sup-type-pill.is-debit { color: #be123c; }
+    body.theme-dark.receipt-always-white .sup-bal-cell.is-settled { color: #475569; }
   </style>
   <style id="dynamicPrintPageStyle"></style>
 </head>
@@ -4560,6 +5115,91 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة / تعديل عملية مورد وإرفاق صور الفواتير -->
+  <div id="supplierTxFormModalBackdrop" onclick="closeSupplierTxFormModal()" class="no-print hidden modal-backdrop" style="z-index:55;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:440px;max-height:90dvh;" role="dialog" aria-modal="true" aria-labelledby="supTxFormModalTitle">
+      <div class="modal-head">
+        <h3 id="supTxFormModalTitle" style="margin:0;font-size:15px;font-weight:700;">إضافة عملية</h3>
+        <button type="button" onclick="closeSupplierTxFormModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label for="supTxFormAmountInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">المبلغ</label>
+          <input type="text" id="supTxFormAmountInput" inputmode="decimal" class="history-search-input"
+                 style="padding-right:12px;font-size:15px;font-weight:700;" placeholder="مثال: 15000" />
+        </div>
+        <div>
+          <span style="display:block;font-size:12px;font-weight:700;">نوع العملية</span>
+          <div class="sup-type-switch-grid">
+            <button type="button" id="supTxTypeBtn_credit" onclick="setSupplierTxFormType('credit')" class="sup-type-choice-btn is-credit is-active">
+              له (فاتورة / بضاعة للمورد)
+            </button>
+            <button type="button" id="supTxTypeBtn_debit" onclick="setSupplierTxFormType('debit')" class="sup-type-choice-btn is-debit">
+              عليه (دفعة / سداد للمورد)
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="supTxFormDateInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">التاريخ</label>
+          <input type="date" id="supTxFormDateInput" class="history-search-input" style="padding-right:12px;" />
+        </div>
+        <div>
+          <label for="supTxFormDetailsInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">تفاصيل العملية</label>
+          <textarea id="supTxFormDetailsInput" rows="2" class="note-freeform-area"
+                    style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface-soft);"
+                    placeholder="مثال: فاتورة بضاعة رقم ... أو دفعة نقدية"></textarea>
+        </div>
+        <div style="border-top:1px dashed var(--border);padding-top:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;">صورة الفاتورة</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" onclick="pickSupplierPhotosFromGallery('form')" class="btn-chip btn-chip-primary" style="min-height:36px;padding:4px 10px;">+ إضافة صورة</button>
+              <button type="button" onclick="captureSupplierPhotoForTx('form')" class="btn-chip btn-chip-emerald" style="min-height:36px;padding:4px 10px;">تصوير فاتورة</button>
+              <button type="button" onclick="openSupplierLinkExistingInvoicesModal('form')" class="btn-chip" style="min-height:36px;padding:4px 10px;">من المحفوظة</button>
+            </div>
+          </div>
+          <div id="supTxFormPhotosPreview" class="sup-form-photos-preview"></div>
+        </div>
+        <div class="confirm-actions" style="margin-top:4px;">
+          <button type="button" onclick="closeSupplierTxFormModal()" class="btn-chip" style="min-height:42px;">إلغاء</button>
+          <button type="button" id="supTxFormSaveBtn" onclick="saveSupplierTxFormModal()" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 18px;">حفظ العملية</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل العملية والمعرض المصغر للصور مع إمكانية العرض الكامل -->
+  <div id="supplierTxGalleryModalBackdrop" onclick="closeSupplierTxGalleryModal()" class="no-print hidden modal-backdrop" style="z-index:55;">
+    <div onclick="event.stopPropagation()" class="modal-dialog" style="max-width:460px;max-height:90dvh;" role="dialog" aria-modal="true" aria-labelledby="supTxGalleryModalTitle">
+      <div class="modal-head">
+        <h3 id="supTxGalleryModalTitle" style="margin:0;font-size:15px;font-weight:700;">تفاصيل العملية والمعرض المصغر</h3>
+        <button type="button" onclick="closeSupplierTxGalleryModal()" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body custom-scroll">
+        <div id="supTxGallerySummaryBox" class="sup-tx-summary-card"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span style="font-size:12.5px;font-weight:700;">معرض صور العملية المصغر</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" onclick="pickSupplierPhotosFromGallery('tx')" class="btn-chip btn-chip-primary" style="min-height:36px;padding:4px 10px;">+ إضافة صورة</button>
+            <button type="button" onclick="captureSupplierPhotoForTx('tx')" class="btn-chip btn-chip-emerald" style="min-height:36px;padding:4px 10px;">تصوير</button>
+            <button type="button" onclick="openSupplierLinkExistingInvoicesModal('tx')" class="btn-chip" style="min-height:36px;padding:4px 10px;">من المحفوظة</button>
+          </div>
+        </div>
+        <div id="supTxMiniGalleryGrid" class="sup-mini-gallery-grid"></div>
+        <p id="supTxGalleryNoPhotosHint" class="hidden" style="margin:10px 0;text-align:center;font-size:12px;color:var(--text-subtle);">
+          لا توجد صور فواتير مرفقة بهذه العملية بعد. أضف صورة لتظهر مصغرة داخل الصف ويمكن عرضها كاملة هنا.
+        </p>
+        <div class="confirm-actions" style="margin-top:12px;justify-content:space-between;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="editActiveSupplierTxFromGallery()" class="btn-chip btn-chip-primary" style="min-height:40px;">تعديل العملية</button>
+            <button type="button" onclick="deleteActiveSupplierTxFromGallery()" class="btn-chip btn-chip-danger" style="min-height:40px;">حذف</button>
+          </div>
+          <button type="button" onclick="closeSupplierTxGalleryModal()" class="btn-chip" style="min-height:40px;">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة تأكيد موحدة (لحذف ملاحظة أو تفريغ الإيصال) -->
   <div id="confirmModalBackdrop" onclick="closeConfirmModal()" class="no-print hidden modal-backdrop" style="z-index:58;">
     <div onclick="event.stopPropagation()" id="confirmModalDialog" class="modal-dialog is-danger" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
@@ -4703,6 +5343,16 @@
           <button type="button" onclick="switchView('history')" class="btn-chip" style="min-height:44px;padding:6px 16px;">
             فتح قائمة الملاحظات
           </button>
+        </div>
+      </div>
+
+      <!-- شريط تحديد وحذف الأصناف بالضغط المطول -->
+      <div id="editorRowSelectionBar" class="no-print editor-row-select-bar hidden" role="toolbar" aria-label="إجراءات الأصناف المحددة">
+        <span id="editorRowSelectedCountLabel" style="font-size:12.5px;font-weight:700;">تم تحديد 0 صنف</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" onclick="selectAllEditorRows()" class="mini-action-btn" style="min-height:36px;">تحديد الكل</button>
+          <button type="button" id="editorDeleteSelectedRowsBtn" onclick="deleteSelectedEditorRows()" class="mini-action-btn delete" style="min-height:36px;">حذف المحدد (0)</button>
+          <button type="button" onclick="clearEditorRowSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
         </div>
       </div>
 
@@ -4875,70 +5525,239 @@
       </div>
     </section>
 
-    <!-- 3) شاشة صور الفواتير المستقلة (مرتبة حسب الأحدث أولاً) -->
-    <section id="invoicesView" class="no-print hidden" aria-label="صور الفواتير">
-      <div class="history-header-card">
-        <div class="history-title-bar">
-          <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
-            <h1 style="margin:0;font-size:14.5px;font-weight:700;">صور الفواتير</h1>
-            <p id="invoicesTotalCountLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">مرتبة حسب الأحدث أولاً</p>
-          </div>
-          <div class="invoices-view-toggle" role="tablist" aria-label="نمط عرض الفواتير">
-            <button type="button" id="invViewModeCardsBtn" onclick="setInvoicesViewMode('cards')" class="view-mode-pill is-active">بطاقات</button>
-            <button type="button" id="invViewModeGridBtn" onclick="setInvoicesViewMode('grid')" class="view-mode-pill">شبكة معرض</button>
-          </div>
-        </div>
-
-        <div class="invoices-source-bar">
-          <button type="button" id="pickInvoiceBtn" onclick="pickNewInvoicePhoto()" class="invoice-source-btn">
-            إضافة صور
-          </button>
-          <button type="button" id="captureInvoiceBtn" onclick="captureNewInvoicePhoto()" class="invoice-source-btn is-secondary">
-            تصوير بالكاميرا
-          </button>
-        </div>
-
-        <div id="galleryBatchImportProgress" class="batch-progress-box hidden" style="margin-bottom:6px;" role="status" aria-live="polite">
-          <div id="galleryBatchProgressText" style="font-size:11.5px;font-weight:700;color:var(--brand-dark);">جارٍ تجهيز الصور...</div>
-          <div class="batch-progress-track">
-            <div id="galleryBatchProgressFill" class="batch-progress-fill"></div>
-          </div>
-        </div>
-
-        <div class="history-search-wrap">
-          <span class="search-icon-right" aria-hidden="true">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
-            </svg>
-          </span>
-          <input type="search" id="invoicesSearchInput" class="history-search-input"
-                 oninput="handleInvoicesSearchInput()"
-                 placeholder="ابحث باسم الفاتورة أو المورد أو #الرقم..." aria-label="بحث في الفواتير" />
-          <button type="button" id="clearInvoicesSearchBtn" onclick="clearInvoicesSearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
-        </div>
-
-        <div id="invSortBar" class="inv-sort-bar" role="tablist" aria-label="ترتيب صور الفواتير">
-          <button type="button" id="invSortBtn_newest" onclick="setInvoicesSortMode('newest')" class="sugg-pill-btn is-active">الأحدث أولاً</button>
-          <button type="button" id="invSortBtn_oldest" onclick="setInvoicesSortMode('oldest')" class="sugg-pill-btn">الأقدم أولاً</button>
-          <button type="button" id="invSortBtn_title" onclick="setInvoicesSortMode('title')" class="sugg-pill-btn">العنوان أ-ي</button>
-          <button type="button" id="invSortBtn_credit" onclick="setInvoicesSortMode('credit')" class="sugg-pill-btn">الآجلة</button>
-        </div>
-        <div id="invoicesSummaryStats" class="invoices-summary-stats hidden"></div>
+    <!-- 3) شاشة حسابات الموردين ومعرض صور الفواتير -->
+    <section id="invoicesView" class="no-print hidden" aria-label="حسابات الموردين وصور الفواتير">
+      <div id="suppliersSectionTabs" class="suppliers-section-tabs" role="tablist" aria-label="تبديل حسابات الموردين ومعرض الفواتير">
+        <button type="button" id="supSectionTab_accounts" onclick="setInvoicesSectionTab('accounts')" class="sup-section-tab is-active">
+          <span>حسابات الموردين</span>
+          <span id="supTabAccountsCount" class="sup-tab-badge">0</span>
+        </button>
+        <button type="button" id="supSectionTab_gallery" onclick="setInvoicesSectionTab('gallery')" class="sup-section-tab">
+          <span>معرض الفواتير</span>
+          <span id="supTabGalleryCount" class="sup-tab-badge">0</span>
+        </button>
       </div>
 
-      <div id="invoicesGalleryContainer" class="invoices-cards-list"></div>
+      <!-- أ) قسم حسابات الموردين (نفس تصميم شاشات الملاحظات + جدول واحد) -->
+      <div id="suppliersAccountsSection">
+        <!-- أ-1) قائمة الموردين -->
+        <div id="suppliersListView">
+          <div class="history-header-card">
+            <div class="history-title-bar">
+              <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
+                <h1 style="margin:0;font-size:14.5px;font-weight:700;">حسابات الموردين</h1>
+                <p id="suppliersSummaryLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">الأحدث حركة أولاً</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:wrap;">
+                <button type="button" onclick="createNewSupplierAndOpen(true)" class="btn-chip btn-chip-primary" style="min-height:36px;padding:4px 12px;">
+                  + مورد جديد
+                </button>
+                <button type="button" id="suppliersOpenActiveBtn" onclick="openSupplierById(activeSupplierId)" class="btn-chip btn-chip-emerald hidden" style="min-height:36px;padding:4px 10px;">
+                  المورد الحالي
+                </button>
+              </div>
+            </div>
 
-      <div id="invoicesEmptyState" class="empty-editor-state hidden">
-        <p id="invoicesEmptyTitle" style="margin:0 0 6px;font-size:16px;font-weight:700;">لا توجد صور فواتير محفوظة بعد</p>
-        <p id="invoicesEmptySubtitle" style="margin:0 0 14px;font-size:12.5px;color:var(--text-subtle);">أضف صور الفواتير من الاستوديو دفعة واحدة أو التقط فاتورة بالكاميرا لحفظها بدقة HD.</p>
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" onclick="pickNewInvoicePhoto()" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 16px;">
-            + إضافة صور
-          </button>
-          <button type="button" onclick="captureNewInvoicePhoto()" class="btn-chip btn-chip-emerald" style="min-height:42px;padding:6px 16px;">
-            تصوير بالكاميرا
-          </button>
+            <div class="history-search-wrap">
+              <span class="search-icon-right" aria-hidden="true">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+                </svg>
+              </span>
+              <input type="search" id="suppliersSearchInput" class="history-search-input"
+                     oninput="handleSuppliersSearchInput()"
+                     placeholder="ابحث باسم المورد، التفاصيل، المبلغ أو #الرقم..." aria-label="بحث في حسابات الموردين" />
+              <button type="button" id="clearSuppliersSearchBtn" onclick="clearSuppliersSearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
+            </div>
+
+            <div id="suppliersSortBar" class="notes-sort-bar" role="tablist" aria-label="ترتيب وتصفية الموردين">
+              <button type="button" id="suppliersSortBtn_recent" onclick="setSuppliersSortMode('recent')" class="sugg-pill-btn is-active">الأحدث حركة</button>
+              <button type="button" id="suppliersSortBtn_balance_desc" onclick="setSuppliersSortMode('balance_desc')" class="sugg-pill-btn">الأعلى رصيداً</button>
+              <button type="button" id="suppliersSortBtn_pinned" onclick="setSuppliersSortMode('pinned')" class="sugg-pill-btn">المثبتة ★</button>
+              <button type="button" id="suppliersSortBtn_with_photos" onclick="setSuppliersSortMode('with_photos')" class="sugg-pill-btn">بها فواتير</button>
+              <button type="button" id="suppliersSortBtn_name" onclick="setSuppliersSortMode('name')" class="sugg-pill-btn">الاسم أ-ي</button>
+            </div>
+
+            <div id="suppliersGlobalSummaryBar" class="invoices-summary-stats hidden"></div>
+          </div>
+
+          <div id="suppliersListContainer" class="history-list"></div>
+
+          <div id="suppliersEmptyState" class="empty-editor-state hidden">
+            <p id="suppliersEmptyTitle" style="margin:0 0 6px;font-size:17px;font-weight:700;">لا توجد حسابات موردين مسجلة بعد</p>
+            <p id="suppliersEmptySubtitle" style="margin:0 0 16px;font-size:13.5px;color:var(--text-subtle);">أضف أول مورد لمتابعة العمليات (له / عليه) والرصيد وإرفاق صور الفواتير.</p>
+            <button type="button" id="suppliersEmptyActionBtn" onclick="createNewSupplierAndOpen(true)" class="btn-chip btn-chip-primary" style="min-height:44px;padding:6px 18px;">
+              + إضافة أول مورد
+            </button>
+          </div>
+        </div>
+
+        <!-- أ-2) كشف حساب المورد (جدول واحد من 5 أعمدة والأحدث أولاً) -->
+        <div id="supplierLedgerView" class="hidden">
+          <div id="supplierMetaCard" class="note-meta-card">
+            <div class="note-title-row">
+              <button type="button" id="supplierBackToListBtn" onclick="backToSuppliersList()" class="editor-back-btn" aria-label="العودة إلى قائمة الموردين">
+                → الموردين
+              </button>
+              <span id="activeSupplierSerialBadge" class="serial-pill">#1</span>
+              <input type="text" id="supplierNameInput" class="note-title-input" maxlength="120"
+                     oninput="handleSupplierNameInputChange()"
+                     placeholder="اسم المورد..." aria-label="اسم المورد" />
+              <span id="activeSupplierUpdatedLabel" style="font-size:10px;color:var(--text-subtle);white-space:nowrap;flex-shrink:0;"></span>
+              <span id="supplierSaveStatusPill" class="save-status-pill save-status-saved">تم الحفظ تلقائياً</span>
+            </div>
+
+            <div class="note-actions-grid">
+              <button type="button" id="supplierAddTxBtn" onclick="openSupplierTxFormModal(null)" class="action-btn action-btn-new">
+                + عملية
+              </button>
+              <button type="button" onclick="manualSaveActiveSupplier()" class="action-btn action-btn-save">
+                حفظ
+              </button>
+              <button type="button" onclick="createNewSupplierAndOpen(true)" class="action-btn action-btn-copy">
+                + مورد
+              </button>
+              <button type="button" onclick="openActiveSupplierImagePreview()" class="action-btn action-btn-image">
+                صورة HD
+              </button>
+              <button type="button" onclick="shareActiveSupplierStatement()" class="action-btn action-btn-share">
+                مشاركة
+              </button>
+              <button type="button" onclick="requestDeleteActiveSupplier()" class="action-btn action-btn-delete">
+                حذف
+              </button>
+            </div>
+
+            <div class="note-status-strip">
+              <div class="note-mini-pill-group">
+                <button type="button" id="supTxFilter_all" onclick="setSupplierTxFilterMode('all')" class="note-mode-pill is-active">الكل</button>
+                <button type="button" id="supTxFilter_credit" onclick="setSupplierTxFilterMode('credit')" class="note-mode-pill">له</button>
+                <button type="button" id="supTxFilter_debit" onclick="setSupplierTxFilterMode('debit')" class="note-mode-pill">عليه</button>
+                <button type="button" id="supTxFilter_with_photos" onclick="setSupplierTxFilterMode('with_photos')" class="note-mode-pill">بها صور</button>
+              </div>
+              <div class="note-mini-pill-group">
+                <button type="button" id="editorPinSupplierBtn" onclick="toggleActiveSupplierPinned()" class="note-mode-pill">☆ تثبيت</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="supplier-balance-summary-bar" aria-label="ملخص رصيد المورد">
+            <div class="sup-bal-tile">
+              <span class="sup-bal-tile-label">إجمالي له</span>
+              <span id="supSummaryCreditVal" class="sup-bal-tile-val is-credit">0</span>
+            </div>
+            <div class="sup-bal-tile">
+              <span class="sup-bal-tile-label">إجمالي عليه</span>
+              <span id="supSummaryDebitVal" class="sup-bal-tile-val is-debit">0</span>
+            </div>
+            <div class="sup-bal-tile">
+              <span class="sup-bal-tile-label">الرصيد الحالي</span>
+              <span id="supSummaryBalanceVal" class="sup-bal-tile-val is-settled">0</span>
+            </div>
+          </div>
+
+          <!-- دفتر حساب المورد: جدول واحد فقط (صف واحد وليس شقّين) والترتيب حسب الأحدث أولاً -->
+          <div class="thermal-sheet supplier-thermal-sheet">
+            <div class="receipt-half supplier-single-half">
+              <table class="receipt-table supplier-ledger-table" aria-label="جدول عمليات المورد">
+                <thead>
+                  <tr>
+                    <th class="col-sup-date">التاريخ</th>
+                    <th class="col-sup-amt">المبلغ</th>
+                    <th class="col-sup-details">تفاصيل العملية</th>
+                    <th class="col-sup-type">نوع العملية</th>
+                    <th class="col-sup-bal">الرصيد</th>
+                  </tr>
+                </thead>
+                <tbody id="supplierLedgerTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="supplierLedgerEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
+              لا توجد عمليات مسجلة لهذا المورد بعد.
+            </div>
+
+            <div style="padding:8px 10px;border-top:1px dashed var(--border);display:flex;justify-content:center;">
+              <button type="button" onclick="openSupplierTxFormModal(null)" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 18px;">
+                + إضافة عملية جديدة للمورد
+              </button>
+            </div>
+
+            <div class="sheet-footer">
+              <span>العمليات: <span id="supFooterTxCount">0</span></span>
+              <span id="supFooterDate"></span>
+              <span>الرصيد: <span id="supFooterBalance">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ب) معرض صور الفواتير المستقل -->
+      <div id="invoicesGallerySection" class="hidden">
+        <div class="history-header-card">
+          <div class="history-title-bar">
+            <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
+              <h1 style="margin:0;font-size:14.5px;font-weight:700;">صور الفواتير</h1>
+              <p id="invoicesTotalCountLabel" style="margin:0;font-size:11px;color:var(--text-subtle);">مرتبة حسب الأحدث أولاً</p>
+            </div>
+            <div class="invoices-view-toggle" role="tablist" aria-label="نمط عرض الفواتير">
+              <button type="button" id="invViewModeCardsBtn" onclick="setInvoicesViewMode('cards')" class="view-mode-pill is-active">بطاقات</button>
+              <button type="button" id="invViewModeGridBtn" onclick="setInvoicesViewMode('grid')" class="view-mode-pill">شبكة معرض</button>
+            </div>
+          </div>
+
+          <div class="invoices-source-bar">
+            <button type="button" id="pickInvoiceBtn" onclick="pickNewInvoicePhoto()" class="invoice-source-btn">
+              إضافة صور
+            </button>
+            <button type="button" id="captureInvoiceBtn" onclick="captureNewInvoicePhoto()" class="invoice-source-btn is-secondary">
+              تصوير بالكاميرا
+            </button>
+          </div>
+
+          <div id="galleryBatchImportProgress" class="batch-progress-box hidden" style="margin-bottom:6px;" role="status" aria-live="polite">
+            <div id="galleryBatchProgressText" style="font-size:11.5px;font-weight:700;color:var(--brand-dark);">جارٍ تجهيز الصور...</div>
+            <div class="batch-progress-track">
+              <div id="galleryBatchProgressFill" class="batch-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="history-search-wrap">
+            <span class="search-icon-right" aria-hidden="true">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </span>
+            <input type="search" id="invoicesSearchInput" class="history-search-input"
+                   oninput="handleInvoicesSearchInput()"
+                   placeholder="ابحث باسم الفاتورة أو المورد أو #الرقم..." aria-label="بحث في الفواتير" />
+            <button type="button" id="clearInvoicesSearchBtn" onclick="clearInvoicesSearch()" class="search-clear-left hidden" aria-label="مسح البحث">✕</button>
+          </div>
+
+          <div id="invSortBar" class="inv-sort-bar" role="tablist" aria-label="ترتيب صور الفواتير">
+            <button type="button" id="invSortBtn_newest" onclick="setInvoicesSortMode('newest')" class="sugg-pill-btn is-active">الأحدث أولاً</button>
+            <button type="button" id="invSortBtn_oldest" onclick="setInvoicesSortMode('oldest')" class="sugg-pill-btn">الأقدم أولاً</button>
+            <button type="button" id="invSortBtn_title" onclick="setInvoicesSortMode('title')" class="sugg-pill-btn">العنوان أ-ي</button>
+            <button type="button" id="invSortBtn_credit" onclick="setInvoicesSortMode('credit')" class="sugg-pill-btn">الآجلة</button>
+          </div>
+          <div id="invoicesSummaryStats" class="invoices-summary-stats hidden"></div>
+        </div>
+
+        <div id="invoicesGalleryContainer" class="invoices-cards-list"></div>
+
+        <div id="invoicesEmptyState" class="empty-editor-state hidden">
+          <p id="invoicesEmptyTitle" style="margin:0 0 6px;font-size:16px;font-weight:700;">لا توجد صور فواتير محفوظة بعد</p>
+          <p id="invoicesEmptySubtitle" style="margin:0 0 14px;font-size:12.5px;color:var(--text-subtle);">أضف صور الفواتير من الاستوديو دفعة واحدة أو التقط فاتورة بالكاميرا لحفظها بدقة HD.</p>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" onclick="pickNewInvoicePhoto()" class="btn-chip btn-chip-primary" style="min-height:42px;padding:6px 16px;">
+              + إضافة صور
+            </button>
+            <button type="button" onclick="captureNewInvoicePhoto()" class="btn-chip btn-chip-emerald" style="min-height:42px;padding:6px 16px;">
+              تصوير بالكاميرا
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -4978,7 +5797,7 @@
     </div>
   </div>
 
-  <!-- شريط التنقل السفلي الثابت (قسمان رئيسيان: الملاحظات وصور الفواتير) -->
+  <!-- شريط التنقل السفلي الثابت (قسمان رئيسيان: الملاحظات وحسابات الموردين) -->
   <nav class="no-print bottom-nav" aria-label="التنقل الرئيسي">
     <div class="bottom-nav-inner">
       <button type="button" id="navHistoryBtn" onclick="switchToPrimarySection('notes')" class="nav-tab-btn is-active" aria-current="page">
@@ -4990,15 +5809,16 @@
       </button>
       <button type="button" id="navInvoicesBtn" onclick="switchToPrimarySection('invoices')" class="nav-tab-btn">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
-        <span>صور الفواتير</span>
+        <span>حسابات الموردين</span>
         <span id="invoicesCountNavBadge" class="nav-tab-count">0</span>
       </button>
     </div>
   </nav>
 
   <script src="./invoices.js"></script>
+  <script src="./suppliers.js"></script>
   <script>
     "use strict";
 
@@ -5159,9 +5979,13 @@
         const invCount = (typeof invoicesLoaded !== "undefined" && invoicesLoaded && typeof allInvoices !== "undefined")
           ? allInvoices.length
           : (existing ? (Number(existing.invoicesCount) || 0) : 0);
+        const supCount = (typeof suppliersLoaded !== "undefined" && suppliersLoaded && typeof supplierAccounts !== "undefined")
+          ? supplierAccounts.length
+          : (existing ? (Number(existing.suppliersCount) || 0) : 0);
         const snap = {
           notesCount: allNotes.length,
           invoicesCount: invCount,
+          suppliersCount: supCount,
           lastSerialNumber: lastSerialNumber,
           activeNoteId: activeNoteId || "",
           activeNote: note ? normalizeLoadedNote(note) : null
@@ -5877,6 +6701,10 @@
           if (typeof updateInvoicesCountBadges === "function") {
             updateInvoicesCountBadges(Number(warmSnap.invoicesCount) || 0);
           }
+          const warmNavInv = document.getElementById("invoicesCountNavBadge");
+          if (warmNavInv && warmSnap.suppliersCount !== undefined) {
+            warmNavInv.textContent = String(Number(warmSnap.suppliersCount) || 0);
+          }
           notifyNativeAppReady();
         } catch (_) {}
       }
@@ -5928,14 +6756,18 @@
       saveWarmBootSnapshot();
       notifyNativeAppReady();
 
-      // تحميل الفواتير بالخلفية بعد أول إطار عرض حتى يفتح التطبيق فوراً دون تأخير
+      // تحميل الفواتير وحسابات الموردين بالخلفية بعد أول إطار عرض حتى يفتح التطبيق فوراً دون تأخير
       if (typeof ensureInvoicesLoaded === "function") {
         setTimeout(() => {
-          ensureInvoicesLoaded().then(() => {
+          ensureInvoicesLoaded().then(async () => {
+            if (typeof ensureSuppliersLoaded === "function") {
+              await ensureSuppliersLoaded().catch(() => {});
+            }
             if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
             if (currentView === "history") renderHistoryList();
-            if (currentView === "invoices" && typeof renderInvoicesGallery === "function") {
-              renderInvoicesGallery();
+            if (currentView === "invoices") {
+              if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
+              else if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
               invoicesRenderDirty = false;
             }
           }).catch(() => {});
@@ -6798,6 +7630,7 @@
     }
 
     function renderCurrentNoteIntoEditor() {
+      if (typeof clearEditorRowSelectionMode === "function") clearEditorRowSelectionMode();
       const note = getActiveNote();
       const metaCard = document.getElementById("noteMetaCard");
       const sheet = document.getElementById("printableReceipt");
@@ -7090,6 +7923,7 @@
       }
 
       if (prevView === "editor" && view !== "editor") {
+        if (typeof clearEditorRowSelectionMode === "function") clearEditorRowSelectionMode();
         flushSaveActiveNote();
         hideInlineWordBar();
         if (typeof hideCellNavBar === "function") hideCellNavBar();
@@ -7151,17 +7985,25 @@
         historyRenderDirty = false;
       } else if (view === "invoices") {
         triggerViewFade(invoicesEl);
-        if (typeof invoicesLoaded !== "undefined" && !invoicesLoaded && typeof ensureInvoicesLoaded === "function") {
-          ensureInvoicesLoaded().then(() => {
-            if (currentView === "invoices" && typeof renderInvoicesGallery === "function") {
-              renderInvoicesGallery();
-              invoicesRenderDirty = false;
-            }
-          }).catch(() => {});
+        const invPromise = (typeof invoicesLoaded !== "undefined" && !invoicesLoaded && typeof ensureInvoicesLoaded === "function")
+          ? ensureInvoicesLoaded()
+          : Promise.resolve();
+        const supPromise = (typeof suppliersLoaded !== "undefined" && !suppliersLoaded && typeof ensureSuppliersLoaded === "function")
+          ? ensureSuppliersLoaded()
+          : Promise.resolve();
+        Promise.all([invPromise, supPromise]).then(() => {
+          if (currentView === "invoices") {
+            if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
+            else if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
+            invoicesRenderDirty = false;
+          }
+        }).catch(() => {});
+        if (typeof renderInvoicesSectionView === "function") {
+          renderInvoicesSectionView();
         } else if (typeof renderInvoicesGallery === "function") {
           renderInvoicesGallery();
-          invoicesRenderDirty = false;
         }
+        invoicesRenderDirty = false;
       }
 
       const preserveScroll = options.preserveScroll !== false;
@@ -8819,6 +9661,7 @@
       const paperMm = (requestedPaperMm === 58 || requestedPaperMm === 80)
         ? setPreferredPaperWidthMm(requestedPaperMm)
         : getPreferredPaperWidthMm();
+      window.currentPreviewSupplierObject = null;
       currentPreviewNoteObject = note;
       currentPreviewPaperMm = paperMm;
       updateImagePaperSwitchButtons(paperMm);
@@ -8837,6 +9680,10 @@
     }
 
     async function switchImagePreviewPaperWidth(paperMm) {
+      if (window.currentPreviewSupplierObject && typeof openSupplierImagePreview === "function") {
+        await openSupplierImagePreview(window.currentPreviewSupplierObject, paperMm);
+        return;
+      }
       if (!currentPreviewNoteObject) return;
       await openNoteImagePreview(currentPreviewNoteObject, paperMm);
     }
@@ -11848,12 +12695,171 @@
       }
     }
 
+    let rowSelectionMode = false;
+    const selectedEditorRowRefs = new Set();
+    let suppressRowClickUntil = 0;
+
+    function updateEditorRowSelectionUi() {
+      const bar = document.getElementById("editorRowSelectionBar");
+      const label = document.getElementById("editorRowSelectedCountLabel");
+      const delBtn = document.getElementById("editorDeleteSelectedRowsBtn");
+      if (document.body) {
+        document.body.classList.toggle("row-select-mode", rowSelectionMode);
+      }
+      const count = selectedEditorRowRefs.size;
+      if (bar) bar.classList.toggle("hidden", !rowSelectionMode);
+      if (label) label.textContent = `تم تحديد ${count} صنف`;
+      if (delBtn) delBtn.textContent = `حذف المحدد (${count})`;
+      document.querySelectorAll("#rightTableBody tr, #leftTableBody tr").forEach((trEl) => {
+        const side = trEl.getAttribute("data-row-side");
+        const idx = parseInt(trEl.getAttribute("data-row-index"), 10);
+        const list = side === "right" ? rightRows : leftRows;
+        const rowObj = list && list[idx];
+        trEl.classList.toggle("is-row-selected", Boolean(rowSelectionMode && rowObj && selectedEditorRowRefs.has(rowObj)));
+      });
+    }
+
+    function clearEditorRowSelectionMode() {
+      if (!rowSelectionMode && selectedEditorRowRefs.size === 0) return;
+      rowSelectionMode = false;
+      selectedEditorRowRefs.clear();
+      updateEditorRowSelectionUi();
+    }
+
+    function toggleEditorRowSelection(rowObj) {
+      if (!rowObj || isRowEmpty(rowObj)) return;
+      if (!rowSelectionMode) rowSelectionMode = true;
+      if (selectedEditorRowRefs.has(rowObj)) {
+        selectedEditorRowRefs.delete(rowObj);
+      } else {
+        selectedEditorRowRefs.add(rowObj);
+      }
+      if (selectedEditorRowRefs.size === 0) {
+        rowSelectionMode = false;
+      }
+      updateEditorRowSelectionUi();
+    }
+
+    function selectAllEditorRows() {
+      const filled = [...rightRows, ...leftRows].filter((r) => !isRowEmpty(r));
+      if (filled.length === 0) {
+        showToast("لا توجد أصناف لتحديدها");
+        return;
+      }
+      rowSelectionMode = true;
+      const allSelected = filled.every((r) => selectedEditorRowRefs.has(r));
+      selectedEditorRowRefs.clear();
+      if (!allSelected) {
+        filled.forEach((r) => selectedEditorRowRefs.add(r));
+      } else {
+        rowSelectionMode = false;
+      }
+      updateEditorRowSelectionUi();
+    }
+
+    async function deleteSelectedEditorRows() {
+      const count = selectedEditorRowRefs.size;
+      if (count === 0) {
+        clearEditorRowSelectionMode();
+        return;
+      }
+      const note = getActiveNote();
+      if (note && typeof captureNoteRevisionSnapshot === "function") {
+        captureNoteRevisionSnapshot(note, `قبل حذف ${count} أصناف`);
+      }
+      const prevRight = rightRows.map((r) => ({ ...r }));
+      const prevLeft = leftRows.map((r) => ({ ...r }));
+
+      rightRows = rightRows.filter((r) => !selectedEditorRowRefs.has(r));
+      leftRows = leftRows.filter((r) => !selectedEditorRowRefs.has(r));
+      ensureTrailingEmptyRow("right");
+      ensureTrailingEmptyRow("left");
+
+      clearEditorRowSelectionMode();
+      renderBothSides();
+      markNoteDirty();
+      await flushSaveActiveNote();
+
+      showToast(`تم حذف ${count} ${count === 1 ? "صنف" : "أصناف"}`, "تراجع", async () => {
+        rightRows = prevRight;
+        leftRows = prevLeft;
+        ensureTrailingEmptyRow("right");
+        ensureTrailingEmptyRow("left");
+        renderBothSides();
+        markNoteDirty();
+        await flushSaveActiveNote();
+        showToast("تم التراجع عن الحذف");
+      });
+    }
+
     function createRowElement(side, rowIndex, row) {
       const list = side === "right" ? rightRows : leftRows;
       const isLastEmpty = (rowIndex === list.length - 1) && isRowEmpty(row);
 
       const tr = document.createElement("tr");
-      tr.className = (isLastEmpty ? "empty-auto-row" : "filled-row") + (row && row.checked ? " is-row-checked" : "");
+      tr.setAttribute("data-row-side", side);
+      tr.setAttribute("data-row-index", String(rowIndex));
+      tr.className = (isLastEmpty ? "empty-auto-row" : "filled-row")
+        + (row && row.checked ? " is-row-checked" : "")
+        + (rowSelectionMode && row && selectedEditorRowRefs.has(row) ? " is-row-selected" : "");
+
+      let pressTimer = 0;
+      let pressStartX = 0;
+      let pressStartY = 0;
+      const cancelLongPress = () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = 0;
+        }
+      };
+
+      tr.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.closest(".row-check-toggle")) return;
+        if (rowSelectionMode || isRowEmpty(row)) return;
+        pressStartX = e.clientX || 0;
+        pressStartY = e.clientY || 0;
+        cancelLongPress();
+        pressTimer = setTimeout(() => {
+          pressTimer = 0;
+          if (isRowEmpty(row)) return;
+          suppressRowClickUntil = Date.now() + 380;
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+          try { window.getSelection()?.removeAllRanges?.(); } catch (_) {}
+          hideInlineWordBar();
+          hideRowInlineSmartHint();
+          if (typeof hideCellNavBar === "function") hideCellNavBar();
+          rowSelectionMode = true;
+          selectedEditorRowRefs.add(row);
+          updateEditorRowSelectionUi();
+          try { if (navigator.vibrate) navigator.vibrate(20); } catch (_) {}
+          showToast("اضغط على أصناف أخرى لتحديدها أو احذف المحدد");
+        }, 420);
+      });
+      tr.addEventListener("pointermove", (e) => {
+        if (!pressTimer) return;
+        if (Math.hypot((e.clientX || 0) - pressStartX, (e.clientY || 0) - pressStartY) > 10) {
+          cancelLongPress();
+        }
+      });
+      tr.addEventListener("pointerup", cancelLongPress);
+      tr.addEventListener("pointercancel", cancelLongPress);
+      tr.addEventListener("contextmenu", (e) => {
+        if (!isRowEmpty(row) && (rowSelectionMode || Date.now() < suppressRowClickUntil)) {
+          e.preventDefault();
+        }
+      });
+      tr.addEventListener("click", (e) => {
+        if (!rowSelectionMode) return;
+        if (e.target && e.target.closest(".row-check-toggle")) return;
+        if (Date.now() < suppressRowClickUntil) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isRowEmpty(row)) {
+          toggleEditorRowSelection(row);
+        }
+      }, true);
 
       const tdQty = document.createElement("td");
       tdQty.className = "col-qty";
@@ -11886,6 +12892,10 @@
       qtyInput.value = row.qty || "";
 
       qtyInput.addEventListener("focus", function () {
+        if (rowSelectionMode) {
+          this.blur();
+          return;
+        }
         activeTarget = { side, index: rowIndex, colType: "qty" };
         updateChecklistUi();
         if (this.value) this.select();
@@ -11952,6 +12962,10 @@
       nameInput.value = row.name || "";
 
       nameInput.addEventListener("focus", function () {
+        if (rowSelectionMode) {
+          this.blur();
+          return;
+        }
         activeTarget = { side, index: rowIndex, colType: "name" };
         autoResizeTextarea(this);
         const trimmed = this.value.trim();
@@ -12334,7 +13348,8 @@
       const includeChk = document.getElementById("backupIncludeImagesChk");
       if (!hintEl) return;
       const includeImages = !includeChk || includeChk.checked;
-      const notesBytes = JSON.stringify(allNotes || []).length + JSON.stringify(savedItems || []).length;
+      const supArr = typeof supplierAccounts !== "undefined" && Array.isArray(supplierAccounts) ? supplierAccounts : [];
+      const notesBytes = JSON.stringify(allNotes || []).length + JSON.stringify(savedItems || []).length + JSON.stringify(supArr).length;
       const invArr = typeof allInvoices !== "undefined" && Array.isArray(allInvoices) ? allInvoices : [];
       const invBytes = includeImages
         ? invArr.reduce((sum, inv) => {
@@ -12345,12 +13360,18 @@
         : 0;
       const totalLabel = formatApproxBytesArabic(notesBytes + invBytes);
       hintEl.textContent = includeImages
-        ? `الحجم التقديري للنسخة: ~${totalLabel} (تشمل ${invArr.length} صورة فاتورة HD)`
-        : `الحجم التقديري للنسخة: ~${totalLabel} (نسخة خفيفة وسريعة للملاحظات والإعدادات فقط)`;
+        ? `الحجم التقديري للنسخة: ~${totalLabel} (تشمل ${invArr.length} صورة فاتورة HD و${supArr.length} حساب مورد)`
+        : `الحجم التقديري للنسخة: ~${totalLabel} (نسخة خفيفة وسريعة للملاحظات والموردين فقط)`;
     }
 
     async function buildBackupPayloadJson(options = {}) {
       await flushSaveActiveNote();
+      if (typeof flushSaveSupplierAccounts === "function") {
+        await flushSaveSupplierAccounts().catch(() => {});
+      }
+      if (typeof ensureSuppliersLoaded === "function") {
+        await ensureSuppliersLoaded().catch(() => {});
+      }
       const forZip = Boolean(options.forZip);
       const includeChk = document.getElementById("backupIncludeImagesChk");
       const includeImages = !includeChk || includeChk.checked;
@@ -12379,24 +13400,33 @@
       const notes = await idbGetAllNotes();
       const savedItemsMeta = (await idbGetMeta("savedItems")) || savedItems;
       const savedStatsMeta = (await idbGetMeta("itemStats")) || itemUsageStats;
+      const suppliersList = typeof supplierAccounts !== "undefined" && Array.isArray(supplierAccounts)
+        ? supplierAccounts
+        : ((await idbGetMeta("supplierAccounts")) || []);
+      const supSerial = typeof lastSupplierSerialNumber !== "undefined"
+        ? lastSupplierSerialNumber
+        : ((await idbGetMeta("lastSupplierSerialNumber")) || 0);
       const payload = {
         app: "SmartNotes80mm",
         version: 2,
         lightweight: !includeImages,
         exportedAt: new Date().toISOString(),
         lastSerialNumber: lastSerialNumber,
+        lastSupplierSerialNumber: supSerial,
         appSettings: appSettings,
         savedItems: savedItemsMeta,
         itemStats: savedStatsMeta,
         notes: notes.length > 0 ? notes : allNotes,
-        invoices: finalInvoices
+        invoices: finalInvoices,
+        supplierAccounts: suppliersList
       };
       const ext = forZip ? "zip" : "json";
       return {
         jsonStr: JSON.stringify(payload, null, forZip ? 0 : 2),
         fileName: `AlEzzi_Notes_Backup_${includeImages ? "" : "Lite_"}${new Date().toISOString().slice(0, 10)}.${ext}`,
         notesCount: payload.notes.length,
-        invoicesCount: payload.invoices.length
+        invoicesCount: payload.invoices.length,
+        suppliersCount: suppliersList.length
       };
     }
 
@@ -12745,6 +13775,9 @@
 
     async function applyRestoredBackupPayload(parsed, mode) {
       try {
+        if (typeof ensureSuppliersLoaded === "function") {
+          await ensureSuppliersLoaded().catch(() => {});
+        }
         const incomingNotes = parsed.notes.map(normalizeLoadedNote);
         const incomingInvoices = Array.isArray(parsed.invoices) && typeof normalizeInvoiceRecord === "function"
           ? parsed.invoices.map((inv, idx) => normalizeInvoiceRecord(inv, idx + 1))
@@ -12752,16 +13785,27 @@
         const incomingItems = Array.isArray(parsed.savedItems)
           ? parsed.savedItems.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 300))
           : [];
+        const hasIncomingSuppliers = Array.isArray(parsed.supplierAccounts);
+        const incomingSuppliers = hasIncomingSuppliers && typeof normalizeSupplierAccount === "function"
+          ? parsed.supplierAccounts.map((s, idx) => normalizeSupplierAccount(s, idx + 1))
+          : [];
 
         let finalNotes = [];
         let finalSerial = 0;
         let finalInvoices = [];
+        let finalSuppliers = typeof supplierAccounts !== "undefined" && Array.isArray(supplierAccounts) ? [...supplierAccounts] : [];
+        let finalSupplierSerial = typeof lastSupplierSerialNumber !== "undefined" ? Number(lastSupplierSerialNumber) || 0 : 0;
 
         if (mode === "replace") {
           finalNotes = incomingNotes;
           const maxIncoming = finalNotes.reduce((m, n) => Math.max(m, n.serialNumber), 0);
           finalSerial = Math.max(Number(parsed.lastSerialNumber) || 0, maxIncoming);
           finalInvoices = incomingInvoices;
+          if (hasIncomingSuppliers) {
+            finalSuppliers = incomingSuppliers;
+            const maxSupSerial = finalSuppliers.reduce((m, s) => Math.max(m, s.serialNumber), 0);
+            finalSupplierSerial = Math.max(Number(parsed.lastSupplierSerialNumber) || 0, maxSupSerial);
+          }
         } else {
           const existingMap = new Map(allNotes.map(n => [n.id, n]));
           const usedSerials = new Set(allNotes.map(n => n.serialNumber));
@@ -12794,6 +13838,39 @@
             }
           }
           finalInvoices = Array.from(existingInvMap.values());
+
+          if (hasIncomingSuppliers) {
+            const supMap = new Map(finalSuppliers.map(s => [s.id, s]));
+            const usedSupSerials = new Set(finalSuppliers.map(s => s.serialNumber));
+            let maxSupSerial = Math.max(finalSupplierSerial, Number(parsed.lastSupplierSerialNumber) || 0, ...Array.from(usedSupSerials, s => s || 0));
+            for (const sup of incomingSuppliers) {
+              if (supMap.has(sup.id)) {
+                const cur = supMap.get(sup.id);
+                const txMap = new Map((cur.transactions || []).map(t => [t.id, t]));
+                for (const t of (sup.transactions || [])) {
+                  if (!txMap.has(t.id) || (t.updatedAt || 0) > (txMap.get(t.id).updatedAt || 0)) {
+                    txMap.set(t.id, t);
+                  }
+                }
+                supMap.set(sup.id, normalizeSupplierAccount({
+                  ...(sup.updatedAt > cur.updatedAt ? sup : cur),
+                  serialNumber: cur.serialNumber,
+                  transactions: Array.from(txMap.values())
+                }, cur.serialNumber));
+              } else {
+                let sNum = sup.serialNumber;
+                if (usedSupSerials.has(sNum)) {
+                  maxSupSerial += 1;
+                  sNum = maxSupSerial;
+                }
+                usedSupSerials.add(sNum);
+                maxSupSerial = Math.max(maxSupSerial, sNum);
+                supMap.set(sup.id, normalizeSupplierAccount({ ...sup, serialNumber: sNum }, sNum));
+              }
+            }
+            finalSuppliers = Array.from(supMap.values());
+            finalSupplierSerial = maxSupSerial;
+          }
         }
 
         // دمج الاقتراحات المحفوظة
@@ -12831,6 +13908,9 @@
           state.meta.savedItems = savedItems;
           state.meta.itemStats = itemUsageStats;
           state.meta.initializedOnce = true;
+          state.meta.supplierAccounts = finalSuppliers;
+          state.meta.lastSupplierSerialNumber = finalSupplierSerial;
+          if (hasIncomingSuppliers) state.meta.supplierAccountsInitialized = true;
           if (!writeFallbackState(state)) throw new Error("Fallback write failed");
         } else {
           await new Promise((resolve, reject) => {
@@ -12847,6 +13927,9 @@
             metaStore.put({ key: "savedItems", value: savedItems });
             metaStore.put({ key: "itemStats", value: itemUsageStats });
             metaStore.put({ key: "initializedOnce", value: true });
+            metaStore.put({ key: "supplierAccounts", value: finalSuppliers });
+            metaStore.put({ key: "lastSupplierSerialNumber", value: finalSupplierSerial });
+            if (hasIncomingSuppliers) metaStore.put({ key: "supplierAccountsInitialized", value: true });
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
             tx.onabort = () => reject(tx.error || new Error("Restore aborted"));
@@ -12863,6 +13946,11 @@
           allInvoices = sortInvoicesNewestFirst(finalInvoices);
           if (typeof invoicesLoaded !== "undefined") invoicesLoaded = true;
         }
+        if (typeof supplierAccounts !== "undefined") {
+          supplierAccounts = finalSuppliers;
+          lastSupplierSerialNumber = finalSupplierSerial;
+          suppliersLoaded = true;
+        }
 
         if (parsed.appSettings && typeof parsed.appSettings === "object") {
           appSettings = normalizeAppSettings(parsed.appSettings);
@@ -12872,6 +13960,7 @@
         updateSavedCountBadge();
         updateNotesCountBadges();
         if (typeof updateInvoicesCountBadges === "function") updateInvoicesCountBadges();
+        if (typeof updateSuppliersCountBadges === "function") updateSuppliersCountBadges();
         renderCurrentNoteIntoEditor();
         historyRenderDirty = true;
         invoicesRenderDirty = true;
@@ -12880,12 +13969,13 @@
           renderHistoryList();
           historyRenderDirty = false;
         }
-        if (currentView === "invoices" && typeof renderInvoicesGallery === "function") {
-          renderInvoicesGallery();
+        if (currentView === "invoices") {
+          if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
+          else if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
           invoicesRenderDirty = false;
         }
         closeBackupModal();
-        showToast(`تمت استعادة ${finalNotes.length} ملاحظة و${finalInvoices.length} فاتورة بنجاح`);
+        showToast(`تمت استعادة ${finalNotes.length} ملاحظة و${finalInvoices.length} فاتورة و${finalSuppliers.length} مورد بنجاح`);
       } catch (err) {
         console.error("applyRestoredBackupPayload error:", err);
         showToast("تعذر حفظ البيانات المستعادة");
@@ -12980,6 +14070,20 @@
         hideInlineWordBar();
         return true;
       }
+      const supTxFormBackdrop = document.getElementById("supplierTxFormModalBackdrop");
+      if (supTxFormBackdrop && !supTxFormBackdrop.classList.contains("hidden")) {
+        if (typeof closeSupplierTxFormModal === "function") closeSupplierTxFormModal();
+        return true;
+      }
+      const supTxGalBackdrop = document.getElementById("supplierTxGalleryModalBackdrop");
+      if (supTxGalBackdrop && !supTxGalBackdrop.classList.contains("hidden")) {
+        if (typeof closeSupplierTxGalleryModal === "function") closeSupplierTxGalleryModal();
+        return true;
+      }
+      if (currentView === "editor" && rowSelectionMode) {
+        clearEditorRowSelectionMode();
+        return true;
+      }
       if (currentView === "history" && historyMultiSelectMode) {
         toggleHistoryMultiSelectMode();
         return true;
@@ -12989,6 +14093,12 @@
         return true;
       }
       if (currentView === "invoices") {
+        if (typeof invoicesSectionTab !== "undefined" && invoicesSectionTab === "accounts" &&
+            typeof supplierSubView !== "undefined" && supplierSubView === "ledger" &&
+            typeof backToSuppliersList === "function") {
+          backToSuppliersList();
+          return true;
+        }
         switchToPrimarySection("notes");
         return true;
       }
@@ -13008,6 +14118,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        clearEditorRowSelectionMode();
         hideInlineWordBar();
         closeSuggestionEditModal();
         closeVariantModal();
@@ -13021,6 +14132,8 @@
         closeBackupModal();
         closeCopyPasteModal();
         closeSmartSearchPanel();
+        if (typeof closeSupplierTxFormModal === "function") closeSupplierTxFormModal();
+        if (typeof closeSupplierTxGalleryModal === "function") closeSupplierTxGalleryModal();
         if (typeof closeLinkExistingInvoicesModal === "function") closeLinkExistingInvoicesModal();
         if (typeof closeInvoiceCropModal === "function") closeInvoiceCropModal();
         if (typeof closeInvoiceViewer === "function") closeInvoiceViewer();

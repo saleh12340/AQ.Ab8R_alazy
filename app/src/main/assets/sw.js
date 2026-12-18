@@ -3,6 +3,7 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
   "./invoices.js",
+  "./suppliers.js",
   "./manifest.webmanifest",
   "./fonts/amiri.ttf",
   "./icons/icon-192.png",

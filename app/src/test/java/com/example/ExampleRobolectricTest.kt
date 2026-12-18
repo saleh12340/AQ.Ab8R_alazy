@@ -640,4 +640,68 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("suggestions-grid-inner"))
     assertTrue(html.contains("suggestion-card-main"))
   }
+
+  @Test
+  fun `long-press item multi-select deletion and supplier accounts single-table 5-column ledger exist and load via WebViewAssetLoader`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val assets = context.assets.list("")?.toSet().orEmpty()
+    assertTrue("suppliers.js missing from assets", assets.contains("suppliers.js"))
+
+    val assetLoader =
+      WebViewAssetLoader.Builder()
+        .setDomain("appassets.androidplatform.net")
+        .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(context))
+        .build()
+    val suppliersJsResponse =
+      assetLoader.shouldInterceptRequest(Uri.parse("https://appassets.androidplatform.net/suppliers.js"))
+    assertNotNull("WebViewAssetLoader must serve suppliers.js", suppliersJsResponse)
+    assertNotNull(suppliersJsResponse?.data)
+
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val suppliersJs = context.assets.open("suppliers.js").bufferedReader().use { it.readText() }
+    val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
+    val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
+
+    // Long-press multi-select & batch deletion of items + quantities
+    assertTrue(html.contains("id=\"editorRowSelectionBar\""))
+    assertTrue(html.contains("id=\"editorRowSelectedCountLabel\""))
+    assertTrue(html.contains("id=\"editorDeleteSelectedRowsBtn\""))
+    assertTrue(html.contains("selectAllEditorRows"))
+    assertTrue(html.contains("deleteSelectedEditorRows"))
+    assertTrue(html.contains("clearEditorRowSelectionMode"))
+    assertTrue(html.contains("toggleEditorRowSelection"))
+    assertTrue(html.contains("selectedEditorRowRefs"))
+    assertTrue(html.contains("is-row-selected"))
+
+    // Supplier accounts single-table 5-column ledger (newest first) + micro thumbs + mini gallery + fullscreen
+    assertTrue(html.contains("./suppliers.js"))
+    assertTrue(swJs.contains("./suppliers.js"))
+    assertTrue(html.contains("id=\"suppliersSectionTabs\""))
+    assertTrue(html.contains("id=\"suppliersAccountsSection\""))
+    assertTrue(html.contains("id=\"suppliersListView\""))
+    assertTrue(html.contains("id=\"supplierLedgerView\""))
+    assertTrue(html.contains("id=\"supplierLedgerTableBody\""))
+    assertTrue(html.contains("id=\"supplierTxFormModalBackdrop\""))
+    assertTrue(html.contains("id=\"supplierTxGalleryModalBackdrop\""))
+    assertTrue(html.contains("id=\"supTxMiniGalleryGrid\""))
+    assertTrue(html.contains("<th class=\"col-sup-date\">التاريخ</th>"))
+    assertTrue(html.contains("<th class=\"col-sup-amt\">المبلغ</th>"))
+    assertTrue(html.contains("<th class=\"col-sup-details\">تفاصيل العملية</th>"))
+    assertTrue(html.contains("<th class=\"col-sup-type\">نوع العملية</th>"))
+    assertTrue(html.contains("<th class=\"col-sup-bal\">الرصيد</th>"))
+    assertTrue(html.contains("sup-tx-micro-img"))
+    assertTrue(html.contains("supplierAccounts"))
+    assertTrue(html.contains("lastSupplierSerialNumber"))
+
+    assertTrue(suppliersJs.contains("computeSupplierLedgerData"))
+    assertTrue(suppliersJs.contains("rowsNewestFirst"))
+    assertTrue(suppliersJs.contains("sup-tx-micro-img"))
+    assertTrue(suppliersJs.contains("openSupplierTxGalleryModal"))
+    assertTrue(suppliersJs.contains("openInvoiceViewer"))
+    assertTrue(suppliersJs.contains("generateHdSupplierLedgerPng"))
+    assertFalse("Avoid ctx.roundRect in suppliers.js for WebView compatibility", suppliersJs.contains("roundRect("))
+
+    assertTrue(invoicesJs.contains("setPendingExternalInvoiceTarget"))
+    assertTrue(invoicesJs.contains("removeDeletedInvoiceFromSuppliers"))
+  }
 }

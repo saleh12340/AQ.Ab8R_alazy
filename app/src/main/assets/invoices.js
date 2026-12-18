@@ -25,6 +25,11 @@ let invoicesLoadPromise = null;
 let cropRenderRafId = 0;
 let cropTargetNoteId = null;
 let pendingFallbackPhotoTargetNoteId = null;
+let pendingExternalInvoiceTargetHandler = null;
+
+function setPendingExternalInvoiceTarget(handler) {
+  pendingExternalInvoiceTargetHandler = typeof handler === "function" ? handler : null;
+}
 
 // حالة استوديو الاقتصاص والتدوير والتراجع/التقدم
 let cropSession = null;
@@ -315,10 +320,18 @@ async function loadInvoicesFromStorage() {
 function updateInvoicesCountBadges(overrideCount = null) {
   const countNum = overrideCount !== null ? Number(overrideCount) || 0 : allInvoices.length;
   const countStr = String(countNum);
+  const galTabBadge = document.getElementById("supTabGalleryCount");
+  if (galTabBadge) galTabBadge.textContent = countStr;
   const navBadge = document.getElementById("invoicesCountNavBadge");
   const headerBadge = document.getElementById("invoicesCountHeaderBadge");
   const countLabel = document.getElementById("invoicesTotalCountLabel");
-  if (navBadge) navBadge.textContent = countStr;
+  if (navBadge) {
+    if (typeof suppliersLoaded !== "undefined" && suppliersLoaded && typeof supplierAccounts !== "undefined") {
+      navBadge.textContent = String(supplierAccounts.length);
+    } else {
+      navBadge.textContent = countStr;
+    }
+  }
   if (headerBadge) headerBadge.textContent = countStr;
   if (countLabel) {
     const sortDesc = invoicesSortMode === "oldest"
@@ -624,7 +637,7 @@ async function processSingleImportedPhotoForBatch({ hdDataUrl, thumbDataUrl, wid
     if (isInvoiceAlreadyInNote(targetNote, existingInv ? existingInv.id : null, fp, hdDataUrl)) {
       return { status: "duplicate", invoiceId: existingInv ? existingInv.id : null };
     }
-  } else if (existingInv) {
+  } else if (existingInv && !pendingExternalInvoiceTargetHandler) {
     return { status: "duplicate", invoiceId: existingInv.id };
   }
 
@@ -682,6 +695,7 @@ async function startMultiPhotoPickerFlow(targetNoteId = null) {
     let addedCount = 0;
     let duplicateCount = 0;
     let failedCount = 0;
+    const collectedInvoiceIds = [];
     let itemQueue = Promise.resolve();
 
     const finishBatchSummary = async () => {
@@ -693,14 +707,28 @@ async function startMultiPhotoPickerFlow(targetNoteId = null) {
         if (typeof markNoteDirty === "function") markNoteDirty();
         await flushSaveActiveNote();
       }
+
+      const extHandler = !targetNoteId ? pendingExternalInvoiceTargetHandler : null;
+      pendingExternalInvoiceTargetHandler = null;
+      if (typeof extHandler === "function" && collectedInvoiceIds.length > 0) {
+        try {
+          await extHandler(collectedInvoiceIds);
+        } catch (err) {
+          console.error("external batch target handler error:", err);
+        }
+      }
+
       updateInvoicesCountBadges();
       if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
       if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
       if (typeof currentView !== "undefined" && currentView === "invoices") {
-        renderInvoicesGallery();
+        if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
+        else renderInvoicesGallery();
       } else if (typeof invoicesRenderDirty !== "undefined") {
         invoicesRenderDirty = true;
       }
+
+      if (typeof extHandler === "function") return;
 
       const parts = [];
       if (addedCount > 0) {
@@ -719,6 +747,7 @@ async function startMultiPhotoPickerFlow(targetNoteId = null) {
       if (phase === "cancelled" || phase === "error") {
         nativeMultiBatchHandlers.delete(callbackId);
         activeBatchImportState = null;
+        pendingExternalInvoiceTargetHandler = null;
         updateBatchProgressUi(false);
         if (errorMsg && typeof showToast === "function") showToast(errorMsg);
         return;
@@ -745,6 +774,9 @@ async function startMultiPhotoPickerFlow(targetNoteId = null) {
               return;
             }
             const res = await processSingleImportedPhotoForBatch(parsed, targetNoteId);
+            if (res && res.invoiceId && !collectedInvoiceIds.includes(res.invoiceId)) {
+              collectedInvoiceIds.push(res.invoiceId);
+            }
             if (res.status === "added") {
               addedCount += 1;
               if (typeof renderNotePhotosSection === "function" && targetNoteId) renderNotePhotosSection();
@@ -824,7 +856,10 @@ async function handleInvoiceMultiFallbackFilesSelected(e) {
   const files = e && e.target && e.target.files ? Array.from(e.target.files) : [];
   const targetNoteId = pendingFallbackPhotoTargetNoteId;
   pendingFallbackPhotoTargetNoteId = null;
-  if (files.length === 0) return;
+  if (files.length === 0) {
+    pendingExternalInvoiceTargetHandler = null;
+    return;
+  }
 
   if (files.length === 1 && !targetNoteId) {
     const reader = new FileReader();
@@ -832,11 +867,15 @@ async function handleInvoiceMultiFallbackFilesSelected(e) {
       const dataUrl = String(reader.result || "");
       if (dataUrl.startsWith("data:image/")) {
         await startInvoiceCropStudioFromDataUrl(dataUrl, null, null);
-      } else if (typeof showToast === "function") {
-        showToast("تعذر قراءة الصورة المختارة");
+      } else {
+        pendingExternalInvoiceTargetHandler = null;
+        if (typeof showToast === "function") showToast("تعذر قراءة الصورة المختارة");
       }
     };
-    reader.onerror = () => typeof showToast === "function" && showToast("تعذر فتح ملف الصورة");
+    reader.onerror = () => {
+      pendingExternalInvoiceTargetHandler = null;
+      if (typeof showToast === "function") showToast("تعذر فتح ملف الصورة");
+    };
     reader.readAsDataURL(files[0]);
     return;
   }
@@ -844,6 +883,7 @@ async function handleInvoiceMultiFallbackFilesSelected(e) {
   let added = 0;
   let dupes = 0;
   let failed = 0;
+  const collectedIds = [];
   const total = files.length;
   updateBatchProgressUi(true, 0, total, `جارٍ تجهيز ${total} صور...`);
 
@@ -862,6 +902,9 @@ async function handleInvoiceMultiFallbackFilesSelected(e) {
       }
       const encoded = await encodeImageDataUrlForBatchBrowser(dataUrl);
       const res = await processSingleImportedPhotoForBatch(encoded, targetNoteId);
+      if (res && res.invoiceId && !collectedIds.includes(res.invoiceId)) {
+        collectedIds.push(res.invoiceId);
+      }
       if (res.status === "added") added += 1;
       else if (res.status === "duplicate") dupes += 1;
     } catch (_) {
@@ -874,14 +917,28 @@ async function handleInvoiceMultiFallbackFilesSelected(e) {
     if (typeof markNoteDirty === "function") markNoteDirty();
     await flushSaveActiveNote();
   }
+
+  const extHandler = !targetNoteId ? pendingExternalInvoiceTargetHandler : null;
+  pendingExternalInvoiceTargetHandler = null;
+  if (typeof extHandler === "function" && collectedIds.length > 0) {
+    try {
+      await extHandler(collectedIds);
+    } catch (err) {
+      console.error("fallback external handler error:", err);
+    }
+  }
+
   updateInvoicesCountBadges();
   if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
   if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
   if (typeof currentView !== "undefined" && currentView === "invoices") {
-    renderInvoicesGallery();
+    if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
+    else renderInvoicesGallery();
   } else if (typeof invoicesRenderDirty !== "undefined") {
     invoicesRenderDirty = true;
   }
+
+  if (typeof extHandler === "function") return;
 
   const parts = [];
   if (added > 0) parts.push(`تمت إضافة ${added} صور`);
@@ -902,6 +959,7 @@ async function captureNewInvoicePhoto(targetNoteId = null) {
       const res = await resultPromise;
       if (!res.success) {
         cropTargetNoteId = null;
+        pendingExternalInvoiceTargetHandler = null;
         if (res.message) showToast(res.message);
         return;
       }
@@ -935,6 +993,7 @@ async function pickSingleInvoicePhotoWithCrop(targetNoteId = null) {
       const res = await resultPromise;
       if (!res.success) {
         cropTargetNoteId = null;
+        pendingExternalInvoiceTargetHandler = null;
         if (res.message) showToast(res.message);
         return;
       }
@@ -957,17 +1016,24 @@ function handleInvoiceFallbackFileSelected(e) {
   const file = e && e.target && e.target.files && e.target.files[0];
   const targetNoteId = pendingFallbackPhotoTargetNoteId;
   pendingFallbackPhotoTargetNoteId = null;
-  if (!file) return;
+  if (!file) {
+    pendingExternalInvoiceTargetHandler = null;
+    return;
+  }
   const reader = new FileReader();
   reader.onload = async () => {
     const dataUrl = String(reader.result || "");
     if (dataUrl.startsWith("data:image/")) {
       await startInvoiceCropStudioFromDataUrl(dataUrl, null, targetNoteId);
     } else {
+      pendingExternalInvoiceTargetHandler = null;
       showToast("تعذر قراءة الصورة المختارة");
     }
   };
-  reader.onerror = () => showToast("تعذر فتح ملف الصورة");
+  reader.onerror = () => {
+    pendingExternalInvoiceTargetHandler = null;
+    showToast("تعذر فتح ملف الصورة");
+  };
   reader.readAsDataURL(file);
 }
 
@@ -1477,7 +1543,7 @@ function updateCropStudioControlsUi() {
   });
 }
 
-function closeInvoiceCropModal() {
+function closeInvoiceCropModal(preserveExternalTarget = false) {
   if (cropRenderRafId) {
     cancelAnimationFrame(cropRenderRafId);
     cropRenderRafId = 0;
@@ -1495,6 +1561,9 @@ function closeInvoiceCropModal() {
     }
   }
   cropSession = null;
+  if (!preserveExternalTarget) {
+    pendingExternalInvoiceTargetHandler = null;
+  }
 }
 
 function renderInvoiceCropCanvas() {
@@ -2227,23 +2296,37 @@ async function commitCroppedInvoiceHd() {
       try { localStorage.setItem(INVOICES_AUTO_EXPORT_KEY, String(autoExportChk.checked)); } catch (_) {}
     }
 
-    closeInvoiceCropModal();
-    if (targetNoteId) {
+    const extHandler = !targetNoteId ? pendingExternalInvoiceTargetHandler : null;
+    pendingExternalInvoiceTargetHandler = null;
+
+    closeInvoiceCropModal(true);
+    if (typeof extHandler === "function") {
+      try {
+        await extHandler([record.id]);
+      } catch (err) {
+        console.error("crop external target handler error:", err);
+      }
+      updateInvoicesCountBadges();
+      if (typeof invoicesRenderDirty !== "undefined") invoicesRenderDirty = true;
+    } else if (targetNoteId) {
       if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
       if (typeof invoicesRenderDirty !== "undefined") invoicesRenderDirty = true;
       updateInvoicesCountBadges();
     } else {
       switchView("invoices");
-      renderInvoicesGallery();
+      if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
+      else renderInvoicesGallery();
     }
 
     if (shouldAutoExport) {
       const exportedMsg = await exportInvoiceHdImageNativeOrDownload(record, true);
       showToast(exportedMsg || `تم حفظ ${record.title} بدقة HD`);
-    } else {
+    } else if (typeof extHandler !== "function") {
       showToast(targetNoteId
         ? `تم إرفاق ${record.title} بالملاحظة بدقة HD`
         : `تم حفظ ${record.title} بدقة HD (${record.width}×${record.height})`);
+    } else {
+      showToast(`تمت إضافة ${record.title} وإرفاقها بالعملية`);
     }
   } catch (err) {
     console.error("commitCroppedInvoiceHd error:", err);
@@ -2364,6 +2447,9 @@ async function detachPhotoFromNote(noteId, photoId) {
 }
 
 async function openLinkExistingInvoicesModal() {
+  if (typeof activeSupplierLinkModalContext !== "undefined") {
+    activeSupplierLinkModalContext = null;
+  }
   const note = typeof getActiveNote === "function" ? getActiveNote() : null;
   if (!note) {
     if (typeof showToast === "function") showToast("افتح ملاحظة أولاً");
@@ -2378,6 +2464,9 @@ async function openLinkExistingInvoicesModal() {
 function closeLinkExistingInvoicesModal() {
   const backdrop = document.getElementById("linkExistingInvoicesModalBackdrop");
   if (backdrop) backdrop.classList.add("hidden");
+  if (typeof activeSupplierLinkModalContext !== "undefined") {
+    activeSupplierLinkModalContext = null;
+  }
 }
 
 function renderLinkExistingInvoicesList() {
@@ -2891,6 +2980,7 @@ function confirmDeleteInvoice(invoiceId) {
         }
         if (typeof syncWarmBootCounts === "function") syncWarmBootCounts();
         if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
+        if (typeof removeDeletedInvoiceFromSuppliers === "function") removeDeletedInvoiceFromSuppliers(inv.id);
         if (activeViewerInvoiceId === inv.id) {
           viewerPhotoIdList = viewerPhotoIdList.filter((id) => id !== inv.id);
           if (viewerPhotoIdList.length > 0) {
