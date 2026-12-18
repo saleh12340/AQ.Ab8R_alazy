@@ -273,7 +273,8 @@
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 4px 5px 8px;
+      padding: 4px 5px 6px;
+      overflow-x: hidden;
     }
 
     @media (min-width: 640px) {
@@ -4104,8 +4105,15 @@
       border: none;
     }
 
+    .supplier-single-half {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     .supplier-ledger-table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
     }
@@ -4114,11 +4122,13 @@
     .supplier-ledger-table td {
       border-bottom: 1px solid #cbd5e1;
       border-left: 1px solid #cbd5e1;
-      padding: 5px 3px;
+      padding: 4px 2px;
       text-align: center;
       vertical-align: middle;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
       overflow-wrap: anywhere;
     }
 
@@ -4573,42 +4583,43 @@
       z-index: 22;
       width: 100%;
       max-width: 960px;
-      margin: 0 auto 6px auto;
+      margin: 0 auto 4px auto;
       background: var(--bg);
-      padding-bottom: 4px;
+      padding-bottom: 2px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .supplier-compact-header-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 8px;
+      border-radius: 10px;
+      padding: 5px 6px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .sup-top-bar-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .sup-top-icon-btn {
-      min-height: 36px;
-      min-width: 36px;
-      padding: 4px 8px;
-      border-radius: 8px;
+      min-height: 32px;
+      min-width: 30px;
+      padding: 2px 6px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -4631,8 +4642,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
+      min-width: 0;
       padding-top: 3px;
       border-top: 1px dashed var(--border);
     }
@@ -4640,10 +4652,12 @@
     .sup-inline-summary-nums {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      font-size: 11px;
+      min-width: 0;
+      font-size: 10.5px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .sup-inline-summary-nums .is-credit { color: #065f46; }
@@ -4653,19 +4667,20 @@
     .sup-mini-tools-group {
       display: flex;
       align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
+      gap: 3px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     .supplier-inline-entry-card {
       background: var(--card);
       border: 1.5px solid var(--brand-border);
-      border-radius: 12px;
-      padding: 6px 8px;
-      box-shadow: 0 2px 8px rgba(13, 122, 95, 0.08);
+      border-radius: 10px;
+      padding: 5px 6px;
+      box-shadow: 0 2px 6px rgba(13, 122, 95, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .supplier-inline-entry-card.is-editing {
@@ -4683,14 +4698,15 @@
       color: #92400e;
       background: #fef3c7;
       border-radius: 7px;
-      padding: 3px 8px;
+      padding: 2px 7px;
     }
 
     .sup-inline-grid-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .sup-inline-input {
@@ -4884,54 +4900,68 @@
     }
 
     .col-fi-details {
-      width: 40%;
+      width: 37%;
       text-align: right;
-      padding: 6px 7px !important;
+      padding: 5px 5px !important;
       word-break: break-word;
+      font-size: 11.5px;
     }
 
     .col-fi-qty {
-      width: 15%;
+      width: 13%;
       text-align: center;
       font-weight: 700;
+      font-size: 11.5px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      padding: 6px 3px !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 5px 2px !important;
     }
 
     .col-fi-unit {
-      width: 22%;
+      width: 24%;
       text-align: center;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      padding: 6px 3px !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 5px 2px !important;
     }
 
     .col-fi-total {
-      width: 23%;
+      width: 26%;
       text-align: center;
       font-weight: 800;
+      font-size: 11.5px;
       color: #065f46;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      padding: 6px 4px !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 5px 3px !important;
     }
 
     .fi-unit-pill {
       display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
       background: rgba(13, 122, 95, 0.1);
       color: #0d7a5f;
       border: 1px solid rgba(13, 122, 95, 0.22);
       border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 11px;
+      padding: 1px 4px;
+      font-size: 10.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
     .fi-inline-unit-preview {
-      min-height: 36px;
-      flex: 0.95;
+      height: 36px;
+      flex: 0.9;
+      min-width: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -4939,9 +4969,9 @@
       border: 1px dashed rgba(13, 122, 95, 0.45);
       border-radius: 8px;
       color: var(--brand-dark);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 2px 5px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
@@ -4979,45 +5009,45 @@
       color: #0d7a5f;
     }
 
-    /* ---------------- الشاشة الرئيسية الجامعة لجميع التبويبات ---------------- */
+    /* ---------------- الشاشة الرئيسية الجامعة لجميع التبويبات (مضغوطة وملائمة لشاشة واحدة) ---------------- */
     .home-view-wrap {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding-bottom: 12px;
+      gap: 6px;
+      padding-bottom: 4px;
     }
 
     .home-hero-card {
       position: relative;
       overflow: hidden;
-      border-radius: 18px;
-      padding: 16px 15px 14px;
+      border-radius: 13px;
+      padding: 8px 10px;
       color: #ffffff;
       background: linear-gradient(135deg, #064e3b 0%, #0d7a5f 58%, #0f766e 100%);
-      box-shadow: 0 10px 24px rgba(6, 78, 59, 0.22);
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.18);
     }
 
     .home-hero-card::before {
       content: "";
       position: absolute;
-      inset-inline-start: -38px;
-      top: -42px;
-      width: 150px;
-      height: 150px;
+      inset-inline-start: -30px;
+      top: -36px;
+      width: 110px;
+      height: 110px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 72%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 72%);
       pointer-events: none;
     }
 
     .home-hero-card::after {
       content: "";
       position: absolute;
-      inset-inline-end: -30px;
-      bottom: -48px;
-      width: 130px;
-      height: 130px;
+      inset-inline-end: -24px;
+      bottom: -38px;
+      width: 96px;
+      height: 96px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(167, 243, 208, 0.2) 0%, rgba(167, 243, 208, 0) 72%);
+      background: radial-gradient(circle, rgba(167, 243, 208, 0.18) 0%, rgba(167, 243, 208, 0) 72%);
       pointer-events: none;
     }
 
@@ -5027,43 +5057,54 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
     .home-hero-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .home-hero-emblem {
-      width: 42px;
-      height: 42px;
+      width: 30px;
+      height: 30px;
       flex-shrink: 0;
-      border-radius: 13px;
+      border-radius: 9px;
       background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
     }
 
+    .home-hero-emblem svg {
+      width: 17px;
+      height: 17px;
+    }
+
     .home-hero-title {
       margin: 0;
-      font-size: 17px;
+      font-size: 14px;
       font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.2px;
+      line-height: 1.15;
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .home-hero-subtitle {
-      margin: 2px 0 0;
-      font-size: 11.5px;
+      margin: 1px 0 0;
+      font-size: 10px;
       font-weight: 600;
       color: rgba(236, 253, 245, 0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .home-kpi-grid {
@@ -5071,63 +5112,70 @@
       z-index: 1;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      gap: 4px;
     }
 
     .home-kpi-pill {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 12px;
-      padding: 7px 4px;
+      border-radius: 9px;
+      padding: 4px 2px;
       text-align: center;
-      backdrop-filter: blur(4px);
     }
 
     .home-kpi-val {
       display: block;
-      font-size: 16px;
+      font-size: 13.5px;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
 
     .home-kpi-lbl {
       display: block;
-      margin-top: 2px;
-      font-size: 10px;
+      margin-top: 1px;
+      font-size: 9.5px;
       font-weight: 700;
-      color: rgba(236, 253, 245, 0.88);
+      color: rgba(236, 253, 245, 0.9);
       white-space: nowrap;
     }
 
     .home-finance-strip {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
 
     .home-finance-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 6px 8px;
       display: flex;
-      flex-direction: column;
-      gap: 3px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
     .home-finance-lbl {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .home-finance-val {
-      font-size: 15px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text-main);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .home-finance-val.is-credit {
@@ -5140,18 +5188,18 @@
 
     .home-continue-btn {
       width: 100%;
-      min-height: 48px;
-      border-radius: 13px;
+      min-height: 36px;
+      border-radius: 10px;
       border: 1px solid rgba(13, 122, 95, 0.25);
       background: var(--brand-soft);
       color: var(--brand-dark);
-      padding: 8px 12px;
+      padding: 4px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s ease, background-color 0.15s ease;
@@ -5170,11 +5218,11 @@
     }
 
     .home-section-heading {
-      margin: 2px 2px -4px;
+      margin: 1px 2px -2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--text-muted);
     }
@@ -5182,24 +5230,25 @@
     .home-hub-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 6px;
     }
 
     .home-tile-card {
       position: relative;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 11px 11px;
+      border-radius: 12px;
+      padding: 8px 9px 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 5px;
       text-align: right;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.045);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      min-height: 118px;
+      min-height: 86px;
+      min-width: 0;
     }
 
     .home-tile-card:active {
@@ -5211,17 +5260,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
     }
 
     .home-tile-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    .home-tile-icon svg {
+      width: 17px;
+      height: 17px;
     }
 
     .home-tile-icon.is-emerald { background: rgba(13, 122, 95, 0.12); color: #0d7a5f; }
@@ -5233,9 +5287,9 @@
     .home-tile-icon.is-rose    { background: rgba(225, 29, 72, 0.12); color: #be123c; }
 
     .home-tile-badge {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: #f1f5f9;
       color: #334155;
@@ -5244,31 +5298,37 @@
     }
 
     .home-tile-title {
-      margin: 0;
-      font-size: 13.5px;
+      margin: 2px 0 0;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text-main);
-      line-height: 1.25;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .home-tile-desc {
-      margin: 2px 0 0;
-      font-size: 11px;
+      margin: 1px 0 0;
+      font-size: 10px;
       font-weight: 600;
       color: var(--text-subtle);
-      line-height: 1.35;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .home-tile-quick-btn {
       align-self: flex-start;
-      min-height: 36px;
-      padding: 4px 12px;
+      min-height: 30px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text-main);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -5282,22 +5342,23 @@
     .home-tools-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
 
     .home-tool-btn {
-      min-height: 58px;
+      min-height: 46px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px 10px;
+      border-radius: 11px;
+      padding: 5px 8px;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 7px;
       text-align: right;
       font-family: inherit;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      min-width: 0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.035);
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
@@ -5311,11 +5372,11 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 0;
     }
 
     .home-tool-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
@@ -5324,7 +5385,7 @@
     }
 
     .home-tool-sub {
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--text-subtle);
       white-space: nowrap;
@@ -6240,7 +6301,7 @@
 
       <div class="home-tools-grid">
         <button type="button" class="home-tool-btn" onclick="openHomeTabShortcut('suggestions')" aria-label="صندوق الاقتراحات والأصناف">
-          <span class="home-tile-icon is-amber" style="width:36px;height:36px;" aria-hidden="true">
+          <span class="home-tile-icon is-amber" style="width:28px;height:28px;" aria-hidden="true">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
             </svg>
@@ -6252,7 +6313,7 @@
         </button>
 
         <button type="button" class="home-tool-btn" onclick="openHomeTabShortcut('backup')" aria-label="النسخ الاحتياطي والاستعادة">
-          <span class="home-tile-icon is-teal" style="width:36px;height:36px;" aria-hidden="true">
+          <span class="home-tile-icon is-teal" style="width:28px;height:28px;" aria-hidden="true">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
             </svg>
@@ -6264,7 +6325,7 @@
         </button>
 
         <button type="button" class="home-tool-btn" onclick="openHomeTabShortcut('settings')" aria-label="الإعدادات والمظهر">
-          <span class="home-tile-icon is-slate" style="width:36px;height:36px;" aria-hidden="true">
+          <span class="home-tile-icon is-slate" style="width:28px;height:28px;" aria-hidden="true">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -6277,7 +6338,7 @@
         </button>
 
         <button type="button" class="home-tool-btn" onclick="openHomeTabShortcut('trash')" aria-label="سلة المحذوفات">
-          <span class="home-tile-icon is-rose" style="width:36px;height:36px;" aria-hidden="true">
+          <span class="home-tile-icon is-rose" style="width:28px;height:28px;" aria-hidden="true">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
             </svg>
@@ -6896,21 +6957,24 @@
                 </button>
                 <span id="activeFreeInvoiceSerialBadge" class="serial-pill">#1</span>
                 <input type="text" id="freeInvoiceTitleInput" class="note-title-input" maxlength="120"
+                       style="min-width:0;flex:1;"
                        oninput="handleFreeInvoiceTitleChange()"
                        placeholder="عنوان الفاتورة الحرة..." aria-label="عنوان الفاتورة الحرة" />
                 <span id="freeInvoiceSaveStatusPill" class="save-status-pill save-status-saved" style="display:none;">تم الحفظ</span>
                 <button type="button" id="editorPinFreeInvoiceBtn" onclick="toggleActiveFreeInvoicePinned()" class="sup-top-icon-btn" title="تثبيت الفاتورة" aria-label="تثبيت">☆</button>
-                <button type="button" id="fiEditorSelectToggleBtn" onclick="toggleFreeInvoiceRowsSelectionMode()" class="sup-top-icon-btn" title="تحديد بنود">تحديد</button>
-                <button type="button" onclick="openActiveFreeInvoiceReceiptPreview()" class="sup-top-icon-btn" title="مشاركة إيصال مصغر">إيصال</button>
-                <button type="button" onclick="shareActiveFreeInvoiceText()" class="sup-top-icon-btn" title="مشاركة كنص">نص</button>
-                <button type="button" onclick="requestDeleteActiveFreeInvoice()" class="sup-top-icon-btn is-danger" title="حذف الفاتورة" aria-label="حذف">🗑</button>
               </div>
 
               <div class="sup-summary-filter-row">
                 <div class="sup-inline-summary-nums" aria-label="ملخص الفاتورة الحرة">
-                  <span>البنود: <strong id="fiSummaryItemsCount">0</strong></span>
-                  <span>الكمية: <strong id="fiSummaryTotalQty">0</strong></span>
+                  <span>بنود: <strong id="fiSummaryItemsCount">0</strong></span>
+                  <span>كمية: <strong id="fiSummaryTotalQty">0</strong></span>
                   <span>الإجمالي: <strong id="fiSummaryTotalAmount" class="is-credit">0</strong></span>
+                </div>
+                <div class="sup-mini-tools-group">
+                  <button type="button" id="fiEditorSelectToggleBtn" onclick="toggleFreeInvoiceRowsSelectionMode()" class="sup-top-icon-btn" title="تحديد بنود">تحديد</button>
+                  <button type="button" onclick="openActiveFreeInvoiceReceiptPreview()" class="sup-top-icon-btn" title="مشاركة إيصال مصغر">إيصال</button>
+                  <button type="button" onclick="shareActiveFreeInvoiceText()" class="sup-top-icon-btn" title="مشاركة كنص">نص</button>
+                  <button type="button" onclick="requestDeleteActiveFreeInvoice()" class="sup-top-icon-btn is-danger" title="حذف الفاتورة" aria-label="حذف">🗑</button>
                 </div>
               </div>
             </div>
