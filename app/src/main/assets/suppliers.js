@@ -41,6 +41,11 @@ let supplierTxSelectionMode = false;
 const selectedSupplierTxIds = new Set();
 let visibleLedgerRowIds = [];
 let supplierInlineListenersBound = false;
+let supplierInlineSubmitLock = false;
+let supplierSuccessBtnTimer = null;
+let supplierFeedbackTimer = null;
+let suppliersListDelegationBound = false;
+let supplierLedgerDelegationBound = false;
 
 /* ---------------- أدوات التنسيق والأرقام والتاريخ ---------------- */
 
@@ -545,9 +550,156 @@ function clearSuppliersSearch() {
   renderSuppliersList();
 }
 
+function createSupplierListRowElement(sup, ledger, rawQ = "") {
+  const lastTs = getSupplierLastActivityTs(sup);
+  const photoCount = getSupplierAllPhotoIds(sup).length;
+  const txCount = sup.transactions ? sup.transactions.length : 0;
+
+  const tr = document.createElement("tr");
+  const isSelected = suppliersListSelectionMode && selectedSupplierIds.has(sup.id);
+  tr.className = "filled-row supplier-list-row" + (isSelected ? " is-row-selected" : "");
+  tr.dataset.rowId = sup.id;
+  tr.setAttribute("tabindex", "0");
+  tr.setAttribute("role", "button");
+  tr.setAttribute("aria-label", `فتح حساب ${sup.name}`);
+
+  const balClass = ledger.direction === "credit"
+    ? "is-credit"
+    : (ledger.direction === "debit" ? "is-debit" : "is-settled");
+  const nameHtml = rawQ && typeof highlightSmartMatches === "function"
+    ? highlightSmartMatches(sup.name, rawQ)
+    : escapeHtml(sup.name);
+  const pinIcon = sup.pinned ? `<span style="color:#d97706;font-size:11px;">★</span>` : "";
+
+  tr.innerHTML = `
+    <td class="col-sups-name">
+      <div class="sups-row-title-line">
+        <span class="sups-row-serial">#${sup.serialNumber}</span>
+        ${pinIcon}
+        <span class="sups-row-name">${nameHtml}</span>
+      </div>
+      <div class="sups-row-sub">
+        <span>${txCount} عملية</span>
+        ${photoCount > 0 ? `<span>• 📷 ${photoCount}</span>` : ""}
+        <span>• ${escapeHtml(formatSupplierDateShort(lastTs))}</span>
+      </div>
+    </td>
+    <td class="col-sups-credit">${escapeHtml(formatSupplierMoney(ledger.totalCredit))}</td>
+    <td class="col-sups-debit">${escapeHtml(formatSupplierMoney(ledger.totalDebit))}</td>
+    <td class="col-sups-bal">
+      <span class="sups-bal-pill ${balClass}">${escapeHtml(formatBalanceWithLabel(ledger.currentBalance))}</span>
+    </td>
+  `;
+  return tr;
+}
+
+function initSuppliersListTableDelegation(tbody) {
+  if (!tbody || suppliersListDelegationBound) return;
+  suppliersListDelegationBound = true;
+
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTriggered = false;
+  let pressRowId = null;
+
+  const cancelPress = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+    pressRowId = null;
+  };
+
+  tbody.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    longPressTriggered = false;
+    startX = e.clientX || 0;
+    startY = e.clientY || 0;
+    cancelPress();
+    pressRowId = rowId;
+    pressTimer = setTimeout(() => {
+      const targetId = pressRowId;
+      pressTimer = null;
+      pressRowId = null;
+      if (!targetId) return;
+      longPressTriggered = true;
+      if (!suppliersListSelectionMode) {
+        suppliersListSelectionMode = true;
+        selectedSupplierIds.clear();
+      }
+      toggleSupplierRowSelection(targetId);
+    }, 420);
+  });
+
+  tbody.addEventListener("pointermove", (e) => {
+    if (!pressTimer) return;
+    const dx = Math.abs((e.clientX || 0) - startX);
+    const dy = Math.abs((e.clientY || 0) - startY);
+    if (dx > 10 || dy > 10) cancelPress();
+  });
+
+  tbody.addEventListener("pointerup", cancelPress);
+  tbody.addEventListener("pointercancel", cancelPress);
+  tbody.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.closest && e.target.closest("tr[data-row-id]")) {
+      e.preventDefault();
+    }
+  });
+
+  tbody.addEventListener("click", (e) => {
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      e.preventDefault();
+      return;
+    }
+    if (suppliersListSelectionMode) {
+      e.preventDefault();
+      toggleSupplierRowSelection(rowId);
+      return;
+    }
+    openSupplierById(rowId);
+  });
+
+  tbody.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    e.preventDefault();
+    if (suppliersListSelectionMode) {
+      toggleSupplierRowSelection(rowId);
+    } else {
+      openSupplierById(rowId);
+    }
+  });
+}
+
+function syncSuppliersListRowStates() {
+  const tbody = document.getElementById("suppliersListTableBody");
+  if (tbody) {
+    const rows = tbody.querySelectorAll("tr[data-row-id]");
+    rows.forEach((tr) => {
+      const id = tr.dataset.rowId;
+      tr.classList.toggle("is-row-selected", suppliersListSelectionMode && selectedSupplierIds.has(id));
+    });
+  }
+  updateSuppliersListSelectionUi();
+}
+
 function renderSuppliersList() {
   const tbody = document.getElementById("suppliersListTableBody");
   const listSheet = document.getElementById("suppliersListTableSheet");
+  const listScrollPane = document.getElementById("suppliersListScrollPane");
   const emptyBox = document.getElementById("suppliersEmptyState");
   const emptyTitle = document.getElementById("suppliersEmptyTitle");
   const emptySub = document.getElementById("suppliersEmptySubtitle");
@@ -559,6 +711,9 @@ function renderSuppliersList() {
   const footerDateEl = document.getElementById("supsFooterDate");
   const footerNetEl = document.getElementById("supsFooterNetBalance");
   if (!tbody || !emptyBox) return;
+
+  initSuppliersListTableDelegation(tbody);
+  const savedScrollTop = listScrollPane ? listScrollPane.scrollTop : 0;
 
   if (openActiveBtn) {
     openActiveBtn.classList.toggle("hidden", !getActiveSupplier());
@@ -666,115 +821,13 @@ function renderSuppliersList() {
   const frag = document.createDocumentFragment();
   list.forEach((sup) => {
     const ledger = computedMap.get(sup.id) || computeSupplierLedgerData(sup);
-    const lastTs = getSupplierLastActivityTs(sup);
-    const photoCount = getSupplierAllPhotoIds(sup).length;
-    const txCount = sup.transactions ? sup.transactions.length : 0;
-
-    const tr = document.createElement("tr");
-    const isSelected = suppliersListSelectionMode && selectedSupplierIds.has(sup.id);
-    tr.className = "filled-row supplier-list-row" + (isSelected ? " is-row-selected" : "");
-    tr.setAttribute("tabindex", "0");
-    tr.setAttribute("role", "button");
-    tr.setAttribute("aria-label", `فتح حساب ${sup.name}`);
-
-    const balClass = ledger.direction === "credit"
-      ? "is-credit"
-      : (ledger.direction === "debit" ? "is-debit" : "is-settled");
-    const nameHtml = rawQ && typeof highlightSmartMatches === "function"
-      ? highlightSmartMatches(sup.name, rawQ)
-      : escapeHtml(sup.name);
-    const pinIcon = sup.pinned ? `<span style="color:#d97706;font-size:11px;">★</span>` : "";
-
-    tr.innerHTML = `
-      <td class="col-sups-name">
-        <div class="sups-row-title-line">
-          <span class="sups-row-serial">#${sup.serialNumber}</span>
-          ${pinIcon}
-          <span class="sups-row-name">${nameHtml}</span>
-        </div>
-        <div class="sups-row-sub">
-          <span>${txCount} عملية</span>
-          ${photoCount > 0 ? `<span>• 📷 ${photoCount}</span>` : ""}
-          <span>• ${escapeHtml(formatSupplierDateShort(lastTs))}</span>
-        </div>
-      </td>
-      <td class="col-sups-credit">${escapeHtml(formatSupplierMoney(ledger.totalCredit))}</td>
-      <td class="col-sups-debit">${escapeHtml(formatSupplierMoney(ledger.totalDebit))}</td>
-      <td class="col-sups-bal">
-        <span class="sups-bal-pill ${balClass}">${escapeHtml(formatBalanceWithLabel(ledger.currentBalance))}</span>
-      </td>
-    `;
-
-    // الضغط المطوّل لتحديد مورد أو عدة موردين ومشاركتهم كإيصال صغير
-    let pressTimer = null;
-    let startX = 0;
-    let startY = 0;
-    let longPressTriggered = false;
-
-    const cancelPress = () => {
-      if (pressTimer) {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-      }
-    };
-
-    tr.addEventListener("pointerdown", (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      longPressTriggered = false;
-      startX = e.clientX || 0;
-      startY = e.clientY || 0;
-      cancelPress();
-      pressTimer = setTimeout(() => {
-        pressTimer = null;
-        longPressTriggered = true;
-        if (!suppliersListSelectionMode) {
-          suppliersListSelectionMode = true;
-          selectedSupplierIds.clear();
-        }
-        toggleSupplierRowSelection(sup.id);
-      }, 420);
-    });
-
-    tr.addEventListener("pointermove", (e) => {
-      if (!pressTimer) return;
-      const dx = Math.abs((e.clientX || 0) - startX);
-      const dy = Math.abs((e.clientY || 0) - startY);
-      if (dx > 10 || dy > 10) cancelPress();
-    });
-
-    tr.addEventListener("pointerup", cancelPress);
-    tr.addEventListener("pointercancel", cancelPress);
-    tr.addEventListener("contextmenu", (e) => e.preventDefault());
-
-    tr.addEventListener("click", (e) => {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        e.preventDefault();
-        return;
-      }
-      if (suppliersListSelectionMode) {
-        e.preventDefault();
-        toggleSupplierRowSelection(sup.id);
-        return;
-      }
-      openSupplierById(sup.id);
-    });
-
-    tr.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (suppliersListSelectionMode) {
-          toggleSupplierRowSelection(sup.id);
-        } else {
-          openSupplierById(sup.id);
-        }
-      }
-    });
-
-    frag.appendChild(tr);
+    frag.appendChild(createSupplierListRowElement(sup, ledger, rawQ));
   });
 
   tbody.appendChild(frag);
+  if (listScrollPane && savedScrollTop > 0) {
+    listScrollPane.scrollTop = savedScrollTop;
+  }
   updateSuppliersListSelectionUi();
 }
 
@@ -804,14 +857,14 @@ function toggleSuppliersListSelectionMode() {
   }
   suppliersListSelectionMode = true;
   selectedSupplierIds.clear();
-  renderSuppliersList();
+  syncSuppliersListRowStates();
 }
 
 function clearSuppliersListSelectionMode() {
   if (!suppliersListSelectionMode && selectedSupplierIds.size === 0) return;
   suppliersListSelectionMode = false;
   selectedSupplierIds.clear();
-  renderSuppliersList();
+  syncSuppliersListRowStates();
 }
 
 function toggleSupplierRowSelection(supId) {
@@ -824,7 +877,7 @@ function toggleSupplierRowSelection(supId) {
   if (selectedSupplierIds.size === 0) {
     suppliersListSelectionMode = false;
   }
-  renderSuppliersList();
+  syncSuppliersListRowStates();
 }
 
 function selectAllVisibleSuppliers() {
@@ -836,7 +889,7 @@ function selectAllVisibleSuppliers() {
   } else {
     visibleSuppliersRowIds.forEach((id) => selectedSupplierIds.add(id));
   }
-  renderSuppliersList();
+  syncSuppliersListRowStates();
 }
 
 function getSelectedSuppliersArray() {
@@ -992,7 +1045,10 @@ function openSupplierById(supplierId) {
   selectedSupplierTxIds.clear();
   resetSupplierInlineForm(false);
   renderInvoicesSectionView();
-  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  requestAnimationFrame(() => {
+    const scrollPane = document.getElementById("supplierLedgerScrollPane");
+    if (scrollPane) scrollPane.scrollTop = 0;
+  });
 }
 
 function backToSuppliersList() {
@@ -1084,6 +1140,156 @@ function requestDeleteSupplierById(supId) {
   });
 }
 
+function createSupplierLedgerRowElement(tx, invById, thumbFn) {
+  const tr = document.createElement("tr");
+  const isSelected = supplierTxSelectionMode && selectedSupplierTxIds.has(tx.id);
+  const isEditing = activeSupplierInlineDraft.txId === tx.id;
+  tr.className = "filled-row supplier-tx-row"
+    + (isSelected ? " is-row-selected" : "")
+    + (isEditing ? " is-row-editing" : "");
+  tr.dataset.rowId = tx.id;
+  tr.setAttribute("tabindex", "0");
+  tr.setAttribute("role", "button");
+  tr.setAttribute("aria-label", `تفاصيل عملية ${formatSupplierMoney(tx.amount)}`);
+
+  const resolvedPhotos = (tx.photoIds || []).map((pid) => invById.get(pid)).filter(Boolean);
+  const tinyThumbsHtml = resolvedPhotos.length > 0
+    ? `<span class="sup-tx-micro-thumbs">${resolvedPhotos.slice(0, 3).map((inv) =>
+        `<img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title || "صورة فاتورة")}" class="sup-tx-micro-img" onerror="handleInvoiceImgError(this, '${inv.id}')" />`
+      ).join("")}${resolvedPhotos.length > 3 ? `<span class="sup-tx-micro-more">+${resolvedPhotos.length - 3}</span>` : ""}</span>`
+    : "";
+
+  const safeDetails = tx.details
+    ? `<span class="sup-tx-details-txt">${escapeHtml(tx.details)}</span>`
+    : (resolvedPhotos.length > 0 ? `<span class="sup-tx-details-txt is-muted">فاتورة مرفقة</span>` : `<span class="sup-tx-details-txt is-muted">—</span>`);
+
+  const typeLabel = tx.type === "debit" ? "عليه" : "له";
+  const typeClass = tx.type === "debit" ? "is-debit" : "is-credit";
+  const balClass = tx.runningBalance > 0 ? "is-credit" : (tx.runningBalance < 0 ? "is-debit" : "is-settled");
+
+  tr.innerHTML = `
+    <td class="col-sup-date">
+      <div class="sup-cell-date">${escapeHtml(formatSupplierDateShort(tx.dateTs))}</div>
+      <div class="sup-cell-time">${escapeHtml(formatSupplierTimeShort(tx.dateTs))}</div>
+    </td>
+    <td class="col-sup-amt">${escapeHtml(formatSupplierMoney(tx.amount))}</td>
+    <td class="col-sup-details">
+      <div class="sup-tx-details-cell">${safeDetails}${tinyThumbsHtml}</div>
+    </td>
+    <td class="col-sup-type">
+      <span class="sup-type-pill ${typeClass}">${typeLabel}</span>
+    </td>
+    <td class="col-sup-bal">
+      <span class="sup-bal-cell ${balClass}">${escapeHtml(formatBalanceWithLabel(tx.runningBalance))}</span>
+    </td>
+  `;
+  return tr;
+}
+
+function initSupplierLedgerTableDelegation(tbody) {
+  if (!tbody || supplierLedgerDelegationBound) return;
+  supplierLedgerDelegationBound = true;
+
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTriggered = false;
+  let pressRowId = null;
+
+  const cancelPress = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+    pressRowId = null;
+  };
+
+  tbody.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    longPressTriggered = false;
+    startX = e.clientX || 0;
+    startY = e.clientY || 0;
+    cancelPress();
+    pressRowId = rowId;
+    pressTimer = setTimeout(() => {
+      const targetId = pressRowId;
+      pressTimer = null;
+      pressRowId = null;
+      if (!targetId) return;
+      longPressTriggered = true;
+      if (!supplierTxSelectionMode) {
+        supplierTxSelectionMode = true;
+        selectedSupplierTxIds.clear();
+      }
+      toggleSupplierTxRowSelection(targetId);
+    }, 420);
+  });
+
+  tbody.addEventListener("pointermove", (e) => {
+    if (!pressTimer) return;
+    const dx = Math.abs((e.clientX || 0) - startX);
+    const dy = Math.abs((e.clientY || 0) - startY);
+    if (dx > 10 || dy > 10) cancelPress();
+  });
+
+  tbody.addEventListener("pointerup", cancelPress);
+  tbody.addEventListener("pointercancel", cancelPress);
+  tbody.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.closest && e.target.closest("tr[data-row-id]")) {
+      e.preventDefault();
+    }
+  });
+
+  tbody.addEventListener("click", (e) => {
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      e.preventDefault();
+      return;
+    }
+    if (supplierTxSelectionMode) {
+      e.preventDefault();
+      toggleSupplierTxRowSelection(rowId);
+      return;
+    }
+    openSupplierTxGalleryModal(rowId);
+  });
+
+  tbody.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    e.preventDefault();
+    if (supplierTxSelectionMode) {
+      toggleSupplierTxRowSelection(rowId);
+    } else {
+      openSupplierTxGalleryModal(rowId);
+    }
+  });
+}
+
+function syncSupplierLedgerRowStates() {
+  const tbody = document.getElementById("supplierLedgerTableBody");
+  if (tbody) {
+    const rows = tbody.querySelectorAll("tr[data-row-id]");
+    rows.forEach((tr) => {
+      const id = tr.dataset.rowId;
+      tr.classList.toggle("is-row-selected", supplierTxSelectionMode && selectedSupplierTxIds.has(id));
+      tr.classList.toggle("is-row-editing", activeSupplierInlineDraft.txId === id);
+    });
+  }
+  updateSupplierTxSelectionUi();
+}
+
 function renderSupplierLedger() {
   const sup = getActiveSupplier();
   if (!sup) {
@@ -1098,6 +1304,7 @@ function renderSupplierLedger() {
   const nameInput = document.getElementById("supplierNameInput");
   const pinBtn = document.getElementById("editorPinSupplierBtn");
   const tbody = document.getElementById("supplierLedgerTableBody");
+  const scrollPane = document.getElementById("supplierLedgerScrollPane");
   const sumCreditEl = document.getElementById("supSummaryCreditVal");
   const sumDebitEl = document.getElementById("supSummaryDebitVal");
   const sumBalanceEl = document.getElementById("supSummaryBalanceVal");
@@ -1106,6 +1313,8 @@ function renderSupplierLedger() {
   const footerBalEl = document.getElementById("supFooterBalance");
   const emptyLedgerRow = document.getElementById("supplierLedgerEmptyHint");
   const inlineDateInput = document.getElementById("supInlineDateInput");
+
+  const savedScrollTop = scrollPane ? scrollPane.scrollTop : 0;
 
   if (inlineDateInput && !inlineDateInput.value) {
     inlineDateInput.value = formatSupplierDateInputValue(activeSupplierInlineDraft.dateTs || Date.now());
@@ -1138,6 +1347,7 @@ function renderSupplierLedger() {
   if (footerBalEl) footerBalEl.textContent = formatBalanceWithLabel(ledger.currentBalance);
 
   if (!tbody) return;
+  initSupplierLedgerTableDelegation(tbody);
   tbody.innerHTML = "";
 
   let visibleRows = ledger.rowsNewestFirst;
@@ -1165,115 +1375,13 @@ function renderSupplierLedger() {
 
   const frag = document.createDocumentFragment();
   visibleRows.forEach((tx) => {
-    const tr = document.createElement("tr");
-    const isSelected = supplierTxSelectionMode && selectedSupplierTxIds.has(tx.id);
-    tr.className = "filled-row supplier-tx-row" + (isSelected ? " is-row-selected" : "");
-    tr.setAttribute("tabindex", "0");
-    tr.setAttribute("role", "button");
-    tr.setAttribute("aria-label", `تفاصيل عملية ${formatSupplierMoney(tx.amount)}`);
-
-    const resolvedPhotos = (tx.photoIds || []).map((pid) => invById.get(pid)).filter(Boolean);
-    const tinyThumbsHtml = resolvedPhotos.length > 0
-      ? `<span class="sup-tx-micro-thumbs">${resolvedPhotos.slice(0, 3).map((inv) =>
-          `<img src="${thumbFn(inv)}" alt="${escapeHtml(inv.title || "صورة فاتورة")}" class="sup-tx-micro-img" onerror="handleInvoiceImgError(this, '${inv.id}')" />`
-        ).join("")}${resolvedPhotos.length > 3 ? `<span class="sup-tx-micro-more">+${resolvedPhotos.length - 3}</span>` : ""}</span>`
-      : "";
-
-    const safeDetails = tx.details
-      ? `<span class="sup-tx-details-txt">${escapeHtml(tx.details)}</span>`
-      : (resolvedPhotos.length > 0 ? `<span class="sup-tx-details-txt is-muted">فاتورة مرفقة</span>` : `<span class="sup-tx-details-txt is-muted">—</span>`);
-
-    const typeLabel = tx.type === "debit" ? "عليه" : "له";
-    const typeClass = tx.type === "debit" ? "is-debit" : "is-credit";
-    const balClass = tx.runningBalance > 0 ? "is-credit" : (tx.runningBalance < 0 ? "is-debit" : "is-settled");
-
-    tr.innerHTML = `
-      <td class="col-sup-date">
-        <div class="sup-cell-date">${escapeHtml(formatSupplierDateShort(tx.dateTs))}</div>
-        <div class="sup-cell-time">${escapeHtml(formatSupplierTimeShort(tx.dateTs))}</div>
-      </td>
-      <td class="col-sup-amt">${escapeHtml(formatSupplierMoney(tx.amount))}</td>
-      <td class="col-sup-details">
-        <div class="sup-tx-details-cell">${safeDetails}${tinyThumbsHtml}</div>
-      </td>
-      <td class="col-sup-type">
-        <span class="sup-type-pill ${typeClass}">${typeLabel}</span>
-      </td>
-      <td class="col-sup-bal">
-        <span class="sup-bal-cell ${balClass}">${escapeHtml(formatBalanceWithLabel(tx.runningBalance))}</span>
-      </td>
-    `;
-
-    // الضغط المطوّل أو التحديد لاختيار عملية أو عدة عمليات ومشاركة إيصال صغير
-    let pressTimer = null;
-    let startX = 0;
-    let startY = 0;
-    let longPressTriggered = false;
-
-    const cancelPress = () => {
-      if (pressTimer) {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-      }
-    };
-
-    tr.addEventListener("pointerdown", (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      longPressTriggered = false;
-      startX = e.clientX || 0;
-      startY = e.clientY || 0;
-      cancelPress();
-      pressTimer = setTimeout(() => {
-        pressTimer = null;
-        longPressTriggered = true;
-        if (!supplierTxSelectionMode) {
-          supplierTxSelectionMode = true;
-          selectedSupplierTxIds.clear();
-        }
-        toggleSupplierTxRowSelection(tx.id);
-      }, 420);
-    });
-
-    tr.addEventListener("pointermove", (e) => {
-      if (!pressTimer) return;
-      const dx = Math.abs((e.clientX || 0) - startX);
-      const dy = Math.abs((e.clientY || 0) - startY);
-      if (dx > 10 || dy > 10) cancelPress();
-    });
-
-    tr.addEventListener("pointerup", cancelPress);
-    tr.addEventListener("pointercancel", cancelPress);
-    tr.addEventListener("contextmenu", (e) => e.preventDefault());
-
-    tr.addEventListener("click", (e) => {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        e.preventDefault();
-        return;
-      }
-      if (supplierTxSelectionMode) {
-        e.preventDefault();
-        toggleSupplierTxRowSelection(tx.id);
-        return;
-      }
-      openSupplierTxGalleryModal(tx.id);
-    });
-
-    tr.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (supplierTxSelectionMode) {
-          toggleSupplierTxRowSelection(tx.id);
-        } else {
-          openSupplierTxGalleryModal(tx.id);
-        }
-      }
-    });
-
-    frag.appendChild(tr);
+    frag.appendChild(createSupplierLedgerRowElement(tx, invById, thumbFn));
   });
 
   tbody.appendChild(frag);
+  if (scrollPane && savedScrollTop > 0) {
+    scrollPane.scrollTop = savedScrollTop;
+  }
   updateSupplierTxSelectionUi();
 }
 
@@ -1296,7 +1404,49 @@ function initSupplierInlineEntryListeners() {
   });
 }
 
+function showSupplierInlineFeedback(message) {
+  const chip = document.getElementById("supInlineFeedbackChip");
+  if (!chip) return;
+  if (supplierFeedbackTimer) {
+    clearTimeout(supplierFeedbackTimer);
+    supplierFeedbackTimer = null;
+  }
+  if (!message) {
+    chip.classList.add("hidden");
+    chip.textContent = "";
+    return;
+  }
+  chip.textContent = message;
+  chip.classList.remove("hidden");
+  supplierFeedbackTimer = setTimeout(() => {
+    supplierFeedbackTimer = null;
+    chip.classList.add("hidden");
+  }, 3200);
+}
+
+function flashSupplierSaveButton(labelText) {
+  const saveBtn = document.getElementById("supInlineSaveBtn");
+  if (!saveBtn) return;
+  if (supplierSuccessBtnTimer) {
+    clearTimeout(supplierSuccessBtnTimer);
+    supplierSuccessBtnTimer = null;
+  }
+  saveBtn.textContent = labelText;
+  saveBtn.classList.add("is-added-flash");
+  supplierSuccessBtnTimer = setTimeout(() => {
+    supplierSuccessBtnTimer = null;
+    saveBtn.classList.remove("is-added-flash");
+    if (!activeSupplierInlineDraft.txId) {
+      saveBtn.textContent = "+ إضافة عملية";
+    }
+  }, 1400);
+}
+
 function resetSupplierInlineForm(focusAmount = false) {
+  if (supplierSuccessBtnTimer) {
+    clearTimeout(supplierSuccessBtnTimer);
+    supplierSuccessBtnTimer = null;
+  }
   const now = Date.now();
   activeSupplierInlineDraft = {
     txId: null,
@@ -1316,10 +1466,14 @@ function resetSupplierInlineForm(focusAmount = false) {
   if (amtInput) amtInput.value = "";
   if (dateInput) dateInput.value = formatSupplierDateInputValue(now);
   if (detailsInput) detailsInput.value = "";
-  if (saveBtn) saveBtn.textContent = "+ إضافة";
+  if (saveBtn) {
+    saveBtn.classList.remove("is-added-flash");
+    saveBtn.textContent = "+ إضافة عملية";
+  }
 
   setSupplierInlineType("credit");
   renderSupplierInlinePhotosPreview();
+  syncSupplierLedgerRowStates();
 
   if (focusAmount && amtInput) {
     requestAnimationFrame(() => amtInput.focus());
@@ -1335,6 +1489,11 @@ function loadTxIntoSupplierInlineForm(txId) {
     return;
   }
 
+  if (supplierSuccessBtnTimer) {
+    clearTimeout(supplierSuccessBtnTimer);
+    supplierSuccessBtnTimer = null;
+  }
+
   activeSupplierInlineDraft = {
     txId: existingTx.id,
     type: existingTx.type === "debit" ? "debit" : "credit",
@@ -1348,11 +1507,11 @@ function loadTxIntoSupplierInlineForm(txId) {
   const dateInput = document.getElementById("supInlineDateInput");
   const detailsInput = document.getElementById("supInlineDetailsInput");
   const saveBtn = document.getElementById("supInlineSaveBtn");
+  const topPane = document.getElementById("supplierLedgerStickyTop");
 
   if (supplierTxSelectionMode) {
     supplierTxSelectionMode = false;
     selectedSupplierTxIds.clear();
-    updateSupplierTxSelectionUi();
   }
 
   if (card) card.classList.add("is-editing");
@@ -1360,14 +1519,21 @@ function loadTxIntoSupplierInlineForm(txId) {
   if (amtInput) amtInput.value = existingTx.amount ? String(existingTx.amount) : "";
   if (dateInput) dateInput.value = formatSupplierDateInputValue(activeSupplierInlineDraft.dateTs);
   if (detailsInput) detailsInput.value = existingTx.details || "";
-  if (saveBtn) saveBtn.textContent = "✓ حفظ";
+  if (saveBtn) {
+    saveBtn.classList.remove("is-added-flash");
+    saveBtn.textContent = "✓ حفظ التعديل";
+  }
 
   setSupplierInlineType(activeSupplierInlineDraft.type);
   renderSupplierInlinePhotosPreview();
+  syncSupplierLedgerRowStates();
 
   requestAnimationFrame(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (amtInput) amtInput.focus();
+    if (topPane) topPane.scrollTop = topPane.scrollHeight;
+    if (amtInput) {
+      amtInput.focus();
+      if (typeof amtInput.select === "function") amtInput.select();
+    }
   });
 }
 
@@ -1423,12 +1589,15 @@ function renderSupplierInlinePhotosPreview() {
 }
 
 async function saveSupplierInlineEntry() {
+  if (supplierInlineSubmitLock) return;
   const sup = getActiveSupplier();
   if (!sup) return;
 
   const amtInput = document.getElementById("supInlineAmountInput");
   const dateInput = document.getElementById("supInlineDateInput");
   const detailsInput = document.getElementById("supInlineDetailsInput");
+  const saveBtn = document.getElementById("supInlineSaveBtn");
+  const scrollPane = document.getElementById("supplierLedgerScrollPane");
 
   const amount = normalizeSupplierAmount(amtInput ? amtInput.value : 0);
   const details = detailsInput ? detailsInput.value.trim() : "";
@@ -1440,46 +1609,104 @@ async function saveSupplierInlineEntry() {
     return;
   }
 
-  const now = Date.now();
-  const dateTs = parseSupplierDateInputValue(
-    dateInput ? dateInput.value : "",
-    activeSupplierInlineDraft.dateTs || now
-  );
+  supplierInlineSubmitLock = true;
+  if (saveBtn) saveBtn.disabled = true;
 
-  if (!Array.isArray(sup.transactions)) sup.transactions = [];
+  try {
+    const now = Date.now();
+    const dateTs = parseSupplierDateInputValue(
+      dateInput ? dateInput.value : "",
+      activeSupplierInlineDraft.dateTs || now
+    );
+    const txType = activeSupplierInlineDraft.type === "debit" ? "debit" : "credit";
 
-  const wasEditId = activeSupplierInlineDraft.txId;
-  if (wasEditId) {
-    const idx = sup.transactions.findIndex((t) => t.id === wasEditId);
-    if (idx >= 0) {
-      sup.transactions[idx] = normalizeSupplierTransaction({
-        ...sup.transactions[idx],
+    if (!Array.isArray(sup.transactions)) sup.transactions = [];
+
+    const wasEditId = activeSupplierInlineDraft.txId;
+    let editedFound = false;
+    if (wasEditId) {
+      const idx = sup.transactions.findIndex((t) => t.id === wasEditId);
+      if (idx >= 0) {
+        sup.transactions[idx] = normalizeSupplierTransaction({
+          ...sup.transactions[idx],
+          dateTs,
+          amount,
+          details,
+          type: txType,
+          photoIds,
+          updatedAt: now
+        });
+        editedFound = true;
+      }
+    }
+
+    if (!editedFound) {
+      sup.transactions.push(normalizeSupplierTransaction({
+        id: generateSupplierTxId(),
         dateTs,
         amount,
         details,
-        type: activeSupplierInlineDraft.type,
+        type: txType,
         photoIds,
+        createdAt: now,
         updatedAt: now
+      }));
+    }
+
+    sup.updatedAt = now;
+    const savedScrollTop = scrollPane ? scrollPane.scrollTop : 0;
+    resetSupplierInlineForm(false);
+    await saveSupplierAccountsToStorage(true);
+    renderInvoicesSectionView();
+    if (scrollPane && savedScrollTop > 0) {
+      scrollPane.scrollTop = savedScrollTop;
+    }
+
+    const typeWord = txType === "debit" ? "عليه" : "له";
+    flashSupplierSaveButton(editedFound ? "✓ تم التحديث" : "✓ تمت الإضافة");
+    showSupplierInlineFeedback(
+      editedFound
+        ? `✓ تم تحديث عملية (${typeWord}) — ${formatSupplierMoney(amount)}`
+        : `✓ تمت إضافة عملية (${typeWord}) — ${formatSupplierMoney(amount)}`
+    );
+    showToast(editedFound ? "تم تحديث العملية بنجاح" : "تمت إضافة العملية بنجاح");
+  } finally {
+    supplierInlineSubmitLock = false;
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+function deleteActiveEditingSupplierTx() {
+  const sup = getActiveSupplier();
+  const txId = activeSupplierInlineDraft.txId;
+  if (!sup || !txId) return;
+  const tx = (sup.transactions || []).find((t) => t.id === txId);
+  if (!tx) {
+    resetSupplierInlineForm(false);
+    return;
+  }
+  openConfirmModal({
+    title: "حذف العملية",
+    message: `هل تريد حذف عملية بمبلغ ${formatSupplierMoney(tx.amount)} (${tx.type === "debit" ? "عليه" : "له"})؟`,
+    approveText: "حذف العملية",
+    isDanger: true,
+    onConfirm: async () => {
+      const snapshot = JSON.parse(JSON.stringify(tx));
+      sup.transactions = (sup.transactions || []).filter((t) => t.id !== txId);
+      sup.updatedAt = Date.now();
+      resetSupplierInlineForm(false);
+      await saveSupplierAccountsToStorage(true);
+      renderInvoicesSectionView();
+      showToast("تم حذف العملية", "تراجع", async () => {
+        const targetSup = supplierAccounts.find((s) => s.id === sup.id);
+        if (!targetSup) return;
+        targetSup.transactions.push(normalizeSupplierTransaction(snapshot));
+        targetSup.updatedAt = Date.now();
+        await saveSupplierAccountsToStorage(true);
+        renderInvoicesSectionView();
       });
     }
-  } else {
-    sup.transactions.push(normalizeSupplierTransaction({
-      id: generateSupplierTxId(),
-      dateTs,
-      amount,
-      details,
-      type: activeSupplierInlineDraft.type,
-      photoIds,
-      createdAt: now,
-      updatedAt: now
-    }));
-  }
-
-  sup.updatedAt = now;
-  resetSupplierInlineForm(false);
-  await saveSupplierAccountsToStorage(true);
-  renderInvoicesSectionView();
-  showToast(wasEditId ? "تم تحديث العملية بنجاح" : "تمت إضافة العملية بنجاح");
+  });
 }
 
 /* ---------------- تحديد العمليات ومشاركة إيصال صغير ---------------- */
@@ -1516,14 +1743,14 @@ function toggleSupplierTxSelectionMode() {
   }
   supplierTxSelectionMode = true;
   selectedSupplierTxIds.clear();
-  renderSupplierLedger();
+  syncSupplierLedgerRowStates();
 }
 
 function clearSupplierTxSelectionMode() {
   if (!supplierTxSelectionMode && selectedSupplierTxIds.size === 0) return;
   supplierTxSelectionMode = false;
   selectedSupplierTxIds.clear();
-  renderSupplierLedger();
+  syncSupplierLedgerRowStates();
 }
 
 function toggleSupplierTxRowSelection(txId) {
@@ -1536,7 +1763,7 @@ function toggleSupplierTxRowSelection(txId) {
   if (selectedSupplierTxIds.size === 0) {
     supplierTxSelectionMode = false;
   }
-  renderSupplierLedger();
+  syncSupplierLedgerRowStates();
 }
 
 function selectAllVisibleSupplierTxs() {
@@ -1548,7 +1775,7 @@ function selectAllVisibleSupplierTxs() {
   } else {
     visibleLedgerRowIds.forEach((id) => selectedSupplierTxIds.add(id));
   }
-  renderSupplierLedger();
+  syncSupplierLedgerRowStates();
 }
 
 function getSelectedLedgerTransactions() {

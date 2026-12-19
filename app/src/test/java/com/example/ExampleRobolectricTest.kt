@@ -783,5 +783,73 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("openHomeTabShortcut('settings')"))
     assertTrue(html.contains("openHomeTabShortcut('trash')"))
   }
+
+  @Test
+  fun `v1_0_27 four-region screen stability, full-width add buttons, locks, and delegated listeners are wired`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
+    assertTrue(
+      "Expected versionCode >= 1117, got ${BuildConfig.VERSION_CODE}",
+      BuildConfig.VERSION_CODE >= 1117,
+    )
+
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val freeInvJs = context.assets.open("free_invoices.js").bufferedReader().use { it.readText() }
+    val suppliersJs = context.assets.open("suppliers.js").bufferedReader().use { it.readText() }
+    val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
+    val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
+
+    assertTrue(swJs.contains("smart-notes-80mm-v1.0.27"))
+
+    // 4-region independent scroll shell & visual viewport stability
+    assertTrue(html.contains("app-view-shell"))
+    assertTrue(html.contains("view-top-pane"))
+    assertTrue(html.contains("view-scroll-pane"))
+    assertTrue(html.contains("id=\"homeMainScrollPane\""))
+    assertTrue(html.contains("id=\"editorMainScrollPane\""))
+    assertTrue(html.contains("id=\"historyMainScrollPane\""))
+    assertTrue(html.contains("id=\"suppliersListScrollPane\""))
+    assertTrue(html.contains("id=\"supplierLedgerScrollPane\""))
+    assertTrue(html.contains("id=\"freeInvoicesListScrollPane\""))
+    assertTrue(html.contains("id=\"freeInvoiceScrollPane\""))
+    assertTrue(html.contains("id=\"invoicesGalleryScrollPane\""))
+    assertTrue(html.contains("syncAppViewportStability"))
+    assertTrue(html.contains("getViewScrollContainer"))
+    assertTrue(html.contains("--card:"))
+    assertTrue(html.contains("--surface-soft:"))
+    assertTrue(html.contains("--text-main:"))
+    assertFalse("Bottom nav must stay visible during keyboard editing", html.contains("body.keyboard-editing .bottom-nav"))
+
+    // Prominent full-width add buttons, feedback chips, and inline edit delete actions
+    assertTrue(html.contains("id=\"fiInlineSaveBtn\""))
+    assertTrue(html.contains("fi-quick-submit-btn"))
+    assertTrue(html.contains("id=\"fiInlineFeedbackChip\""))
+    assertTrue(html.contains("id=\"supInlineSaveBtn\""))
+    assertTrue(html.contains("sup-inline-submit-btn"))
+    assertTrue(html.contains("id=\"supInlineFeedbackChip\""))
+    assertTrue(html.contains("deleteActiveEditingFreeInvoiceItem"))
+    assertTrue(html.contains("deleteActiveEditingSupplierTx"))
+
+    // Double-submit locks, delegated listeners, scroll preservation, WebView compatibility
+    assertTrue(freeInvJs.contains("freeInvoiceInlineSubmitLock"))
+    assertTrue(freeInvJs.contains("initFreeInvoiceEditorTableDelegation"))
+    assertTrue(freeInvJs.contains("initFreeInvoicesListTableDelegation"))
+    assertTrue(freeInvJs.contains("syncFreeInvoiceRowStates"))
+    assertTrue(freeInvJs.contains("deleteActiveEditingFreeInvoiceItem"))
+    assertFalse("free_invoices.js should not call window.scrollTo", freeInvJs.contains("window.scrollTo"))
+    assertFalse(freeInvJs.contains("roundRect("))
+
+    assertTrue(suppliersJs.contains("supplierInlineSubmitLock"))
+    assertTrue(suppliersJs.contains("initSupplierLedgerTableDelegation"))
+    assertTrue(suppliersJs.contains("initSuppliersListTableDelegation"))
+    assertTrue(suppliersJs.contains("syncSupplierLedgerRowStates"))
+    assertTrue(suppliersJs.contains("deleteActiveEditingSupplierTx"))
+    assertFalse("suppliers.js should not call window.scrollTo", suppliersJs.contains("window.scrollTo"))
+    assertFalse(suppliersJs.contains("roundRect("))
+
+    assertTrue(invoicesJs.contains("getViewScrollContainer"))
+    assertFalse(invoicesJs.contains("roundRect("))
+  }
 }
+
 

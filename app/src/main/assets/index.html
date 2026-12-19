@@ -32,8 +32,11 @@
       --brand-border: #a7f3d0;
       --bg: #f1f5f9;
       --surface: #ffffff;
+      --card: #ffffff;
       --surface-muted: #f8fafc;
+      --surface-soft: #f8fafc;
       --text: #0f172a;
+      --text-main: #0f172a;
       --text-muted: #475569;
       --text-subtle: #64748b;
       --border: #cbd5e1;
@@ -56,20 +59,30 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      direction: rtl;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
       margin: 0;
       padding: 0;
       direction: rtl;
       background-color: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-
-    body {
+      width: 100%;
+      height: var(--app-vvh, 100%);
+      max-height: var(--app-vvh, 100%);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      overflow: hidden;
+      overscroll-behavior: none;
     }
 
     button, input, textarea {
@@ -104,14 +117,15 @@
       .view-fade-in { animation: none; }
     }
 
-    /* الشريط العلوي (متجاوب ومختصر حسب الشاشة النشطة) */
+    /* 1) الشريط العلوي الثابت (لا يتحرك ولا يتمدد ارتفاعه عند النصوص الطويلة أو الكيبورد) */
     .app-header {
+      flex: 0 0 auto;
       background: var(--surface);
       border-bottom: 1px solid #e2e8f0;
-      position: sticky;
-      top: 0;
+      position: relative;
       z-index: 30;
       padding-top: env(safe-area-inset-top);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
     body.view-home .editor-only-header,
@@ -123,12 +137,15 @@
     .app-header-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 5px 8px;
+      padding: 4px 8px;
+      min-height: 46px;
+      max-height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow: hidden;
     }
 
     .brand-group {
@@ -136,7 +153,8 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
-      flex-shrink: 0;
+      flex: 0 1 auto;
+      overflow: hidden;
     }
 
     .header-actions {
@@ -144,13 +162,22 @@
       align-items: center;
       justify-content: flex-end;
       gap: 4px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .header-actions::-webkit-scrollbar {
+      display: none;
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 999px;
       border: none;
       background: var(--brand);
@@ -169,10 +196,14 @@
     }
 
     .brand-title {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
       color: var(--text);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      max-width: 44vw;
     }
 
     .pill-badge {
@@ -267,20 +298,54 @@
       color: #9f1239;
     }
 
-    /* المحتوى الرئيسي (ملائم لجميع مقاسات الشاشات) */
+    /* 2 & 3) حاوية العرض الرئيسية المستقلة (تقسّم كل شاشة إلى منطقة علوية + وسطى قابلة للتمرير) */
     .app-main {
-      flex: 1;
+      flex: 1 1 0%;
+      min-height: 0;
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 4px 5px 6px;
-      overflow-x: hidden;
+      padding: 4px 5px 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     @media (min-width: 640px) {
       .app-main {
-        padding: 8px 14px 12px;
+        padding: 6px 12px 0;
       }
+    }
+
+    .app-view-shell {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-top-pane {
+      flex: 0 0 auto;
+      max-height: clamp(118px, 46%, 340px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 4px;
+    }
+
+    .view-scroll-pane {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 12px;
     }
 
     /* بطاقة هوية الملاحظة وأزرار التحكم (مضغوطة في سطرين فقط) */
@@ -1788,10 +1853,10 @@
       flex-shrink: 0;
     }
 
-    /* شريط أسهم التنقل السريع فوق الكيبورد */
+    /* شريط أسهم التنقل السريع فوق شريط التنقل السفلي أثناء التعديل */
     .cell-nav-bar {
-      position: sticky;
-      bottom: calc(40px + env(safe-area-inset-bottom));
+      flex: 0 0 auto;
+      position: relative;
       z-index: 28;
       background: #0f172a;
       color: #ffffff;
@@ -1930,14 +1995,14 @@
       box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.14);
     }
 
-    /* شريط التنقل السفلي الرئيسي (قسمان رئيسيان واضحان) */
+    /* 4) شريط التنقل السفلي الثابت دائماً أسفل الشاشة */
     .bottom-nav {
+      flex: 0 0 auto;
       background: var(--surface);
       border-top: 1px solid #cbd5e1;
       padding: 3px 6px calc(3px + env(safe-area-inset-bottom));
-      position: sticky;
-      bottom: 0;
-      z-index: 25;
+      position: relative;
+      z-index: 29;
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
 
@@ -2297,6 +2362,8 @@
         padding: 0 !important;
         min-height: auto !important;
         height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
         width: 58mm !important;
         display: block !important;
         -webkit-print-color-adjust: exact;
@@ -3134,13 +3201,19 @@
       color: var(--text);
     }
 
-    /* تحسينات العرض والتفاعلية الجديدة: إخفاء التنقل السفلي أثناء الكتابة وتوسيع الشبكة للأجهزة اللوحية */
-    body.keyboard-editing .bottom-nav {
-      display: none !important;
+    /* إبقاء الشريطين العلوي والسفلي ثابتين أثناء الكتابة وتكييف المساحات */
+    body.keyboard-editing .app-header-inner {
+      min-height: 40px;
+      padding: 3px 8px;
     }
 
-    body.keyboard-editing .cell-nav-bar {
-      bottom: env(safe-area-inset-bottom);
+    body.keyboard-editing .nav-tab-btn {
+      min-height: 40px;
+      padding: 3px 5px;
+    }
+
+    body.keyboard-editing .view-top-pane {
+      max-height: 54%;
     }
 
     .cell-nav-quick-tools {
@@ -3380,14 +3453,13 @@
     }
 
     .history-batch-bar {
-      position: sticky;
-      top: 52px;
-      z-index: 24;
+      position: relative;
+      z-index: 5;
       background: #0f172a;
       color: #ffffff;
       border-radius: 10px;
       padding: 6px 8px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -3638,17 +3710,18 @@
         display: grid;
         grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
         gap: 12px;
-        align-items: start;
+        align-items: stretch;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
       }
-      body:not(.view-invoices):not(.view-home) #historyView {
-        display: block !important;
-        position: sticky;
-        top: 56px;
-        max-height: calc(100dvh - 118px);
-        overflow-y: auto;
-      }
+      body:not(.view-invoices):not(.view-home) #historyView,
       body:not(.view-invoices):not(.view-home) #editorView {
-        display: block !important;
+        display: flex !important;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
       }
       body:not(.view-invoices):not(.view-home) #historyView .history-list {
         grid-template-columns: 1fr;
@@ -3666,8 +3739,11 @@
       --brand-border: rgba(52, 211, 153, 0.42);
       --bg: #0f172a;
       --surface: #1e293b;
+      --card: #1e293b;
       --surface-muted: #0f172a;
+      --surface-soft: #0f172a;
       --text: #f1f5f9;
+      --text-main: #f1f5f9;
       --text-muted: #cbd5e1;
       --text-subtle: #94a3b8;
       --border: #334155;
@@ -3898,8 +3974,8 @@
     .editor-row-select-bar {
       width: 100%;
       max-width: 960px;
-      margin: 0 auto 8px auto;
-      padding: 8px 10px;
+      margin: 0 auto 6px auto;
+      padding: 7px 9px;
       background: #ecfdf5;
       border: 1.5px solid #0d7a5f;
       border-radius: 12px;
@@ -3909,9 +3985,8 @@
       gap: 8px;
       flex-wrap: wrap;
       box-shadow: 0 3px 10px rgba(13, 122, 95, 0.14);
-      position: sticky;
-      top: 56px;
-      z-index: 26;
+      position: relative;
+      z-index: 6;
     }
 
     body.row-select-mode .qty-cell-input,
@@ -3952,10 +4027,11 @@
 
     /* ---------------- حسابات الموردين (جدول واحد 5 أعمدة + معرض مصغر) ---------------- */
     .suppliers-section-tabs {
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -3963,7 +4039,7 @@
     }
 
     .sup-section-tab {
-      min-height: 44px;
+      min-height: 42px;
       border: 1px solid transparent;
       border-radius: 9px;
       background: transparent;
@@ -3976,7 +4052,7 @@
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      padding: 4px 5px;
+      padding: 3px 5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -4096,19 +4172,35 @@
     .sup-bal-tile-val.is-settled { color: var(--text-muted); }
 
     .supplier-thermal-sheet {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
       padding: 0;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
     .supplier-single-half {
-      width: 100%;
-      border: none;
-    }
-
-    .supplier-single-half {
+      flex: 1 1 0%;
+      min-height: 0;
       width: 100%;
       max-width: 100%;
+      border: none;
+      overflow-y: auto;
       overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .supplier-thermal-sheet > .sheet-footer {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      margin-top: 0;
+      background: var(--card);
     }
 
     .supplier-ledger-table {
@@ -4122,7 +4214,7 @@
     .supplier-ledger-table td {
       border-bottom: 1px solid #cbd5e1;
       border-left: 1px solid #cbd5e1;
-      padding: 4px 2px;
+      padding: 5px 2px;
       text-align: center;
       vertical-align: middle;
       font-size: 11.5px;
@@ -4138,11 +4230,15 @@
     }
 
     .supplier-ledger-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       background: #f1f5f9;
       color: #0f172a;
       font-size: 11px;
       padding: 6px 3px;
       white-space: nowrap;
+      box-shadow: 0 1px 0 #cbd5e1;
     }
 
     .col-sup-date { width: 19%; }
@@ -4487,11 +4583,15 @@
     }
 
     .suppliers-summary-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       background: #f1f5f9;
       color: #0f172a;
       font-size: 11px;
       padding: 6px 4px;
       white-space: nowrap;
+      box-shadow: 0 1px 0 #cbd5e1;
     }
 
     .col-sups-name { width: 41%; text-align: right !important; padding: 4px 6px !important; }
@@ -4576,16 +4676,20 @@
       border-color: #cbd5e1;
     }
 
-    /* رأس عمليات العميل/المورد المخفف + مربعات الإدخال الثابتة بأعلى الصفحة */
+    /* رأس عمليات العميل/المورد المخفف + مربعات الإدخال المستقلة الثابتة بأعلى الشاشة */
     .supplier-sticky-top-wrap {
-      position: sticky;
-      top: 44px;
-      z-index: 22;
+      flex: 0 0 auto;
+      max-height: clamp(134px, 50%, 360px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
       width: 100%;
       max-width: 960px;
       margin: 0 auto 4px auto;
       background: var(--bg);
-      padding-bottom: 2px;
+      padding-bottom: 3px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -4675,12 +4779,12 @@
     .supplier-inline-entry-card {
       background: var(--card);
       border: 1.5px solid var(--brand-border);
-      border-radius: 10px;
-      padding: 5px 6px;
+      border-radius: 11px;
+      padding: 6px 7px;
       box-shadow: 0 2px 6px rgba(13, 122, 95, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .supplier-inline-entry-card.is-editing {
@@ -4698,34 +4802,37 @@
       color: #92400e;
       background: #fef3c7;
       border-radius: 7px;
-      padding: 2px 7px;
+      padding: 3px 7px;
+      flex-wrap: wrap;
     }
 
     .sup-inline-grid-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-wrap: nowrap;
       min-width: 0;
     }
 
     .sup-inline-input {
-      height: 36px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      height: 40px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
       background: var(--surface-soft);
       color: var(--text);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       outline: none;
       min-width: 0;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .sup-inline-input:focus {
       border-color: var(--brand);
       background: var(--card);
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.14);
     }
 
     .sup-inline-type-pair {
@@ -4736,10 +4843,10 @@
     }
 
     .sup-inline-type-btn {
-      height: 36px;
+      height: 40px;
       min-width: 44px;
       padding: 0 8px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--surface-soft);
       color: var(--text-muted);
@@ -4762,10 +4869,10 @@
     }
 
     .sup-inline-photo-btn {
-      height: 36px;
-      min-width: 36px;
+      height: 40px;
+      min-width: 38px;
       padding: 0 7px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
@@ -4778,19 +4885,42 @@
     }
 
     .sup-inline-submit-btn {
-      height: 36px;
-      min-width: 68px;
-      padding: 0 12px;
-      border-radius: 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 10px;
       border: none;
-      background: var(--brand);
+      background: linear-gradient(135deg, #0d7a5f 0%, #095c47 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(13, 122, 95, 0.22);
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    .sup-inline-submit-btn:active {
+      transform: scale(0.988);
+      filter: brightness(0.95);
+    }
+
+    .sup-inline-submit-btn.is-added-flash {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    }
+
+    .sup-inline-submit-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .supplier-inline-entry-card.is-editing .sup-inline-submit-btn {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      box-shadow: 0 3px 8px rgba(217, 119, 6, 0.22);
     }
 
     .supplier-tx-select-bar {
@@ -4899,7 +5029,7 @@
       padding: 6px 4px !important;
     }
 
-    /* بطاقة الإدخال السريع الخضراء الثابتة */
+    /* بطاقة الإدخال السريع الخضراء الثابتة + زر إضافة طويل واضح بعرض الصندوق */
     .fi-quick-entry-card {
       background: #f0fdf4;
       border: 1.5px solid #86efac;
@@ -4934,7 +5064,7 @@
 
     .fi-quick-fields-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.62fr 1.35fr;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.68fr) minmax(0, 1.35fr);
       gap: 5px;
       align-items: end;
       min-width: 0;
@@ -4948,7 +5078,7 @@
     }
 
     .fi-field-label {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #166534;
       padding: 0 2px;
@@ -4959,14 +5089,14 @@
 
     .fi-field-input {
       width: 100%;
-      height: 38px;
-      padding: 4px 7px;
-      border-radius: 9px;
+      height: 44px;
+      padding: 5px 8px;
+      border-radius: 10px;
       border: 1.5px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       outline: none;
       min-width: 0;
@@ -4975,7 +5105,7 @@
 
     .fi-field-input:focus {
       border-color: #16a34a;
-      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.16);
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
     }
 
     .fi-field-input.is-num {
@@ -4985,27 +5115,53 @@
 
     .fi-quick-submit-btn {
       width: 100%;
-      min-height: 38px;
+      min-height: 46px;
+      padding: 7px 14px;
       border: none;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #15803d 0%, #0d7a5f 100%);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a 0%, #0d7a5f 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
-      transition: transform 0.1s ease, filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.24);
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.18s ease;
     }
 
     .fi-quick-submit-btn:active {
-      transform: scale(0.99);
+      transform: scale(0.988);
       filter: brightness(0.95);
+    }
+
+    .fi-quick-submit-btn.is-added-flash {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 3px 12px rgba(5, 150, 105, 0.34);
+    }
+
+    .fi-quick-submit-btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
     }
 
     .fi-quick-entry-card.is-editing .fi-quick-submit-btn {
       background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.24);
+      box-shadow: 0 3px 9px rgba(217, 119, 6, 0.25);
+    }
+
+    .fi-inline-feedback {
+      font-size: 11px;
+      font-weight: 700;
+      color: #065f46;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 3px 8px;
+      text-align: center;
     }
 
     .fi-inline-unit-preview {
@@ -5052,6 +5208,9 @@
     }
 
     .fi-ledger-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       background: #f1f5f9;
       color: #0f172a;
       font-size: 11px;
@@ -5120,11 +5279,12 @@
     }
 
     .fi-summary-footer {
+      flex: 0 0 auto;
       border-top: 1.5px dashed #cbd5e1;
-      padding: 8px 10px 10px;
+      padding: 6px 10px 8px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       background: var(--card);
     }
 
@@ -5713,6 +5873,34 @@
     body.theme-dark .home-tile-icon.is-teal    { background: rgba(45, 212, 191, 0.18); color: #5eead4; }
     body.theme-dark .home-tile-icon.is-slate   { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
     body.theme-dark .home-tile-icon.is-rose    { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+
+    /* استجابة دقيقة للشاشات الصغيرة (320px-359px) والوضع الأفقي أو فتح لوحة المفاتيح */
+    @media (max-width: 359px) {
+      .app-header-inner { padding: 3px 6px; gap: 4px; }
+      .brand-title { font-size: 12px; max-width: 34vw; }
+      .btn-chip { padding: 3px 8px; font-size: 11px; }
+      .fi-quick-fields-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr) minmax(0, 1.25fr); gap: 4px; }
+      .fi-field-input { height: 42px; font-size: 12.5px; padding: 4px 5px; }
+      .fi-quick-submit-btn { min-height: 44px; font-size: 13.5px; }
+      .sup-inline-input, .sup-inline-type-btn, .sup-inline-photo-btn { height: 38px; font-size: 11.5px; }
+      .sup-inline-type-btn { min-width: 38px; padding: 0 5px; }
+      .col-fi-total, .col-fi-qty, .col-fi-details { font-size: 11.5px; }
+      .fi-unit-pill { font-size: 10px; padding: 1px 3px; }
+      .supplier-ledger-table th, .supplier-ledger-table td { font-size: 10.5px; padding: 4px 1px; }
+      .fi-grand-total-label { font-size: 12px; }
+      .fi-grand-total-value { font-size: 15.5px; }
+    }
+
+    @media (max-height: 520px) {
+      .app-header-inner { min-height: 40px; max-height: 44px; padding: 2px 8px; }
+      .nav-tab-btn { min-height: 38px; padding: 2px 4px; font-size: 10.5px; }
+      .suppliers-section-tabs { margin-bottom: 3px; padding: 3px; }
+      .sup-section-tab { min-height: 34px; }
+      .view-top-pane, .supplier-sticky-top-wrap { max-height: 60%; }
+      .fi-summary-footer { padding: 4px 8px 5px; gap: 3px; }
+      .fi-grand-total-banner { padding: 5px 10px; }
+      .fi-grand-total-value { font-size: 15px; }
+    }
   </style>
   <style id="dynamicPrintPageStyle"></style>
 </head>
@@ -6442,7 +6630,8 @@
   <main class="app-main">
 
     <!-- 0) الشاشة الرئيسية الجامعة لجميع التبويبات -->
-    <section id="homeView" class="no-print home-view-wrap" aria-label="الشاشة الرئيسية">
+    <section id="homeView" class="no-print app-view-shell" aria-label="الشاشة الرئيسية">
+      <div id="homeMainScrollPane" class="view-scroll-pane home-view-wrap">
       <div class="home-hero-card">
         <div class="home-hero-top">
           <div class="home-hero-brand">
@@ -6629,11 +6818,13 @@
           </span>
         </button>
       </div>
+      </div>
     </section>
 
     <!-- 1) صفحة المحرر / الملاحظة الحالية -->
-    <section id="editorView" class="hidden" aria-label="محرر الملاحظة">
+    <section id="editorView" class="app-view-shell hidden" aria-label="محرر الملاحظة">
 
+      <div id="editorTopPane" class="no-print view-top-pane">
       <!-- شريط البحث الذكي الدائم على نفس الشاشة (بدون نافذة منبثقة) -->
       <div id="inlineSmartSearchCard" class="no-print inline-smart-search-card">
         <div class="inline-smart-search-bar">
@@ -6737,6 +6928,18 @@
 
       <div id="rowInlineSmartHint" class="no-print row-inline-smart-hint hidden" role="status" aria-live="polite"></div>
 
+      <!-- شريط تحديد وحذف الأصناف بالضغط المطول -->
+      <div id="editorRowSelectionBar" class="no-print editor-row-select-bar hidden" role="toolbar" aria-label="إجراءات الأصناف المحددة">
+        <span id="editorRowSelectedCountLabel" style="font-size:12.5px;font-weight:700;">تم تحديد 0 صنف</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" onclick="selectAllEditorRows()" class="mini-action-btn" style="min-height:36px;">تحديد الكل</button>
+          <button type="button" id="editorDeleteSelectedRowsBtn" onclick="deleteSelectedEditorRows()" class="mini-action-btn delete" style="min-height:36px;">حذف المحدد (0)</button>
+          <button type="button" onclick="clearEditorRowSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="editorMainScrollPane" class="view-scroll-pane">
       <!-- حالة فارغة إذا تم حذف كل الملاحظات -->
       <div id="emptyEditorState" class="no-print empty-editor-state hidden">
         <p style="margin:0 0 8px;font-size:17px;font-weight:700;">لا توجد ملاحظة مفتوحة حالياً</p>
@@ -6748,16 +6951,6 @@
           <button type="button" onclick="switchView('history')" class="btn-chip" style="min-height:44px;padding:6px 16px;">
             فتح قائمة الملاحظات
           </button>
-        </div>
-      </div>
-
-      <!-- شريط تحديد وحذف الأصناف بالضغط المطول -->
-      <div id="editorRowSelectionBar" class="no-print editor-row-select-bar hidden" role="toolbar" aria-label="إجراءات الأصناف المحددة">
-        <span id="editorRowSelectedCountLabel" style="font-size:12.5px;font-weight:700;">تم تحديد 0 صنف</span>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" onclick="selectAllEditorRows()" class="mini-action-btn" style="min-height:36px;">تحديد الكل</button>
-          <button type="button" id="editorDeleteSelectedRowsBtn" onclick="deleteSelectedEditorRows()" class="mini-action-btn delete" style="min-height:36px;">حذف المحدد (0)</button>
-          <button type="button" onclick="clearEditorRowSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
         </div>
       </div>
 
@@ -6856,10 +7049,12 @@
           </p>
         </div>
       </section>
+      </div>
     </section>
 
     <!-- 2) شاشة قائمة الملاحظات -->
-    <section id="historyView" class="no-print hidden" aria-label="الملاحظات">
+    <section id="historyView" class="no-print app-view-shell hidden" aria-label="الملاحظات">
+      <div id="historyTopPane" class="view-top-pane">
       <div class="history-header-card">
         <div class="history-title-bar">
           <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
@@ -6914,7 +7109,9 @@
           <button type="button" onclick="toggleHistoryMultiSelectMode()" class="mini-action-btn">إلغاء</button>
         </div>
       </div>
+      </div>
 
+      <div id="historyMainScrollPane" class="view-scroll-pane">
       <div id="historyListContainer" class="history-list"></div>
 
       <!-- حالة فارغة في قائمة الملاحظات -->
@@ -6928,10 +7125,11 @@
           إنشاء أول ملاحظة
         </button>
       </div>
+      </div>
     </section>
 
     <!-- 3) شاشة حسابات الموردين ومعرض صور الفواتير -->
-    <section id="invoicesView" class="no-print hidden" aria-label="حسابات الموردين وصور الفواتير">
+    <section id="invoicesView" class="no-print app-view-shell hidden" aria-label="حسابات الموردين وصور الفواتير">
       <div id="suppliersSectionTabs" class="suppliers-section-tabs" role="tablist" aria-label="تبديل حسابات الموردين والفواتير الحرة ومعرض الفواتير">
         <button type="button" id="supSectionTab_accounts" onclick="setInvoicesSectionTab('accounts')" class="sup-section-tab is-active">
           <span>الموردين</span>
@@ -6948,9 +7146,10 @@
       </div>
 
       <!-- أ) قسم حسابات الموردين (جدول بصفوف مصغرة + جدول عمليات بإدخال ثابت) -->
-      <div id="suppliersAccountsSection">
+      <div id="suppliersAccountsSection" class="app-view-shell">
         <!-- أ-1) قائمة الموردين بصفوف مصغرة مثل شاشة العمليات -->
-        <div id="suppliersListView">
+        <div id="suppliersListView" class="app-view-shell">
+          <div id="suppliersListTopPane" class="view-top-pane">
           <div class="history-header-card">
             <div class="history-title-bar">
               <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
@@ -7005,10 +7204,11 @@
               <button type="button" onclick="clearSuppliersListSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
             </div>
           </div>
+          </div>
 
           <!-- جدول الموردين بصفوف مصغرة -->
           <div id="suppliersListTableSheet" class="thermal-sheet supplier-thermal-sheet">
-            <div class="receipt-half supplier-single-half">
+            <div id="suppliersListScrollPane" class="receipt-half supplier-single-half">
               <table class="receipt-table suppliers-summary-table" aria-label="جدول حسابات الموردين المصغر">
                 <thead>
                   <tr>
@@ -7038,7 +7238,7 @@
         </div>
 
         <!-- أ-2) شاشة عمليات العميل/المورد (رأس مخفف + إدخال ثابت بأعلى الصفحة + تحديد ومشاركة إيصال صغير) -->
-        <div id="supplierLedgerView" class="hidden">
+        <div id="supplierLedgerView" class="app-view-shell hidden">
           <div id="supplierLedgerStickyTop" class="supplier-sticky-top-wrap">
             <!-- شريط علوي مختصر بأقل أزرار + ملخص سريع -->
             <div id="supplierMetaCard" class="supplier-compact-header-card">
@@ -7076,7 +7276,10 @@
             <div id="supplierInlineEntryCard" class="supplier-inline-entry-card" aria-label="إدخال عملية جديدة">
               <div id="supInlineEditingBanner" class="sup-inline-edit-banner hidden">
                 <span>وضع تعديل العملية المحددة</span>
-                <button type="button" onclick="resetSupplierInlineForm(false)" class="mini-action-btn" style="min-height:26px;padding:1px 8px;">إلغاء التعديل</button>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button type="button" onclick="deleteActiveEditingSupplierTx()" class="mini-action-btn delete" style="min-height:28px;padding:1px 8px;">🗑 حذف</button>
+                  <button type="button" onclick="resetSupplierInlineForm(false)" class="mini-action-btn" style="min-height:28px;padding:1px 8px;">إلغاء التعديل</button>
+                </div>
               </div>
               <div class="sup-inline-grid-row">
                 <input type="text" id="supInlineAmountInput" inputmode="decimal" class="sup-inline-input"
@@ -7093,8 +7296,9 @@
                 <button type="button" onclick="pickSupplierPhotosFromGallery('inline')" class="sup-inline-photo-btn" title="إضافة صورة فاتورة" aria-label="إضافة صورة">+ صورة</button>
                 <button type="button" onclick="captureSupplierPhotoForTx('inline')" class="sup-inline-photo-btn" title="تصوير فاتورة" aria-label="تصوير">📷</button>
                 <button type="button" onclick="openSupplierLinkExistingInvoicesModal('inline')" class="sup-inline-photo-btn" title="اختيار من المحفوظة" aria-label="من المحفوظة">📁</button>
-                <button type="button" id="supInlineSaveBtn" onclick="saveSupplierInlineEntry()" class="sup-inline-submit-btn">+ إضافة</button>
               </div>
+              <button type="button" id="supInlineSaveBtn" onclick="saveSupplierInlineEntry()" class="sup-inline-submit-btn">+ إضافة عملية</button>
+              <div id="supInlineFeedbackChip" class="fi-inline-feedback hidden" role="status" aria-live="polite"></div>
               <div id="supInlinePhotosPreview" class="sup-form-photos-preview hidden" style="margin-top:2px;"></div>
             </div>
 
@@ -7113,7 +7317,7 @@
 
           <!-- دفتر حساب المورد: جدول واحد فقط (صف واحد وليس شقّين) والترتيب حسب الأحدث أولاً -->
           <div class="thermal-sheet supplier-thermal-sheet">
-            <div class="receipt-half supplier-single-half">
+            <div id="supplierLedgerScrollPane" class="receipt-half supplier-single-half">
               <table class="receipt-table supplier-ledger-table" aria-label="جدول عمليات المورد">
                 <thead>
                   <tr>
@@ -7126,10 +7330,9 @@
                 </thead>
                 <tbody id="supplierLedgerTableBody"></tbody>
               </table>
-            </div>
-
-            <div id="supplierLedgerEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
-              لا توجد عمليات مسجلة لهذا المورد بعد. أدخل المبلغ والتفاصيل بالأعلى واضغط إضافة.
+              <div id="supplierLedgerEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
+                لا توجد عمليات مسجلة لهذا المورد بعد. أدخل المبلغ والتفاصيل بالأعلى واضغط إضافة.
+              </div>
             </div>
 
             <div class="sheet-footer">
@@ -7142,9 +7345,10 @@
       </div>
 
       <!-- ب) قسم الفواتير الحرة (صفوف مصغرة + إدخال ثابت وسعر وحدة مستنتج) -->
-      <div id="freeInvoicesSection" class="hidden">
+      <div id="freeInvoicesSection" class="app-view-shell hidden">
         <!-- ب-1) قائمة الفواتير الحرة -->
-        <div id="freeInvoicesListView">
+        <div id="freeInvoicesListView" class="app-view-shell">
+          <div id="freeInvoicesListTopPane" class="view-top-pane">
           <div class="history-header-card">
             <div class="history-title-bar">
               <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
@@ -7196,9 +7400,10 @@
               <button type="button" onclick="clearFreeInvoicesListSelectionMode()" class="mini-action-btn" style="min-height:36px;">إلغاء</button>
             </div>
           </div>
+          </div>
 
           <div id="freeInvoicesListTableSheet" class="thermal-sheet supplier-thermal-sheet">
-            <div class="receipt-half supplier-single-half">
+            <div id="freeInvoicesListScrollPane" class="receipt-half supplier-single-half">
               <table class="receipt-table suppliers-summary-table" aria-label="جدول الفواتير الحرة">
                 <thead>
                   <tr>
@@ -7227,8 +7432,8 @@
           </div>
         </div>
 
-        <!-- ب-2) محرر الفاتورة الحرة (إدخال ثابت أعلى الصفحة + جدول 4 أعمدة) -->
-        <div id="freeInvoiceEditorView" class="hidden">
+        <!-- ب-2) محرر الفاتورة الحرة (إدخال ثابت أعلى الصفحة + زر إضافة طويل أسفل الحقول + جدول 4 أعمدة) -->
+        <div id="freeInvoiceEditorView" class="app-view-shell hidden">
           <div id="freeInvoiceStickyTop" class="supplier-sticky-top-wrap">
             <div class="supplier-compact-header-card">
               <div class="sup-top-bar-row">
@@ -7259,11 +7464,14 @@
               </div>
             </div>
 
-            <!-- بطاقة الإدخال السريع الخضراء الثابتة (مستوحاة من الصورة) -->
+            <!-- بطاقة الإدخال السريع الخضراء الثابتة (حقول الإدخال تليها مباشرة زر إضافة طويل بعرض الصندوق) -->
             <div id="freeInvoiceInlineEntryCard" class="fi-quick-entry-card" aria-label="إدخال سريع للأصناف">
               <div id="fiInlineEditingBanner" class="sup-inline-edit-banner hidden">
                 <span>وضع تعديل البند المحدد</span>
-                <button type="button" onclick="resetFreeInvoiceInlineForm(false)" class="mini-action-btn" style="min-height:26px;padding:1px 8px;">إلغاء التعديل</button>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button type="button" onclick="deleteActiveEditingFreeInvoiceItem()" class="mini-action-btn delete" style="min-height:28px;padding:1px 8px;">🗑 حذف</button>
+                  <button type="button" onclick="resetFreeInvoiceInlineForm(false)" class="mini-action-btn" style="min-height:28px;padding:1px 8px;">إلغاء التعديل</button>
+                </div>
               </div>
               <div class="fi-quick-entry-head">
                 <span class="fi-quick-entry-title">⚡ إدخال سريع للأصناف</span>
@@ -7286,7 +7494,8 @@
                          placeholder="اسم الصنف..." aria-label="اسم الصنف أو التفاصيل" />
                 </label>
               </div>
-              <button type="button" id="fiInlineSaveBtn" onclick="saveFreeInvoiceInlineItem()" class="fi-quick-submit-btn">+ إضافة</button>
+              <button type="button" id="fiInlineSaveBtn" onclick="saveFreeInvoiceInlineItem()" class="fi-quick-submit-btn">+ إضافة صنف</button>
+              <div id="fiInlineFeedbackChip" class="fi-inline-feedback hidden" role="status" aria-live="polite"></div>
             </div>
 
             <!-- شريط تحديد البنود -->
@@ -7304,7 +7513,7 @@
 
           <!-- جدول الفاتورة الحرة (مطابق لترتيب الصورة: الإجمالي | الكمية | اسم الصنف | السعر) -->
           <div class="thermal-sheet supplier-thermal-sheet">
-            <div class="receipt-half supplier-single-half">
+            <div id="freeInvoiceScrollPane" class="receipt-half supplier-single-half">
               <table class="fi-ledger-table" aria-label="جدول بنود الفاتورة الحرة">
                 <thead>
                   <tr>
@@ -7316,10 +7525,9 @@
                 </thead>
                 <tbody id="freeInvoiceTableBody"></tbody>
               </table>
-            </div>
-
-            <div id="freeInvoiceEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
-              لا توجد بنود في هذه الفاتورة بعد. أدخل الإجمالي والكمية واسم الصنف بالأعلى ليُحسب سعر الوحدة تلقائياً.
+              <div id="freeInvoiceEmptyHint" class="hidden" style="padding:20px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--text-subtle);">
+                لا توجد بنود في هذه الفاتورة بعد. أدخل الإجمالي والكمية واسم الصنف بالأعلى ليُحسب سعر الوحدة تلقائياً.
+              </div>
             </div>
 
             <div class="fi-summary-footer">
@@ -7337,7 +7545,8 @@
       </div>
 
       <!-- ج) معرض صور الفواتير المستقل -->
-      <div id="invoicesGallerySection" class="hidden">
+      <div id="invoicesGallerySection" class="app-view-shell hidden">
+        <div id="invoicesGalleryTopPane" class="view-top-pane">
         <div class="history-header-card">
           <div class="history-title-bar">
             <div style="display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;">
@@ -7387,7 +7596,9 @@
           </div>
           <div id="invoicesSummaryStats" class="invoices-summary-stats hidden"></div>
         </div>
+        </div>
 
+        <div id="invoicesGalleryScrollPane" class="view-scroll-pane">
         <div id="invoicesGalleryContainer" class="invoices-cards-list"></div>
 
         <div id="invoicesEmptyState" class="empty-editor-state hidden">
@@ -7401,6 +7612,7 @@
               تصوير بالكاميرا
             </button>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -7548,7 +7760,7 @@
     let editorOpenedFromHistory = false;
     let lastRenderedNoteId = null;
     let notesSortMode = "updated_desc";
-    const viewScrollPositions = { editor: 0, history: 0, invoices: 0 };
+    const viewScrollPositions = { home: 0, editor: 0, history: 0, invoices: 0 };
 
     let appSettings = {
       themeMode: "auto",
@@ -8340,6 +8552,7 @@
       setupPwaLifecycle();
       renderDate();
       bindGlobalInputs();
+      if (typeof syncAppViewportStability === "function") syncAppViewportStability();
 
       const warmSnap = readWarmBootSnapshot();
       let hydratedFromWarm = false;
@@ -8841,6 +9054,35 @@
           }, 120);
         });
       }
+
+      document.addEventListener("focusin", (e) => {
+        const target = e.target;
+        if (!target || !target.matches) return;
+        if (target.matches("input, textarea, select")) {
+          if (document.body) document.body.classList.add("keyboard-editing");
+          requestAnimationFrame(() => {
+            if (window.scrollY !== 0 || window.scrollX !== 0) {
+              window.scrollTo(0, 0);
+            }
+            const scrollParent = target.closest(".view-top-pane, .view-scroll-pane, .supplier-sticky-top-wrap, .supplier-single-half");
+            if (scrollParent && typeof target.scrollIntoView === "function") {
+              try {
+                target.scrollIntoView({ block: "nearest", inline: "nearest" });
+              } catch (_) {}
+            }
+          });
+        }
+      });
+
+      document.addEventListener("focusout", () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          const isEditing = active && active.matches && active.matches("input, textarea, select");
+          if (!isEditing && document.body) {
+            document.body.classList.remove("keyboard-editing");
+          }
+        }, 120);
+      });
     }
 
     function resolveNonEmptyTitle(rawTitle, serialNumber) {
@@ -9767,11 +10009,63 @@
       }
     }
 
+    let appViewportStabilityBound = false;
+
+    function syncAppViewportStability() {
+      const vv = window.visualViewport;
+      const heightPx = vv && Number(vv.height) > 0
+        ? Math.round(vv.height)
+        : (window.innerHeight || document.documentElement.clientHeight || 0);
+      if (heightPx > 0 && document.documentElement && document.documentElement.style) {
+        document.documentElement.style.setProperty("--app-vvh", `${heightPx}px`);
+      }
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+      if (!appViewportStabilityBound) {
+        appViewportStabilityBound = true;
+        if (vv && typeof vv.addEventListener === "function") {
+          vv.addEventListener("resize", syncAppViewportStability);
+          vv.addEventListener("scroll", syncAppViewportStability);
+        }
+        window.addEventListener("resize", syncAppViewportStability);
+        window.addEventListener("scroll", () => {
+          if (window.scrollY !== 0 || window.scrollX !== 0) {
+            window.scrollTo(0, 0);
+          }
+        }, { passive: true });
+      }
+    }
+
+    function getViewScrollContainer(view) {
+      if (view === "home") return document.getElementById("homeMainScrollPane");
+      if (view === "editor") return document.getElementById("editorMainScrollPane");
+      if (view === "history") return document.getElementById("historyMainScrollPane");
+      if (view === "invoices") {
+        if (typeof invoicesSectionTab !== "undefined") {
+          if (invoicesSectionTab === "gallery") return document.getElementById("invoicesGalleryScrollPane");
+          if (invoicesSectionTab === "free_invoices") {
+            return (typeof freeInvoiceSubView !== "undefined" && freeInvoiceSubView === "editor")
+              ? document.getElementById("freeInvoiceScrollPane")
+              : document.getElementById("freeInvoicesListScrollPane");
+          }
+          if (invoicesSectionTab === "accounts") {
+            return (typeof supplierSubView !== "undefined" && supplierSubView === "ledger")
+              ? document.getElementById("supplierLedgerScrollPane")
+              : document.getElementById("suppliersListScrollPane");
+          }
+        }
+        return document.getElementById("suppliersListScrollPane");
+      }
+      return null;
+    }
+
     function switchView(view, options = {}) {
       if (view !== "home" && view !== "editor" && view !== "history" && view !== "invoices") return;
       const prevView = currentView;
       if (prevView) {
-        viewScrollPositions[prevView] = window.scrollY || document.documentElement.scrollTop || 0;
+        const prevContainer = getViewScrollContainer(prevView);
+        viewScrollPositions[prevView] = prevContainer ? prevContainer.scrollTop : 0;
       }
 
       if (prevView === "editor" && view !== "editor") {
@@ -9887,7 +10181,13 @@
 
       const preserveScroll = options.preserveScroll !== false;
       const targetScroll = preserveScroll ? (Number(viewScrollPositions[view]) || 0) : 0;
-      requestAnimationFrame(() => window.scrollTo({ top: targetScroll, behavior: "auto" }));
+      requestAnimationFrame(() => {
+        const container = getViewScrollContainer(view);
+        if (container) container.scrollTop = targetScroll;
+        if (window.scrollY !== 0 || window.scrollX !== 0) {
+          window.scrollTo(0, 0);
+        }
+      });
     }
 
     function updateNotesCountBadges(overrideCount = null) {

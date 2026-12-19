@@ -154,7 +154,10 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+      isAppearanceLightStatusBars = true
+      isAppearanceLightNavigationBars = true
+    }
 
     setContent {
       MyApplicationTheme {
@@ -183,7 +186,10 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
   SideEffect {
     val window = (context as? android.app.Activity)?.window
     if (window != null) {
-      WindowCompat.getInsetsController(window, hostView).isAppearanceLightStatusBars = !isDarkThemeWrapper
+      WindowCompat.getInsetsController(window, hostView).apply {
+        isAppearanceLightStatusBars = !isDarkThemeWrapper
+        isAppearanceLightNavigationBars = !isDarkThemeWrapper
+      }
     }
     webViewRef?.setBackgroundColor(
       AndroidColor.parseColor(if (isDarkThemeWrapper) "#0F172A" else "#F1F5F9")
@@ -474,6 +480,9 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 ViewGroup.LayoutParams.MATCH_PARENT,
               )
             setBackgroundColor(AndroidColor.parseColor("#F1F5F9"))
+            overScrollMode = android.view.View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
 
             // Upon APK upgrade, flush stale HTTP disk cache ONLY (preserves IndexedDB & localStorage)
             if (upgradeFromVersionCode > 0 && !upgradeNotifiedThisSession) {

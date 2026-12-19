@@ -2739,7 +2739,10 @@ function openInvoiceViewer(invoiceId, options = {}) {
   const inv = allInvoices.find((i) => i.id === invoiceId);
   if (!inv) return;
   if (!options.preserveScroll) {
-    viewerSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    const activeContainer = typeof getViewScrollContainer === "function" && typeof currentView !== "undefined"
+      ? getViewScrollContainer(currentView)
+      : null;
+    viewerSavedScrollY = activeContainer ? activeContainer.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
   }
   activeViewerInvoiceId = inv.id;
   if (Object.prototype.hasOwnProperty.call(options, "noteId")) {
@@ -2808,7 +2811,19 @@ function closeInvoiceViewer() {
   viewerPanY = 0;
   if (wasOpen) {
     const restoreY = viewerSavedScrollY;
-    requestAnimationFrame(() => window.scrollTo({ top: restoreY, behavior: "auto" }));
+    requestAnimationFrame(() => {
+      const activeContainer = typeof getViewScrollContainer === "function" && typeof currentView !== "undefined"
+        ? getViewScrollContainer(currentView)
+        : null;
+      if (activeContainer) {
+        activeContainer.scrollTop = restoreY;
+      } else {
+        window.scrollTo({ top: restoreY, behavior: "auto" });
+      }
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+    });
   }
 }
 

@@ -22,6 +22,11 @@ let freeInvoiceSaveDebounceTimer = null;
 
 let activeFreeInvoiceInlineItemId = null;
 let freeInvoiceInlineListenersBound = false;
+let freeInvoiceInlineSubmitLock = false;
+let freeInvoiceSuccessBtnTimer = null;
+let freeInvoiceFeedbackTimer = null;
+let freeInvoicesListDelegationBound = false;
+let freeInvoiceTableDelegationBound = false;
 
 let freeInvoicesListSelectionMode = false;
 const selectedFreeInvoiceIds = new Set();
@@ -316,9 +321,148 @@ function clearFreeInvoicesSearch() {
   renderFreeInvoicesList();
 }
 
+function createFreeInvoiceListRowElement(inv, totals, rawQ = "") {
+  const tr = document.createElement("tr");
+  const isSelected = freeInvoicesListSelectionMode && selectedFreeInvoiceIds.has(inv.id);
+  tr.className = "filled-row supplier-list-row" + (isSelected ? " is-row-selected" : "");
+  tr.dataset.rowId = inv.id;
+  tr.setAttribute("tabindex", "0");
+  tr.setAttribute("role", "button");
+  tr.setAttribute("aria-label", `فتح ${inv.title}`);
+
+  const titleHtml = rawQ && typeof highlightSmartMatches === "function"
+    ? highlightSmartMatches(inv.title, rawQ)
+    : escapeHtml(inv.title);
+  const pinIcon = inv.pinned ? `<span style="color:#d97706;font-size:11px;">★</span>` : "";
+
+  tr.innerHTML = `
+    <td class="col-fi-list-name">
+      <div class="sups-row-title-line">
+        <span class="sups-row-serial">#${inv.serialNumber}</span>
+        ${pinIcon}
+        <span class="sups-row-name">${titleHtml}</span>
+      </div>
+      <div class="sups-row-sub">
+        <span>${formatFreeInvoiceDateShort(inv.updatedAt)}</span>
+        <span>• ${formatFreeInvoiceTimeShort(inv.updatedAt)}</span>
+      </div>
+    </td>
+    <td class="col-fi-list-items">${totals.itemCount}</td>
+    <td class="col-fi-list-qty">${formatFreeInvoiceQty(totals.totalQty)}</td>
+    <td class="col-fi-list-total">
+      <span class="sups-bal-pill is-credit">${escapeHtml(formatFreeInvoiceMoney(totals.totalAmount))}</span>
+    </td>
+  `;
+  return tr;
+}
+
+function initFreeInvoicesListTableDelegation(tbody) {
+  if (!tbody || freeInvoicesListDelegationBound) return;
+  freeInvoicesListDelegationBound = true;
+
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTriggered = false;
+  let pressRowId = null;
+
+  const cancelPress = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+    pressRowId = null;
+  };
+
+  tbody.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    longPressTriggered = false;
+    startX = e.clientX || 0;
+    startY = e.clientY || 0;
+    cancelPress();
+    pressRowId = rowId;
+    pressTimer = setTimeout(() => {
+      const targetId = pressRowId;
+      pressTimer = null;
+      pressRowId = null;
+      if (!targetId) return;
+      longPressTriggered = true;
+      if (!freeInvoicesListSelectionMode) {
+        freeInvoicesListSelectionMode = true;
+        selectedFreeInvoiceIds.clear();
+      }
+      toggleFreeInvoiceListSelection(targetId);
+    }, 420);
+  });
+
+  tbody.addEventListener("pointermove", (e) => {
+    if (!pressTimer) return;
+    if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
+      cancelPress();
+    }
+  });
+
+  tbody.addEventListener("pointerup", cancelPress);
+  tbody.addEventListener("pointercancel", cancelPress);
+  tbody.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.closest && e.target.closest("tr[data-row-id]")) {
+      e.preventDefault();
+    }
+  });
+
+  tbody.addEventListener("click", (e) => {
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      e.preventDefault();
+      return;
+    }
+    if (freeInvoicesListSelectionMode) {
+      e.preventDefault();
+      toggleFreeInvoiceListSelection(rowId);
+      return;
+    }
+    openFreeInvoiceById(rowId);
+  });
+
+  tbody.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    e.preventDefault();
+    if (freeInvoicesListSelectionMode) {
+      toggleFreeInvoiceListSelection(rowId);
+    } else {
+      openFreeInvoiceById(rowId);
+    }
+  });
+}
+
+function syncFreeInvoicesListRowStates() {
+  const tbody = document.getElementById("freeInvoicesListTableBody");
+  if (tbody) {
+    const rows = tbody.querySelectorAll("tr[data-row-id]");
+    rows.forEach((tr) => {
+      const id = tr.dataset.rowId;
+      tr.classList.toggle("is-row-selected", freeInvoicesListSelectionMode && selectedFreeInvoiceIds.has(id));
+    });
+  }
+  updateFreeInvoicesListSelectionUi();
+}
+
 function renderFreeInvoicesList() {
   const tbody = document.getElementById("freeInvoicesListTableBody");
   const listSheet = document.getElementById("freeInvoicesListTableSheet");
+  const listScrollPane = document.getElementById("freeInvoicesListScrollPane");
   const emptyBox = document.getElementById("freeInvoicesEmptyState");
   const emptyTitle = document.getElementById("freeInvoicesEmptyTitle");
   const emptySub = document.getElementById("freeInvoicesEmptySubtitle");
@@ -330,6 +474,9 @@ function renderFreeInvoicesList() {
   const footerDateEl = document.getElementById("fiListFooterDate");
   const footerTotalEl = document.getElementById("fiListFooterTotal");
   if (!tbody || !emptyBox) return;
+
+  initFreeInvoicesListTableDelegation(tbody);
+  const savedScrollTop = listScrollPane ? listScrollPane.scrollTop : 0;
 
   if (openActiveBtn) {
     openActiveBtn.classList.toggle("hidden", !getActiveFreeInvoice());
@@ -434,105 +581,13 @@ function renderFreeInvoicesList() {
   const frag = document.createDocumentFragment();
   list.forEach((inv) => {
     const totals = computedMap.get(inv.id) || computeFreeInvoiceTotals(inv);
-    const tr = document.createElement("tr");
-    const isSelected = freeInvoicesListSelectionMode && selectedFreeInvoiceIds.has(inv.id);
-    tr.className = "filled-row supplier-list-row" + (isSelected ? " is-row-selected" : "");
-    tr.setAttribute("tabindex", "0");
-    tr.setAttribute("role", "button");
-    tr.setAttribute("aria-label", `فتح ${inv.title}`);
-
-    const titleHtml = rawQ && typeof highlightSmartMatches === "function"
-      ? highlightSmartMatches(inv.title, rawQ)
-      : escapeHtml(inv.title);
-    const pinIcon = inv.pinned ? `<span style="color:#d97706;font-size:11px;">★</span>` : "";
-
-    tr.innerHTML = `
-      <td class="col-fi-list-name">
-        <div class="sups-row-title-line">
-          <span class="sups-row-serial">#${inv.serialNumber}</span>
-          ${pinIcon}
-          <span class="sups-row-name">${titleHtml}</span>
-        </div>
-        <div class="sups-row-sub">
-          <span>${formatFreeInvoiceDateShort(inv.updatedAt)}</span>
-          <span>• ${formatFreeInvoiceTimeShort(inv.updatedAt)}</span>
-        </div>
-      </td>
-      <td class="col-fi-list-items">${totals.itemCount}</td>
-      <td class="col-fi-list-qty">${formatFreeInvoiceQty(totals.totalQty)}</td>
-      <td class="col-fi-list-total">
-        <span class="sups-bal-pill is-credit">${escapeHtml(formatFreeInvoiceMoney(totals.totalAmount))}</span>
-      </td>
-    `;
-
-    let pressTimer = null;
-    let startX = 0;
-    let startY = 0;
-    let longPressTriggered = false;
-    const cancelPress = () => {
-      if (pressTimer) {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-      }
-    };
-
-    tr.addEventListener("pointerdown", (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      longPressTriggered = false;
-      startX = e.clientX || 0;
-      startY = e.clientY || 0;
-      cancelPress();
-      pressTimer = setTimeout(() => {
-        pressTimer = null;
-        longPressTriggered = true;
-        if (!freeInvoicesListSelectionMode) {
-          freeInvoicesListSelectionMode = true;
-          selectedFreeInvoiceIds.clear();
-        }
-        toggleFreeInvoiceListSelection(inv.id);
-      }, 420);
-    });
-
-    tr.addEventListener("pointermove", (e) => {
-      if (!pressTimer) return;
-      if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
-        cancelPress();
-      }
-    });
-
-    tr.addEventListener("pointerup", cancelPress);
-    tr.addEventListener("pointercancel", cancelPress);
-    tr.addEventListener("contextmenu", (e) => e.preventDefault());
-
-    tr.addEventListener("click", (e) => {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        e.preventDefault();
-        return;
-      }
-      if (freeInvoicesListSelectionMode) {
-        e.preventDefault();
-        toggleFreeInvoiceListSelection(inv.id);
-        return;
-      }
-      openFreeInvoiceById(inv.id);
-    });
-
-    tr.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (freeInvoicesListSelectionMode) {
-          toggleFreeInvoiceListSelection(inv.id);
-        } else {
-          openFreeInvoiceById(inv.id);
-        }
-      }
-    });
-
-    frag.appendChild(tr);
+    frag.appendChild(createFreeInvoiceListRowElement(inv, totals, rawQ));
   });
 
   tbody.appendChild(frag);
+  if (listScrollPane && savedScrollTop > 0) {
+    listScrollPane.scrollTop = savedScrollTop;
+  }
   updateFreeInvoicesListSelectionUi();
 }
 
@@ -562,14 +617,14 @@ function toggleFreeInvoicesListSelectionMode() {
   }
   freeInvoicesListSelectionMode = true;
   selectedFreeInvoiceIds.clear();
-  renderFreeInvoicesList();
+  syncFreeInvoicesListRowStates();
 }
 
 function clearFreeInvoicesListSelectionMode() {
   if (!freeInvoicesListSelectionMode && selectedFreeInvoiceIds.size === 0) return;
   freeInvoicesListSelectionMode = false;
   selectedFreeInvoiceIds.clear();
-  renderFreeInvoicesList();
+  syncFreeInvoicesListRowStates();
 }
 
 function toggleFreeInvoiceListSelection(invId) {
@@ -582,7 +637,7 @@ function toggleFreeInvoiceListSelection(invId) {
   if (selectedFreeInvoiceIds.size === 0) {
     freeInvoicesListSelectionMode = false;
   }
-  renderFreeInvoicesList();
+  syncFreeInvoicesListRowStates();
 }
 
 function selectAllVisibleFreeInvoices() {
@@ -594,7 +649,7 @@ function selectAllVisibleFreeInvoices() {
   } else {
     visibleFreeInvoiceListIds.forEach((id) => selectedFreeInvoiceIds.add(id));
   }
-  renderFreeInvoicesList();
+  syncFreeInvoicesListRowStates();
 }
 
 async function shareSelectedFreeInvoicesText() {
@@ -703,7 +758,10 @@ function openFreeInvoiceById(invId) {
   selectedFreeInvoiceRowIds.clear();
   resetFreeInvoiceInlineForm(false);
   renderInvoicesSectionView();
-  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  requestAnimationFrame(() => {
+    const scrollPane = document.getElementById("freeInvoiceScrollPane");
+    if (scrollPane) scrollPane.scrollTop = 0;
+  });
 }
 
 function backToFreeInvoicesList() {
@@ -824,8 +882,50 @@ function initFreeInvoiceInlineListeners() {
   }
 }
 
+function showFreeInvoiceFeedback(message) {
+  const chip = document.getElementById("fiInlineFeedbackChip");
+  if (!chip) return;
+  if (freeInvoiceFeedbackTimer) {
+    clearTimeout(freeInvoiceFeedbackTimer);
+    freeInvoiceFeedbackTimer = null;
+  }
+  if (!message) {
+    chip.classList.add("hidden");
+    chip.textContent = "";
+    return;
+  }
+  chip.textContent = message;
+  chip.classList.remove("hidden");
+  freeInvoiceFeedbackTimer = setTimeout(() => {
+    freeInvoiceFeedbackTimer = null;
+    chip.classList.add("hidden");
+  }, 3200);
+}
+
+function flashFreeInvoiceSaveButton(labelText) {
+  const saveBtn = document.getElementById("fiInlineSaveBtn");
+  if (!saveBtn) return;
+  if (freeInvoiceSuccessBtnTimer) {
+    clearTimeout(freeInvoiceSuccessBtnTimer);
+    freeInvoiceSuccessBtnTimer = null;
+  }
+  saveBtn.textContent = labelText;
+  saveBtn.classList.add("is-added-flash");
+  freeInvoiceSuccessBtnTimer = setTimeout(() => {
+    freeInvoiceSuccessBtnTimer = null;
+    saveBtn.classList.remove("is-added-flash");
+    if (!activeFreeInvoiceInlineItemId) {
+      saveBtn.textContent = "+ إضافة صنف";
+    }
+  }, 1400);
+}
+
 function resetFreeInvoiceInlineForm(focusTotal = false) {
   activeFreeInvoiceInlineItemId = null;
+  if (freeInvoiceSuccessBtnTimer) {
+    clearTimeout(freeInvoiceSuccessBtnTimer);
+    freeInvoiceSuccessBtnTimer = null;
+  }
   const card = document.getElementById("freeInvoiceInlineEntryCard");
   const banner = document.getElementById("fiInlineEditingBanner");
   const totalInput = document.getElementById("fiInlineTotalInput");
@@ -838,8 +938,12 @@ function resetFreeInvoiceInlineForm(focusTotal = false) {
   if (totalInput) totalInput.value = "";
   if (qtyInput) qtyInput.value = "";
   if (detInput) detInput.value = "";
-  if (saveBtn) saveBtn.textContent = "+ إضافة";
+  if (saveBtn) {
+    saveBtn.classList.remove("is-added-flash");
+    saveBtn.textContent = "+ إضافة صنف";
+  }
   updateFreeInvoiceUnitPricePreview();
+  syncFreeInvoiceRowStates();
 
   if (focusTotal && totalInput) {
     requestAnimationFrame(() => totalInput.focus());
@@ -856,10 +960,13 @@ function loadItemIntoFreeInvoiceInlineForm(itemId) {
   }
 
   activeFreeInvoiceInlineItemId = existing.id;
+  if (freeInvoiceSuccessBtnTimer) {
+    clearTimeout(freeInvoiceSuccessBtnTimer);
+    freeInvoiceSuccessBtnTimer = null;
+  }
   if (freeInvoiceRowsSelectionMode) {
     freeInvoiceRowsSelectionMode = false;
     selectedFreeInvoiceRowIds.clear();
-    updateFreeInvoiceRowsSelectionUi();
   }
 
   const card = document.getElementById("freeInvoiceInlineEntryCard");
@@ -868,28 +975,196 @@ function loadItemIntoFreeInvoiceInlineForm(itemId) {
   const qtyInput = document.getElementById("fiInlineQtyInput");
   const detInput = document.getElementById("fiInlineDetailsInput");
   const saveBtn = document.getElementById("fiInlineSaveBtn");
+  const topPane = document.getElementById("freeInvoiceStickyTop");
 
   if (card) card.classList.add("is-editing");
   if (banner) banner.classList.remove("hidden");
   if (totalInput) totalInput.value = existing.total ? String(existing.total) : "";
   if (qtyInput) qtyInput.value = existing.qty ? String(existing.qty) : "1";
   if (detInput) detInput.value = existing.details || "";
-  if (saveBtn) saveBtn.textContent = "✓ حفظ";
+  if (saveBtn) {
+    saveBtn.classList.remove("is-added-flash");
+    saveBtn.textContent = "✓ حفظ التعديل";
+  }
   updateFreeInvoiceUnitPricePreview();
+  syncFreeInvoiceRowStates();
 
   requestAnimationFrame(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (totalInput) totalInput.focus();
+    if (topPane) topPane.scrollTop = topPane.scrollHeight;
+    if (totalInput) {
+      totalInput.focus();
+      if (typeof totalInput.select === "function") totalInput.select();
+    }
   });
 }
 
+function buildFreeInvoiceItemCellsHtml(item) {
+  const unitPrice = computeFreeInvoiceUnitPrice(item.total, item.qty);
+  const detHtml = item.details
+    ? `<span class="sup-tx-details-txt">${escapeHtml(item.details)}</span>`
+    : `<span class="sup-tx-details-txt is-muted">—</span>`;
+  return `
+    <td class="col-fi-total">${escapeHtml(formatFreeInvoiceMoney(item.total))}</td>
+    <td class="col-fi-qty">${escapeHtml(formatFreeInvoiceQty(item.qty))}</td>
+    <td class="col-fi-details">${detHtml}</td>
+    <td class="col-fi-unit">
+      <span class="fi-unit-pill">${unitPrice > 0 ? escapeHtml(formatFreeInvoiceMoney(unitPrice, 2)) : "—"}</span>
+    </td>
+  `;
+}
+
+function createFreeInvoiceItemRowElement(item) {
+  const tr = document.createElement("tr");
+  const isSelected = freeInvoiceRowsSelectionMode && selectedFreeInvoiceRowIds.has(item.id);
+  const isEditing = activeFreeInvoiceInlineItemId === item.id;
+  tr.className = "filled-row supplier-tx-row"
+    + (isSelected ? " is-row-selected" : "")
+    + (isEditing ? " is-row-editing" : "");
+  tr.dataset.rowId = item.id;
+  tr.setAttribute("tabindex", "0");
+  tr.setAttribute("role", "button");
+  tr.setAttribute("aria-label", `بند ${item.details || "بدون تفاصيل"}`);
+  tr.innerHTML = buildFreeInvoiceItemCellsHtml(item);
+  return tr;
+}
+
+function updateFreeInvoiceTotalsDom(inv) {
+  if (!inv) return null;
+  const totals = computeFreeInvoiceTotals(inv);
+  const sumCountEl = document.getElementById("fiSummaryItemsCount");
+  const sumQtyEl = document.getElementById("fiSummaryTotalQty");
+  const sumTotalEl = document.getElementById("fiSummaryTotalAmount");
+  const footerCountEl = document.getElementById("fiFooterItemsCount");
+  const footerQtyEl = document.getElementById("fiFooterTotalQty");
+  const footerTotalEl = document.getElementById("fiFooterTotalAmount");
+  if (sumCountEl) sumCountEl.textContent = String(totals.itemCount);
+  if (sumQtyEl) sumQtyEl.textContent = formatFreeInvoiceQty(totals.totalQty);
+  if (sumTotalEl) sumTotalEl.textContent = formatFreeInvoiceMoney(totals.totalAmount);
+  if (footerCountEl) footerCountEl.textContent = String(totals.itemCount);
+  if (footerQtyEl) footerQtyEl.textContent = formatFreeInvoiceQty(totals.totalQty);
+  if (footerTotalEl) footerTotalEl.textContent = formatFreeInvoiceMoney(totals.totalAmount);
+  visibleFreeInvoiceRowIds = totals.rowsNewestFirst.map((it) => it.id);
+  const emptyHint = document.getElementById("freeInvoiceEmptyHint");
+  if (emptyHint) {
+    emptyHint.classList.toggle("hidden", totals.rowsNewestFirst.length > 0);
+  }
+  return totals;
+}
+
+function initFreeInvoiceEditorTableDelegation(tbody) {
+  if (!tbody || freeInvoiceTableDelegationBound) return;
+  freeInvoiceTableDelegationBound = true;
+
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTriggered = false;
+  let pressRowId = null;
+
+  const cancelPress = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+    pressRowId = null;
+  };
+
+  tbody.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    longPressTriggered = false;
+    startX = e.clientX || 0;
+    startY = e.clientY || 0;
+    cancelPress();
+    pressRowId = rowId;
+    pressTimer = setTimeout(() => {
+      const targetId = pressRowId;
+      pressTimer = null;
+      pressRowId = null;
+      if (!targetId) return;
+      longPressTriggered = true;
+      if (!freeInvoiceRowsSelectionMode) {
+        freeInvoiceRowsSelectionMode = true;
+        selectedFreeInvoiceRowIds.clear();
+      }
+      toggleFreeInvoiceRowSelection(targetId);
+    }, 420);
+  });
+
+  tbody.addEventListener("pointermove", (e) => {
+    if (!pressTimer) return;
+    if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
+      cancelPress();
+    }
+  });
+
+  tbody.addEventListener("pointerup", cancelPress);
+  tbody.addEventListener("pointercancel", cancelPress);
+  tbody.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.closest && e.target.closest("tr[data-row-id]")) {
+      e.preventDefault();
+    }
+  });
+
+  tbody.addEventListener("click", (e) => {
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      e.preventDefault();
+      return;
+    }
+    if (freeInvoiceRowsSelectionMode) {
+      e.preventDefault();
+      toggleFreeInvoiceRowSelection(rowId);
+      return;
+    }
+    loadItemIntoFreeInvoiceInlineForm(rowId);
+  });
+
+  tbody.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target && e.target.closest ? e.target.closest("tr[data-row-id]") : null;
+    if (!tr || !tbody.contains(tr)) return;
+    const rowId = tr.dataset.rowId;
+    if (!rowId) return;
+    e.preventDefault();
+    if (freeInvoiceRowsSelectionMode) {
+      toggleFreeInvoiceRowSelection(rowId);
+    } else {
+      loadItemIntoFreeInvoiceInlineForm(rowId);
+    }
+  });
+}
+
+function syncFreeInvoiceRowStates() {
+  const tbody = document.getElementById("freeInvoiceTableBody");
+  if (tbody) {
+    const rows = tbody.querySelectorAll("tr[data-row-id]");
+    rows.forEach((tr) => {
+      const id = tr.dataset.rowId;
+      tr.classList.toggle("is-row-selected", freeInvoiceRowsSelectionMode && selectedFreeInvoiceRowIds.has(id));
+      tr.classList.toggle("is-row-editing", activeFreeInvoiceInlineItemId === id);
+    });
+  }
+  updateFreeInvoiceRowsSelectionUi();
+}
+
 async function saveFreeInvoiceInlineItem() {
+  if (freeInvoiceInlineSubmitLock) return;
   const inv = getActiveFreeInvoice();
   if (!inv) return;
 
   const totalInput = document.getElementById("fiInlineTotalInput");
   const qtyInput = document.getElementById("fiInlineQtyInput");
   const detInput = document.getElementById("fiInlineDetailsInput");
+  const saveBtn = document.getElementById("fiInlineSaveBtn");
+  const scrollPane = document.getElementById("freeInvoiceScrollPane");
 
   const total = roundFreeInvoiceAmount(parseFreeInvoiceNumber(totalInput ? totalInput.value : ""));
   const rawQty = qtyInput ? qtyInput.value.trim() : "";
@@ -909,37 +1184,121 @@ async function saveFreeInvoiceInlineItem() {
     return;
   }
 
-  const now = Date.now();
-  if (!Array.isArray(inv.items)) inv.items = [];
-  const wasEditId = activeFreeInvoiceInlineItemId;
+  freeInvoiceInlineSubmitLock = true;
+  if (saveBtn) saveBtn.disabled = true;
 
-  if (wasEditId) {
-    const idx = inv.items.findIndex((it) => it.id === wasEditId);
-    if (idx >= 0) {
-      inv.items[idx] = normalizeFreeInvoiceItem({
-        ...inv.items[idx],
+  try {
+    const now = Date.now();
+    if (!Array.isArray(inv.items)) inv.items = [];
+    const wasEditId = activeFreeInvoiceInlineItemId;
+    let savedItem = null;
+    let editedIdx = -1;
+
+    if (wasEditId) {
+      editedIdx = inv.items.findIndex((it) => it.id === wasEditId);
+      if (editedIdx >= 0) {
+        savedItem = normalizeFreeInvoiceItem({
+          ...inv.items[editedIdx],
+          details,
+          qty,
+          total,
+          updatedAt: now
+        }, inv.items[editedIdx].createdAt || now);
+        inv.items[editedIdx] = savedItem;
+      }
+    }
+
+    if (!savedItem) {
+      savedItem = normalizeFreeInvoiceItem({
+        id: generateFreeInvoiceItemId(),
         details,
         qty,
         total,
+        createdAt: now,
         updatedAt: now
-      }, inv.items[idx].createdAt || now);
+      }, now);
+      inv.items.push(savedItem);
     }
-  } else {
-    inv.items.push(normalizeFreeInvoiceItem({
-      id: generateFreeInvoiceItemId(),
-      details,
-      qty,
-      total,
-      createdAt: now,
-      updatedAt: now
-    }, now));
-  }
 
-  inv.updatedAt = now;
-  resetFreeInvoiceInlineForm(true);
-  await saveFreeInvoicesToStorage(true);
-  renderFreeInvoiceEditor();
-  showToast(wasEditId ? "تم تحديث البند واستنتاج سعر الوحدة" : "تمت إضافة البند بنجاح");
+    inv.updatedAt = now;
+    const savedScrollTop = scrollPane ? scrollPane.scrollTop : 0;
+    resetFreeInvoiceInlineForm(true);
+
+    const tbody = document.getElementById("freeInvoiceTableBody");
+    if (tbody) {
+      initFreeInvoiceEditorTableDelegation(tbody);
+      if (wasEditId && editedIdx >= 0) {
+        const existingRow = tbody.querySelector(`tr[data-row-id="${CSS && CSS.escape ? CSS.escape(savedItem.id) : savedItem.id}"]`);
+        if (existingRow) {
+          existingRow.innerHTML = buildFreeInvoiceItemCellsHtml(savedItem);
+          existingRow.setAttribute("aria-label", `بند ${savedItem.details || "بدون تفاصيل"}`);
+          updateFreeInvoiceTotalsDom(inv);
+          updateFreeInvoiceRowsSelectionUi();
+        } else {
+          renderFreeInvoiceEditor();
+        }
+      } else {
+        const newRow = createFreeInvoiceItemRowElement(savedItem);
+        tbody.insertBefore(newRow, tbody.firstChild);
+        updateFreeInvoiceTotalsDom(inv);
+        updateFreeInvoiceRowsSelectionUi();
+      }
+    } else {
+      renderFreeInvoiceEditor();
+    }
+
+    if (scrollPane && savedScrollTop > 0) {
+      scrollPane.scrollTop = savedScrollTop;
+    }
+
+    flashFreeInvoiceSaveButton(wasEditId && editedIdx >= 0 ? "✓ تم التحديث" : "✓ تمت الإضافة");
+    const unitLabel = savedItem.unitPrice > 0 ? formatFreeInvoiceMoney(savedItem.unitPrice, 2) : "—";
+    showFreeInvoiceFeedback(
+      wasEditId && editedIdx >= 0
+        ? `✓ تم تحديث «${savedItem.details || "صنف"}» — سعر الوحدة: ${unitLabel}`
+        : `✓ تمت إضافة «${savedItem.details || "صنف"}» — سعر الوحدة: ${unitLabel}`
+    );
+
+    await saveFreeInvoicesToStorage(true);
+    updateFreeInvoicesCountBadges();
+    showToast(wasEditId && editedIdx >= 0 ? "تم تحديث البند واستنتاج سعر الوحدة" : "تمت إضافة البند بنجاح");
+  } finally {
+    freeInvoiceInlineSubmitLock = false;
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+function deleteActiveEditingFreeInvoiceItem() {
+  const inv = getActiveFreeInvoice();
+  const itemId = activeFreeInvoiceInlineItemId;
+  if (!inv || !itemId) return;
+  const targetItem = (inv.items || []).find((it) => it.id === itemId);
+  if (!targetItem) {
+    resetFreeInvoiceInlineForm(false);
+    return;
+  }
+  openConfirmModal({
+    title: "حذف البند",
+    message: `هل تريد حذف «${targetItem.details || "هذا البند"}»؟`,
+    approveText: "حذف",
+    isDanger: true,
+    onConfirm: async () => {
+      const snapshot = JSON.parse(JSON.stringify(targetItem));
+      inv.items = (inv.items || []).filter((it) => it.id !== itemId);
+      inv.updatedAt = Date.now();
+      resetFreeInvoiceInlineForm(false);
+      await saveFreeInvoicesToStorage(true);
+      renderFreeInvoiceEditor();
+      showToast("تم حذف البند", "تراجع", async () => {
+        const targetInv = freeInvoices.find((f) => f.id === inv.id);
+        if (!targetInv) return;
+        targetInv.items.push(normalizeFreeInvoiceItem(snapshot, snapshot.createdAt));
+        targetInv.updatedAt = Date.now();
+        await saveFreeInvoicesToStorage(true);
+        renderFreeInvoiceEditor();
+      });
+    }
+  });
 }
 
 function renderFreeInvoiceEditor() {
@@ -956,14 +1315,10 @@ function renderFreeInvoiceEditor() {
   const serialBadge = document.getElementById("activeFreeInvoiceSerialBadge");
   const titleInput = document.getElementById("freeInvoiceTitleInput");
   const pinBtn = document.getElementById("editorPinFreeInvoiceBtn");
-  const sumCountEl = document.getElementById("fiSummaryItemsCount");
-  const sumQtyEl = document.getElementById("fiSummaryTotalQty");
-  const sumTotalEl = document.getElementById("fiSummaryTotalAmount");
-  const footerCountEl = document.getElementById("fiFooterItemsCount");
-  const footerQtyEl = document.getElementById("fiFooterTotalQty");
-  const footerTotalEl = document.getElementById("fiFooterTotalAmount");
   const tbody = document.getElementById("freeInvoiceTableBody");
-  const emptyHint = document.getElementById("freeInvoiceEmptyHint");
+  const scrollPane = document.getElementById("freeInvoiceScrollPane");
+
+  const savedScrollTop = scrollPane ? scrollPane.scrollTop : 0;
 
   if (serialBadge) serialBadge.textContent = `#${inv.serialNumber}`;
   if (titleInput && document.activeElement !== titleInput) {
@@ -974,120 +1329,26 @@ function renderFreeInvoiceEditor() {
     pinBtn.textContent = inv.pinned ? "★" : "☆";
   }
 
-  const totals = computeFreeInvoiceTotals(inv);
-  if (sumCountEl) sumCountEl.textContent = String(totals.itemCount);
-  if (sumQtyEl) sumQtyEl.textContent = formatFreeInvoiceQty(totals.totalQty);
-  if (sumTotalEl) sumTotalEl.textContent = formatFreeInvoiceMoney(totals.totalAmount);
-  if (footerCountEl) footerCountEl.textContent = String(totals.itemCount);
-  if (footerQtyEl) footerQtyEl.textContent = formatFreeInvoiceQty(totals.totalQty);
-  if (footerTotalEl) footerTotalEl.textContent = formatFreeInvoiceMoney(totals.totalAmount);
+  const totals = updateFreeInvoiceTotalsDom(inv);
 
   if (!tbody) return;
+  initFreeInvoiceEditorTableDelegation(tbody);
   tbody.innerHTML = "";
 
-  visibleFreeInvoiceRowIds = totals.rowsNewestFirst.map((it) => it.id);
-
-  if (totals.rowsNewestFirst.length === 0) {
-    if (emptyHint) emptyHint.classList.remove("hidden");
+  if (!totals || totals.rowsNewestFirst.length === 0) {
     updateFreeInvoiceRowsSelectionUi();
     return;
   }
-  if (emptyHint) emptyHint.classList.add("hidden");
 
   const frag = document.createDocumentFragment();
   totals.rowsNewestFirst.forEach((item) => {
-    const unitPrice = computeFreeInvoiceUnitPrice(item.total, item.qty);
-    const tr = document.createElement("tr");
-    const isSelected = freeInvoiceRowsSelectionMode && selectedFreeInvoiceRowIds.has(item.id);
-    const isEditing = activeFreeInvoiceInlineItemId === item.id;
-    tr.className = "filled-row supplier-tx-row"
-      + (isSelected ? " is-row-selected" : "")
-      + (isEditing ? " is-row-editing" : "");
-    tr.setAttribute("tabindex", "0");
-    tr.setAttribute("role", "button");
-    tr.setAttribute("aria-label", `بند ${item.details || "بدون تفاصيل"}`);
-
-    const detHtml = item.details
-      ? `<span class="sup-tx-details-txt">${escapeHtml(item.details)}</span>`
-      : `<span class="sup-tx-details-txt is-muted">—</span>`;
-
-    tr.innerHTML = `
-      <td class="col-fi-total">${escapeHtml(formatFreeInvoiceMoney(item.total))}</td>
-      <td class="col-fi-qty">${escapeHtml(formatFreeInvoiceQty(item.qty))}</td>
-      <td class="col-fi-details">${detHtml}</td>
-      <td class="col-fi-unit">
-        <span class="fi-unit-pill">${unitPrice > 0 ? escapeHtml(formatFreeInvoiceMoney(unitPrice, 2)) : "—"}</span>
-      </td>
-    `;
-
-    let pressTimer = null;
-    let startX = 0;
-    let startY = 0;
-    let longPressTriggered = false;
-    const cancelPress = () => {
-      if (pressTimer) {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-      }
-    };
-
-    tr.addEventListener("pointerdown", (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      longPressTriggered = false;
-      startX = e.clientX || 0;
-      startY = e.clientY || 0;
-      cancelPress();
-      pressTimer = setTimeout(() => {
-        pressTimer = null;
-        longPressTriggered = true;
-        if (!freeInvoiceRowsSelectionMode) {
-          freeInvoiceRowsSelectionMode = true;
-          selectedFreeInvoiceRowIds.clear();
-        }
-        toggleFreeInvoiceRowSelection(item.id);
-      }, 420);
-    });
-
-    tr.addEventListener("pointermove", (e) => {
-      if (!pressTimer) return;
-      if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
-        cancelPress();
-      }
-    });
-
-    tr.addEventListener("pointerup", cancelPress);
-    tr.addEventListener("pointercancel", cancelPress);
-    tr.addEventListener("contextmenu", (e) => e.preventDefault());
-
-    tr.addEventListener("click", (e) => {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        e.preventDefault();
-        return;
-      }
-      if (freeInvoiceRowsSelectionMode) {
-        e.preventDefault();
-        toggleFreeInvoiceRowSelection(item.id);
-        return;
-      }
-      loadItemIntoFreeInvoiceInlineForm(item.id);
-    });
-
-    tr.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (freeInvoiceRowsSelectionMode) {
-          toggleFreeInvoiceRowSelection(item.id);
-        } else {
-          loadItemIntoFreeInvoiceInlineForm(item.id);
-        }
-      }
-    });
-
-    frag.appendChild(tr);
+    frag.appendChild(createFreeInvoiceItemRowElement(item));
   });
 
   tbody.appendChild(frag);
+  if (scrollPane && savedScrollTop > 0) {
+    scrollPane.scrollTop = savedScrollTop;
+  }
   updateFreeInvoiceRowsSelectionUi();
 }
 
@@ -1125,14 +1386,14 @@ function toggleFreeInvoiceRowsSelectionMode() {
   }
   freeInvoiceRowsSelectionMode = true;
   selectedFreeInvoiceRowIds.clear();
-  renderFreeInvoiceEditor();
+  syncFreeInvoiceRowStates();
 }
 
 function clearFreeInvoiceRowsSelectionMode() {
   if (!freeInvoiceRowsSelectionMode && selectedFreeInvoiceRowIds.size === 0) return;
   freeInvoiceRowsSelectionMode = false;
   selectedFreeInvoiceRowIds.clear();
-  renderFreeInvoiceEditor();
+  syncFreeInvoiceRowStates();
 }
 
 function toggleFreeInvoiceRowSelection(itemId) {
@@ -1145,7 +1406,7 @@ function toggleFreeInvoiceRowSelection(itemId) {
   if (selectedFreeInvoiceRowIds.size === 0) {
     freeInvoiceRowsSelectionMode = false;
   }
-  renderFreeInvoiceEditor();
+  syncFreeInvoiceRowStates();
 }
 
 function selectAllFreeInvoiceRows() {
@@ -1157,7 +1418,7 @@ function selectAllFreeInvoiceRows() {
   } else {
     visibleFreeInvoiceRowIds.forEach((id) => selectedFreeInvoiceRowIds.add(id));
   }
-  renderFreeInvoiceEditor();
+  syncFreeInvoiceRowStates();
 }
 
 function getSelectedFreeInvoiceItems() {
