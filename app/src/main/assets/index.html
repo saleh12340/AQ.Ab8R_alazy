@@ -1018,15 +1018,15 @@
     .inline-word-bar {
       position: fixed;
       z-index: 45;
-      background: rgba(255, 255, 255, 0.98);
-      border: 1.5px solid #0d7a5f;
-      border-radius: 12px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
-      padding: 5px 6px;
+      background: rgba(255, 255, 255, 0.99);
+      border: 1.5px solid var(--brand);
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+      padding: 6px 7px;
       display: flex;
       align-items: center;
-      gap: 5px;
-      max-width: min(95vw, 480px);
+      gap: 6px;
+      max-width: min(96vw, 520px);
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
@@ -1042,24 +1042,24 @@
     }
 
     .inline-bar-hint {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: #0d7a5f;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
       border-radius: 999px;
-      padding: 2px 7px;
+      padding: 4px 8px;
       flex-shrink: 0;
     }
 
     .word-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      min-height: 29px;
-      padding: 3px 10px;
+      gap: 5px;
+      min-height: 36px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
@@ -1078,7 +1078,7 @@
     }
 
     .word-chip:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
     }
 
     .word-chip.has-variants {
@@ -1098,26 +1098,43 @@
       color: #0d7a5f;
     }
 
+    .word-chip.is-back-chip {
+      background: #eef2ff;
+      border-color: #93c5fd;
+      color: #1e40af;
+      padding: 4px 10px;
+    }
+
+    .word-chip.is-dismiss-chip {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0 8px;
+      justify-content: center;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+
     .word-chip .chip-pin-star {
       color: #d97706;
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
     }
 
     .word-chip .chip-in-note-badge {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       background: #0d7a5f;
       color: #ffffff;
-      padding: 0 5px;
+      padding: 1px 6px;
       border-radius: 999px;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .variant-pill-count {
       font-size: 10.5px;
       background: rgba(120, 53, 15, 0.14);
-      padding: 0 5px;
+      padding: 1px 6px;
       border-radius: 999px;
     }
 
@@ -1199,14 +1216,113 @@
       transform: scale(0.95);
     }
 
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .suggestions-sheet-backdrop {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      background: rgba(15, 23, 42, 0.42);
+    }
+
+    .mini-center-box.suggestions-sheet {
+      width: 100%;
+      max-width: 680px;
+      height: min(86dvh, 720px);
+      max-height: min(88dvh, 740px);
+      border: none;
+      border-top: 2.5px solid var(--brand);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.24);
+      animation: sheetSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 720px) {
+      .suggestions-sheet-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .mini-center-box.suggestions-sheet {
+        border: 2px solid var(--brand);
+        border-radius: 20px;
+        height: min(82dvh, 680px);
+      }
+    }
+
+    .suggestions-sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 7px auto 2px;
+      flex-shrink: 0;
+    }
+
+    .suggestions-sheet-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .suggestions-footer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .suggestions-footer-count {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .suggestions-footer-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .suggestions-done-btn {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 12px;
+      border: none;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(13, 122, 95, 0.28);
+      transition: transform 0.1s ease, background-color 0.14s ease;
+    }
+
+    .suggestions-done-btn:active {
+      transform: scale(0.96);
+    }
+
     .suggestions-filter-bar,
     .suggestions-qty-bar {
-      padding: 5px 8px;
-      background: var(--surface-muted);
+      padding: 6px 10px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       overflow-x: auto;
       white-space: nowrap;
       scrollbar-width: none;
@@ -1219,26 +1335,26 @@
     }
 
     .suggestions-qty-bar {
-      background: var(--surface);
-      padding: 5px 8px;
+      background: var(--surface-muted);
+      padding: 5px 10px;
       justify-content: space-between;
     }
 
     .suggestions-qty-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .suggestions-sort-select {
-      height: 26px;
-      padding: 1px 7px;
-      border-radius: 999px;
+      height: 32px;
+      padding: 2px 9px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-muted);
+      background: var(--surface);
       color: var(--text);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       outline: none;
       cursor: pointer;
@@ -1246,7 +1362,7 @@
     }
 
     .suggestions-manage-bar {
-      padding: 6px 8px;
+      padding: 7px 10px;
       background: var(--amber-bg);
       border-bottom: 1px solid var(--amber-border);
       display: flex;
@@ -1260,18 +1376,18 @@
     .suggestions-manage-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .sugg-pill-btn {
-      min-height: 28px;
-      padding: 2px 10px;
+      min-height: 34px;
+      padding: 3px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-muted);
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -1279,7 +1395,7 @@
     }
 
     .sugg-pill-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.95);
     }
 
     .sugg-pill-btn.is-active {
@@ -1289,14 +1405,14 @@
     }
 
     .qty-quick-btn {
-      min-height: 26px;
-      min-width: 34px;
-      padding: 1px 8px;
-      border-radius: 999px;
+      min-height: 32px;
+      min-width: 36px;
+      padding: 2px 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-muted);
+      background: var(--surface);
       color: var(--text);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -1314,19 +1430,19 @@
     }
 
     .suggestions-grid {
-      padding: 8px;
+      padding: 8px 10px 14px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       flex: 1 1 auto;
       min-height: 0;
       display: block;
-      background: var(--surface);
+      background: var(--surface-muted);
     }
 
     .suggestions-grid-inner {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
       align-items: stretch;
       width: 100%;
     }
@@ -1339,33 +1455,34 @@
 
     .suggestions-grid.is-list-view .suggestions-grid-inner {
       grid-template-columns: minmax(0, 1fr);
-      gap: 6px;
+      gap: 7px;
     }
 
     .suggestion-card {
       position: relative;
-      background: var(--surface-muted);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 9px;
+      border-radius: 14px;
+      padding: 10px 11px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: stretch;
       justify-content: space-between;
-      gap: 5px;
+      gap: 6px;
       text-align: right;
-      min-height: 48px;
+      min-height: 54px;
       height: auto;
       line-height: 1.35;
       overflow: visible;
       overflow-wrap: anywhere;
       word-break: break-word;
-      transition: transform 0.11s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .suggestion-card:active {
-      transform: scale(0.97);
+      transform: scale(0.985);
     }
 
     .suggestion-card.is-list-row {
@@ -1373,9 +1490,15 @@
       align-items: center;
       justify-content: space-between;
       text-align: right;
-      padding: 9px 10px;
+      padding: 10px 12px;
+      gap: 10px;
+      min-height: 56px;
+    }
+
+    .suggestion-card.is-list-row.has-variants {
+      flex-direction: column;
+      align-items: stretch;
       gap: 8px;
-      min-height: 50px;
     }
 
     .suggestion-card-main,
@@ -1383,7 +1506,7 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 4px;
+      gap: 3px;
       width: 100%;
       min-width: 0;
       flex: 1;
@@ -1394,17 +1517,18 @@
     }
 
     .suggestion-card.has-variants {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
+      background: var(--surface);
+      border-color: #f59e0b80;
     }
 
     .suggestion-card.is-in-note {
       border-color: #10b981;
-      background: var(--brand-soft);
+      border-inline-start: 4px solid #0d7a5f;
+      background: #f0fdf4;
     }
 
     .suggestion-card.is-pinned-card {
-      box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.52);
+      box-shadow: inset 0 0 0 1.25px rgba(245, 158, 11, 0.48);
     }
 
     .suggestion-card.is-selected-card {
@@ -1413,41 +1537,121 @@
       box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.16);
     }
 
-    .suggestion-card:hover {
-      border-color: var(--brand);
-    }
-
     .sugg-card-top-row {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 8px;
       width: 100%;
     }
 
     .sugg-card-title-group {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
       min-width: 0;
       flex: 1;
     }
 
     .sugg-card-title {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
-      font-size: 13px;
+      font-size: 14.5px;
       overflow-wrap: anywhere;
-      line-height: 1.38;
+      line-height: 1.32;
+    }
+
+    .suggestion-card:not(.is-list-row) .sugg-card-title {
+      font-size: 13.5px;
+    }
+
+    .sugg-card-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sugg-quick-add-btn {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 16px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .sugg-quick-add-btn:active {
+      transform: scale(0.92);
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .sugg-quick-add-btn.is-multi-qty {
+      font-size: 13px;
+    }
+
+    .sugg-inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--brand);
+      border-radius: 12px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(13, 122, 95, 0.22);
+    }
+
+    .sugg-stepper-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 9px;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .sugg-stepper-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .sugg-stepper-val {
+      min-width: 26px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 0 3px;
     }
 
     .suggestion-variant-pills {
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 4px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .suggestion-card.is-list-row .suggestion-variant-pills {
@@ -1455,33 +1659,113 @@
     }
 
     .suggestion-variant-pill {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 6px;
-      background: rgba(245, 158, 11, 0.16);
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.36);
       color: var(--amber-text);
       line-height: 1.38;
+    }
+
+    .sugg-variant-chip-group {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.25px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .sugg-variant-chip-group.is-selected {
+      border-color: var(--brand);
+      background: #ecfdf5;
+    }
+
+    .sugg-variant-add-btn {
+      min-height: 36px;
+      padding: 4px 11px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .sugg-variant-add-btn:active {
+      transform: scale(0.95);
+      background: rgba(13, 122, 95, 0.12);
+    }
+
+    .sugg-variant-chip-group.is-selected .sugg-variant-add-btn {
+      color: var(--brand-dark);
+    }
+
+    .sugg-variant-qty-pill {
+      font-size: 10.5px;
+      font-weight: 900;
+      background: var(--brand);
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.35;
+    }
+
+    .sugg-variant-minus-btn {
+      min-width: 32px;
+      min-height: 36px;
+      border: none;
+      border-inline-start: 1px solid rgba(13, 122, 95, 0.25);
+      background: rgba(13, 122, 95, 0.12);
+      color: var(--brand-dark);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sugg-variant-minus-btn:active {
+      background: rgba(220, 38, 38, 0.18);
+      color: #b91c1c;
+    }
+
+    .sugg-variant-more-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px dashed #94a3b8;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .suggestion-meta-row {
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 4px;
+      gap: 5px;
       flex-wrap: wrap;
       margin-top: 1px;
     }
 
     .sugg-mini-badge {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 999px;
-      line-height: 1.45;
+      line-height: 1.4;
       white-space: nowrap;
-      background: rgba(100, 116, 139, 0.14);
+      background: rgba(100, 116, 139, 0.12);
       color: var(--text-muted);
     }
 
@@ -1497,9 +1781,16 @@
     }
 
     .sugg-mini-badge.is-cat {
-      background: rgba(13, 122, 95, 0.1);
+      background: rgba(13, 122, 95, 0.08);
       color: var(--brand-dark);
       border: 1px solid var(--brand-border);
+      flex-shrink: 0;
+    }
+
+    .sugg-mini-badge.is-variants-cnt {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber-text);
+      border: 1px solid rgba(245, 158, 11, 0.34);
       flex-shrink: 0;
     }
 
@@ -1507,15 +1798,15 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
       width: 100%;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .suggestion-card-actions .mini-action-btn {
-      min-height: 26px;
-      padding: 2px 7px;
-      font-size: 10.5px;
+      min-height: 32px;
+      padding: 3px 9px;
+      font-size: 11px;
       flex: 1 1 auto;
       justify-content: center;
     }
@@ -1532,14 +1823,14 @@
     }
 
     .suggestion-select-chk {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1556,8 +1847,8 @@
     .sugg-empty-msg {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 20px 10px;
-      font-size: 12.5px;
+      padding: 28px 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-subtle);
     }
@@ -1568,13 +1859,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
+      min-height: 46px;
+      padding: 9px 12px;
+      border-radius: 12px;
       border: 1.5px dashed var(--brand);
       background: var(--brand-soft);
       color: var(--brand-dark);
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -3857,6 +4149,52 @@
       color: var(--brand-dark);
     }
 
+    body.theme-dark .word-chip.is-back-chip {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #bfdbfe;
+    }
+
+    body.theme-dark .word-chip.is-dismiss-chip {
+      background: #1e293b;
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+
+    body.theme-dark .suggestions-sheet-handle {
+      background: #475569;
+    }
+
+    body.theme-dark .suggestions-sheet-footer {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    body.theme-dark .sugg-variant-chip-group {
+      background: #0f172a;
+      border-color: #475569;
+    }
+
+    body.theme-dark .sugg-variant-chip-group.is-selected {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+    }
+
+    body.theme-dark .sugg-variant-add-btn {
+      color: var(--text);
+    }
+
+    body.theme-dark .sugg-variant-minus-btn {
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+    }
+
+    body.theme-dark .sugg-quick-add-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
     body.theme-dark .print-choice-sub {
       color: var(--text-subtle);
     }
@@ -5963,44 +6301,45 @@
   <!-- شريط اقتراحات الكلمات أثناء الكتابة (بعد حرفين فأكثر) -->
   <div id="inlineWordBar" class="no-print hidden inline-word-bar" role="listbox"></div>
 
-  <!-- صندوق الاقتراحات العرضي المصغر والذكي -->
-  <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)" class="no-print hidden modal-backdrop" style="background:rgba(15,23,42,0.34);z-index:40;">
-    <div onclick="event.stopPropagation()" class="mini-center-box">
-      <div class="box-header">
-        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
-          <span class="box-title-text">الاقتراحات</span>
+  <!-- صندوق الاقتراحات السفلي السريع والذكي -->
+  <div id="suggestionsBoxBackdrop" onclick="closeSuggestionsBoxOnBackdrop(event)" class="no-print hidden modal-backdrop suggestions-sheet-backdrop" style="z-index:40;">
+    <div onclick="event.stopPropagation()" class="mini-center-box suggestions-sheet" role="dialog" aria-modal="true" aria-label="صندوق الاقتراحات">
+      <div class="suggestions-sheet-handle" aria-hidden="true"></div>
+      <div class="box-header" style="padding:6px 12px 8px;background:var(--surface);">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap;">
+          <span class="box-title-text" style="font-size:15.5px;">الاقتراحات</span>
           <span id="suggestionsVisibleCountBadge" class="pill-badge">0</span>
-          <button type="button" id="boxTargetSideLabel" onclick="toggleSuggestionsTargetSide()" class="pill-badge box-side-toggle" title="اضغط للتبديل بين العمود الأيمن والأيسر">الشق الأيمن ⇄</button>
+          <button type="button" id="boxTargetSideLabel" onclick="toggleSuggestionsTargetSide()" class="pill-badge box-side-toggle" style="min-height:30px;padding:2px 9px;" title="اضغط للتبديل بين العمود الأيمن والأيسر">الشق الأيمن ⇄</button>
         </div>
-        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-          <button type="button" onclick="toggleSuggestionsViewMode()" id="suggestionsViewModeBtn" class="mini-action-btn" title="تبديل طريقة العرض بين شبكة وقائمة">قائمة ☰</button>
-          <button type="button" onclick="toggleSuggestionsMultiAdd()" id="multiAddToggleBtn" class="mini-action-btn" title="تفعيل الإضافة المتعددة دون إغلاق النافذة">متعدد</button>
-          <button type="button" onclick="toggleManageMode()" id="manageModeBtn" class="mini-action-btn">إدارة</button>
-          <button type="button" onclick="hideSuggestionsBox()" class="mini-action-btn" aria-label="إغلاق">✕</button>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          <button type="button" onclick="toggleSuggestionsViewMode()" id="suggestionsViewModeBtn" class="mini-action-btn" style="min-height:34px;padding:3px 9px;" title="تبديل طريقة العرض بين قائمة وشبكة">شبكة ⊞</button>
+          <button type="button" onclick="toggleSuggestionsMultiAdd()" id="multiAddToggleBtn" class="mini-action-btn is-toggle-active" aria-pressed="true" style="min-height:34px;padding:3px 9px;" title="الإبقاء على الصندوق مفتوحاً لإضافة عدة أصناف">متعدد</button>
+          <button type="button" onclick="toggleManageMode()" id="manageModeBtn" class="mini-action-btn" style="min-height:34px;padding:3px 9px;">إدارة</button>
+          <button type="button" onclick="hideSuggestionsBox()" class="mini-action-btn" style="min-height:34px;min-width:34px;justify-content:center;" aria-label="إغلاق">✕</button>
         </div>
       </div>
-      <div class="suggestions-search-bar">
-        <input type="search" id="suggestionsSearchInput" class="suggestions-search-input"
+      <div class="suggestions-search-bar" style="padding:7px 10px;background:var(--surface);">
+        <input type="search" id="suggestionsSearchInput" class="suggestions-search-input" style="height:40px;font-size:14px;border-radius:12px;"
                oninput="handleSuggestionsBoxSearchInput()"
                onkeydown="handleSuggestionsSearchKeydown(event)"
-               placeholder="بحث ذكي أو اكتب صنفاً جديداً لإضافته..." aria-label="بحث في الاقتراحات المحفوظة" />
-        <button type="button" id="clearSuggestionsSearchBtn" onclick="clearSuggestionsBoxSearch()" class="mini-action-btn hidden" aria-label="مسح البحث">✕</button>
-        <button type="button" id="quickAddSuggestionBtn" onclick="openCreateSuggestionFromBox()" class="btn-chip btn-chip-primary" style="min-height:31px;padding:2px 10px;font-size:11.5px;" title="إضافة صنف جديد للاقتراحات">+ صنف</button>
+               placeholder="ابحث أو اكتب صنفاً جديداً لإضافته..." aria-label="بحث في الاقتراحات المحفوظة" />
+        <button type="button" id="clearSuggestionsSearchBtn" onclick="clearSuggestionsBoxSearch()" class="mini-action-btn hidden" style="min-height:38px;min-width:38px;justify-content:center;" aria-label="مسح البحث">✕</button>
+        <button type="button" id="quickAddSuggestionBtn" onclick="openCreateSuggestionFromBox()" class="btn-chip btn-chip-primary" style="min-height:40px;padding:2px 12px;font-size:12.5px;border-radius:12px;" title="إضافة صنف جديد للاقتراحات">+ صنف</button>
       </div>
       <div id="suggestionsFilterBar" class="suggestions-filter-bar" role="tablist" aria-label="تصفية الاقتراحات">
         <button type="button" id="suggFilter_all" onclick="setSuggestionsFilter('all')" class="sugg-pill-btn is-active">الكل</button>
-        <button type="button" id="suggFilter_frequent" onclick="setSuggestionsFilter('frequent')" class="sugg-pill-btn">الأكثر طلباً</button>
+        <button type="button" id="suggFilter_frequent" onclick="setSuggestionsFilter('frequent')" class="sugg-pill-btn">الأكثر</button>
         <button type="button" id="suggFilter_pinned" onclick="setSuggestionsFilter('pinned')" class="sugg-pill-btn">المثبتة ★</button>
         <button type="button" id="suggFilter_missing" onclick="setSuggestionsFilter('missing')" class="sugg-pill-btn">غير مضافة</button>
-        <button type="button" id="suggFilter_variants" onclick="setSuggestionsFilter('variants')" class="sugg-pill-btn">أنواع متعددة</button>
-        <button type="button" id="suggFilter_cat_dairy" onclick="setSuggestionsFilter('cat_dairy')" class="sugg-pill-btn">ألبان ومشروبات</button>
-        <button type="button" id="suggFilter_cat_grocery" onclick="setSuggestionsFilter('cat_grocery')" class="sugg-pill-btn">تموينية وبقوليات</button>
-        <button type="button" id="suggFilter_cat_clean" onclick="setSuggestionsFilter('cat_clean')" class="sugg-pill-btn">منظفات وعناية</button>
+        <button type="button" id="suggFilter_variants" onclick="setSuggestionsFilter('variants')" class="sugg-pill-btn">بها أنواع</button>
+        <button type="button" id="suggFilter_cat_dairy" onclick="setSuggestionsFilter('cat_dairy')" class="sugg-pill-btn">ألبان</button>
+        <button type="button" id="suggFilter_cat_grocery" onclick="setSuggestionsFilter('cat_grocery')" class="sugg-pill-btn">تموينية</button>
+        <button type="button" id="suggFilter_cat_clean" onclick="setSuggestionsFilter('cat_clean')" class="sugg-pill-btn">منظفات</button>
         <button type="button" id="suggFilter_cat_other" onclick="setSuggestionsFilter('cat_other')" class="sugg-pill-btn">أخرى</button>
       </div>
       <div id="suggestionsQtyBar" class="suggestions-qty-bar" aria-label="اختيار الكمية السريعة والترتيب">
         <div class="suggestions-qty-group">
-          <span class="qty-bar-label">الكمية:</span>
+          <span class="qty-bar-label">الدفعة:</span>
           <button type="button" id="suggQty_1" onclick="setSuggestionsQuickQty(1)" class="qty-quick-btn is-active">1×</button>
           <button type="button" id="suggQty_2" onclick="setSuggestionsQuickQty(2)" class="qty-quick-btn">2×</button>
           <button type="button" id="suggQty_3" onclick="setSuggestionsQuickQty(3)" class="qty-quick-btn">3×</button>
@@ -6008,28 +6347,35 @@
           <button type="button" id="suggQty_10" onclick="setSuggestionsQuickQty(10)" class="qty-quick-btn">10×</button>
         </div>
         <select id="suggestionsSortSelect" onchange="setSuggestionsSortMode(this.value)" class="suggestions-sort-select" aria-label="ترتيب الاقتراحات">
-          <option value="smart">ترتيب ذكي</option>
-          <option value="frequent">الأكثر استخداماً</option>
-          <option value="recent">الأحدث طلباً</option>
-          <option value="alpha">أبجدي أ-ي</option>
+          <option value="smart">ذكي</option>
+          <option value="frequent">الأكثر</option>
+          <option value="recent">الأحدث</option>
+          <option value="alpha">أ-ي</option>
         </select>
       </div>
       <div id="suggestionsManageBar" class="suggestions-manage-bar hidden" role="toolbar" aria-label="أدوات إدارة الاقتراحات">
-        <span id="suggestionsManageSelectedLabel" style="font-size:11.5px;font-weight:700;color:var(--text);">وضع الإدارة (اضغط تعديل ✎ أو حذف 🗑)</span>
+        <span id="suggestionsManageSelectedLabel" style="font-size:11.5px;font-weight:700;color:var(--text);">وضع الإدارة: اختر صنفاً أو استخدم «تعديل» / «حذف»</span>
         <div class="suggestions-manage-actions">
-          <button type="button" id="suggSelectAllBtn" onclick="selectAllVisibleSuggestions()" class="mini-action-btn" style="min-height:29px;padding:2px 8px;font-size:11px;">تحديد الكل</button>
-          <button type="button" id="suggBatchPinBtn" onclick="batchPinSelectedSuggestions()" class="mini-action-btn is-pin-active hidden" style="min-height:29px;padding:2px 8px;font-size:11px;">★ تثبيت</button>
-          <button type="button" id="suggBatchDeleteBtn" onclick="batchDeleteSelectedSuggestions()" class="mini-action-btn delete hidden" style="min-height:29px;padding:2px 8px;font-size:11px;">حذف المحدد</button>
-          <button type="button" id="suggRestoreDefaultsBtn" onclick="restoreMissingDefaultSuggestions()" class="mini-action-btn image" style="min-height:29px;padding:2px 8px;font-size:11px;" title="استعادة الأصناف الافتراضية المفقودة فقط">استعادة الافتراضية</button>
+          <button type="button" id="suggSelectAllBtn" onclick="selectAllVisibleSuggestions()" class="mini-action-btn" style="min-height:32px;padding:2px 9px;font-size:11px;">تحديد الكل</button>
+          <button type="button" id="suggBatchPinBtn" onclick="batchPinSelectedSuggestions()" class="mini-action-btn is-pin-active hidden" style="min-height:32px;padding:2px 9px;font-size:11px;">★ تثبيت</button>
+          <button type="button" id="suggBatchDeleteBtn" onclick="batchDeleteSelectedSuggestions()" class="mini-action-btn delete hidden" style="min-height:32px;padding:2px 9px;font-size:11px;">حذف المحدد</button>
+          <button type="button" id="suggRestoreDefaultsBtn" onclick="restoreMissingDefaultSuggestions()" class="mini-action-btn image" style="min-height:32px;padding:2px 9px;font-size:11px;" title="استعادة الأصناف الافتراضية المفقودة فقط">استعادة الافتراضية</button>
         </div>
       </div>
-      <div id="frequentBatchBar" class="frequent-batch-bar hidden">
-        <span class="frequent-batch-label">إضافة سريعة للمتكرر:</span>
-        <button type="button" id="addAllFrequentItemsBtn" onclick="batchAddFrequentItemsToNote()" class="btn-chip btn-chip-primary" style="min-height:30px;padding:2px 10px;font-size:11px;">
-          + إضافة المتكرر دفعة واحدة
+      <div id="frequentBatchBar" class="frequent-batch-bar hidden" style="padding:5px 10px;">
+        <span class="frequent-batch-label">أصنافك المتكررة غير مضافة:</span>
+        <button type="button" id="addAllFrequentItemsBtn" onclick="batchAddFrequentItemsToNote()" class="btn-chip btn-chip-primary" style="min-height:32px;padding:2px 11px;font-size:11.5px;">
+          + إضافتها كلها
         </button>
       </div>
-      <div id="suggestionsBoxGrid" class="suggestions-grid custom-scroll"></div>
+      <div id="suggestionsBoxGrid" class="suggestions-grid is-list-view custom-scroll"></div>
+      <div id="suggestionsSheetFooter" class="suggestions-sheet-footer">
+        <div class="suggestions-footer-meta">
+          <span id="suggestionsFooterCount" class="suggestions-footer-count">في الملاحظة: 0 صنف</span>
+          <span id="suggestionsFooterSub" class="suggestions-footer-sub">اضغط + للإضافة الفورية أو − للتعديل</span>
+        </div>
+        <button type="button" id="suggestionsDoneBtn" onclick="hideSuggestionsBox()" class="suggestions-done-btn">✓ تم</button>
+      </div>
     </div>
   </div>
 
@@ -7724,7 +8070,7 @@
     const ITEM_STATS_STORAGE_KEY = "thermal_80mm_item_stats_v1";
     const APP_SETTINGS_KEY = "smart_notes_app_settings_v1";
     const SMART_SEARCH_COLLAPSED_KEY = "smart_notes_search_collapsed_v1";
-    const SUGGESTIONS_VIEW_MODE_KEY = "smart_notes_sugg_view_mode_v1";
+    const SUGGESTIONS_VIEW_MODE_KEY = "smart_notes_sugg_view_mode_v2";
     const SUGGESTIONS_SORT_MODE_KEY = "smart_notes_sugg_sort_mode_v1";
     const REVISION_MAX_ITEMS = 10;
     const TRASH_MAX_ITEMS = 25;
@@ -7746,10 +8092,11 @@
     let activeInlineWordInputEl = null;
     let homeDashboardDirty = true;
     let suggestionsFilterMode = "all";
-    let suggestionsViewMode = "grid";
+    let suggestionsViewMode = "list";
     let suggestionsSortMode = "smart";
     let suggestionsQuickQty = 1;
-    let suggestionsMultiAdd = false;
+    let suggestionsMultiAdd = true;
+    const expandedSuggestionGroupKeys = new Set();
     let suggestionsSearchDebounceTimer = null;
     let itemStatsSaveTimer = null;
     let itemStatsLocalSaveTimer = null;
@@ -13200,12 +13547,70 @@
       bar.innerHTML = "";
     }
 
+    function expandInlineWordBarVariants(inputEl, group, side, index, backHandler) {
+      const bar = document.getElementById("inlineWordBar");
+      if (!bar || !inputEl || !group) return;
+      const activeMap = getActiveNoteItemQtyMap();
+      const sortedVars = [...group.variants].sort((a, b) => {
+        const stA = getItemStatsEntry(a);
+        const stB = getItemStatsEntry(b);
+        if (stB.count !== stA.count) return stB.count - stA.count;
+        return stB.lastUsedAt - stA.lastUsedAt;
+      });
+
+      bar.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      const backChip = document.createElement("button");
+      backChip.type = "button";
+      backChip.className = "word-chip is-back-chip";
+      backChip.textContent = "↩";
+      backChip.setAttribute("aria-label", "رجوع");
+      attachSwipeSafeChipTap(backChip, () => {
+        if (typeof backHandler === "function") backHandler();
+      });
+      frag.appendChild(backChip);
+
+      const titleHint = document.createElement("span");
+      titleHint.className = "inline-bar-hint";
+      titleHint.textContent = group.baseTitle;
+      frag.appendChild(titleHint);
+
+      sortedVars.forEach((fullVariant) => {
+        const lbl = getVariantLabel(group.baseTitle, fullVariant);
+        const inQty = activeMap.get(normalizeArabic(fullVariant)) || 0;
+        const vChip = document.createElement("button");
+        vChip.type = "button";
+        vChip.className = "word-chip" + (inQty > 0 ? " is-in-note" : "");
+        vChip.innerHTML = `<span>${escapeHtml(lbl)}</span>${inQty > 0 ? `<span class="chip-in-note-badge">✓ ${inQty}</span>` : ""}`;
+        attachSwipeSafeChipTap(vChip, () => {
+          activeTarget = { side, index, colType: "name" };
+          hideInlineWordBar();
+          applyNameToRow(fullVariant);
+        });
+        frag.appendChild(vChip);
+      });
+
+      bar.appendChild(frag);
+      bar.classList.remove("hidden");
+      positionInlineWordBar(inputEl, bar);
+    }
+
+    function appendInlineWordDismissChip(frag) {
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "word-chip is-dismiss-chip";
+      closeBtn.textContent = "✕";
+      closeBtn.setAttribute("aria-label", "إخفاء الاقتراحات");
+      attachSwipeSafeChipTap(closeBtn, () => hideInlineWordBar());
+      frag.appendChild(closeBtn);
+    }
+
     function showQuickPicksInlineBar(inputEl, side, index) {
       const bar = document.getElementById("inlineWordBar");
       if (!bar || !inputEl) return;
       const activeMap = getActiveNoteItemQtyMap();
-      let entries = getDynamicSuggestionEntries("", "all", "smart");
-      // قدّم الأصناف المثبتة أو الأكثر استخداماً غير المضافة أولاً
+      const entries = getDynamicSuggestionEntries("", "all", "smart");
       const missingOrPinned = entries.filter(e => e.meta.pinned || e.meta.inNoteQty === 0);
       const picks = (missingOrPinned.length >= 4 ? missingOrPinned : entries).slice(0, 8);
       if (picks.length === 0) {
@@ -13215,14 +13620,10 @@
 
       bar.innerHTML = "";
       const frag = document.createDocumentFragment();
-      const hint = document.createElement("span");
-      hint.className = "inline-bar-hint";
-      hint.textContent = "اقتراحات سريعة";
-      frag.appendChild(hint);
-
       picks.forEach(({ group, meta }) => {
-        frag.appendChild(buildInlineWordChip(group, meta, "", side, index, activeMap));
+        frag.appendChild(buildInlineWordChip(group, meta, "", side, index, activeMap, inputEl, () => showQuickPicksInlineBar(inputEl, side, index)));
       });
+      appendInlineWordDismissChip(frag);
       bar.appendChild(frag);
       bar.classList.remove("hidden");
       positionInlineWordBar(inputEl, bar);
@@ -13270,7 +13671,7 @@
       });
     }
 
-    function buildInlineWordChip(group, meta, rawQuery, side, index) {
+    function buildInlineWordChip(group, meta, rawQuery, side, index, activeMap, inputEl, backHandler) {
       const hasMultiple = group.variants.length > 1;
       const chip = document.createElement("button");
       chip.type = "button";
@@ -13282,18 +13683,19 @@
       const labelText = hasMultiple ? group.baseTitle : group.variants[0];
       const renderedText = rawQuery ? highlightSmartMatches(labelText, rawQuery) : escapeHtml(labelText);
       const pinBadge = meta.pinned ? `<span class="chip-pin-star">★</span>` : "";
-      const countBadge = hasMultiple ? `<span class="variant-pill-count">${group.variants.length}</span>` : "";
-      const prefQtyBadge = (meta.inNoteQty === 0 && meta.preferredQty > 1)
-        ? `<span class="sugg-mini-badge">${meta.preferredQty}×</span>`
-        : "";
+      const countBadge = hasMultiple ? `<span class="variant-pill-count">${group.variants.length} ▾</span>` : "";
       const inNoteBadge = meta.inNoteQty > 0 ? `<span class="chip-in-note-badge">✓ ${meta.inNoteQty}</span>` : "";
 
-      chip.innerHTML = `${pinBadge}<span>${renderedText}</span>${countBadge}${prefQtyBadge}${inNoteBadge}`;
+      chip.innerHTML = `${pinBadge}<span>${renderedText}</span>${countBadge}${inNoteBadge}`;
 
       attachSwipeSafeChipTap(chip, () => {
         activeTarget = { side, index, colType: "name" };
-        hideInlineWordBar();
-        handleGroupSelection(group);
+        if (hasMultiple && inputEl) {
+          expandInlineWordBarVariants(inputEl, group, side, index, backHandler);
+        } else {
+          hideInlineWordBar();
+          applyNameToRow(group.variants[0]);
+        }
       });
       return chip;
     }
@@ -13316,10 +13718,11 @@
         return;
       }
 
+      const activeMap = getActiveNoteItemQtyMap();
       bar.innerHTML = "";
       const frag = document.createDocumentFragment();
       entries.slice(0, 10).forEach(({ group, meta }) => {
-        frag.appendChild(buildInlineWordChip(group, meta, cleanText, side, index));
+        frag.appendChild(buildInlineWordChip(group, meta, cleanText, side, index, activeMap, inputEl, () => showInlineWordBar(inputEl, cleanText, side, index)));
       });
 
       if (canOfferQuickSave) {
@@ -13335,6 +13738,7 @@
         frag.appendChild(addChip);
       }
 
+      appendInlineWordDismissChip(frag);
       bar.appendChild(frag);
       bar.classList.remove("hidden");
       positionInlineWordBar(inputEl, bar);
@@ -13449,6 +13853,10 @@
         const btn = document.getElementById(`suggQty_${q}`);
         if (btn) btn.classList.toggle("is-active", suggestionsQuickQty === q);
       });
+      const boxEl = document.getElementById("suggestionsBoxBackdrop");
+      if (boxEl && !boxEl.classList.contains("hidden")) {
+        renderSuggestionsBoxGrid();
+      }
     }
 
     function toggleSuggestionsTargetSide() {
@@ -13459,6 +13867,7 @@
       if (label) {
         label.textContent = nextSide === "right" ? "الشق الأيمن ⇄" : "الشق الأيسر ⇄";
       }
+      updateSuggestionsSheetFooter();
       showToast(nextSide === "right" ? "الإضافة الآن في الشق الأيمن" : "الإضافة الآن في الشق الأيسر");
     }
 
@@ -13788,6 +14197,109 @@
       }
     }
 
+    function updateSuggestionsSheetFooter() {
+      const footer = document.getElementById("suggestionsSheetFooter");
+      const countEl = document.getElementById("suggestionsFooterCount");
+      const subEl = document.getElementById("suggestionsFooterSub");
+      const doneBtn = document.getElementById("suggestionsDoneBtn");
+      if (!footer) return;
+      const activeNote = getActiveNote();
+      if (manageMode) {
+        if (countEl) countEl.textContent = "وضع إدارة الاقتراحات";
+        if (subEl) subEl.textContent = "تعديل، حذف، أو تثبيت الأصناف المهمة";
+        if (doneBtn) {
+          doneBtn.textContent = "إنهاء الإدارة";
+          doneBtn.onclick = () => toggleManageMode();
+        }
+        return;
+      }
+      if (doneBtn) {
+        doneBtn.textContent = "✓ تم";
+        doneBtn.onclick = () => hideSuggestionsBox();
+      }
+      if (!activeNote) {
+        if (countEl) countEl.textContent = "لا توجد ملاحظة مفتوحة";
+        if (subEl) subEl.textContent = "اضغط على أي صنف لتعديله أو إضافته";
+        return;
+      }
+      const rightCount = (rightRows || []).filter(r => r && !isRowEmpty(r)).length;
+      const leftCount = (leftRows || []).filter(r => r && !isRowEmpty(r)).length;
+      const totalItems = rightCount + leftCount;
+      const sideLabel = activeTarget?.side === "left" ? "الأيسر" : "الأيمن";
+      if (countEl) countEl.textContent = `في الملاحظة: ${totalItems} صنف`;
+      if (subEl) subEl.textContent = `الإضافة في الشق ${sideLabel} • اضغط + أو − مباشرة`;
+    }
+
+    function adjustNoteItemQty(itemName, delta, preferredSide = null) {
+      if (!getActiveNote()) return;
+      const cleanName = String(itemName || "").trim().replace(/\s+/g, " ");
+      const step = parseInt(delta, 10) || 0;
+      if (!cleanName || step === 0) return;
+
+      const norm = normalizeArabic(cleanName);
+      let foundSide = null;
+      let foundIdx = -1;
+      for (const s of ["right", "left"]) {
+        const arr = s === "right" ? rightRows : leftRows;
+        const idx = arr.findIndex(r => r && r.name && normalizeArabic(r.name) === norm);
+        if (idx >= 0) {
+          foundSide = s;
+          foundIdx = idx;
+          break;
+        }
+      }
+
+      if (foundSide && foundIdx >= 0) {
+        const arr = foundSide === "right" ? rightRows : leftRows;
+        const curQty = Math.max(1, parseInt(normalizeDigits(arr[foundIdx].qty || "1"), 10) || 1);
+        const nextQty = curQty + step;
+        if (nextQty <= 0) {
+          const removedSnap = { side: foundSide, index: foundIdx, row: { ...arr[foundIdx] } };
+          arr.splice(foundIdx, 1);
+          ensureTrailingEmptyRow(foundSide);
+          markNoteDirty();
+          flushSaveActiveNote();
+          renderBothSides();
+          updateTotals();
+          const boxEl = document.getElementById("suggestionsBoxBackdrop");
+          if (boxEl && !boxEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+          showToast(`تم حذف «${cleanName}»`, "تراجع", () => {
+            const targetArr = removedSnap.side === "right" ? rightRows : leftRows;
+            targetArr.splice(Math.min(removedSnap.index, Math.max(0, targetArr.length - 1)), 0, removedSnap.row);
+            ensureTrailingEmptyRow(removedSnap.side);
+            markNoteDirty();
+            flushSaveActiveNote();
+            renderBothSides();
+            updateTotals();
+            const bEl = document.getElementById("suggestionsBoxBackdrop");
+            if (bEl && !bEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+          });
+          return;
+        }
+        arr[foundIdx].qty = String(nextQty);
+        arr[foundIdx].name = cleanName;
+        if (step > 0) rememberItem(cleanName, nextQty);
+        markNoteDirty();
+        flushSaveActiveNote();
+        renderBothSides();
+        updateTotals();
+        const boxEl = document.getElementById("suggestionsBoxBackdrop");
+        if (boxEl && !boxEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+        return;
+      }
+
+      if (step > 0) {
+        const targetSide = preferredSide || activeTarget?.side || "right";
+        insertItemIntoListWithMerge(targetSide, cleanName, step);
+        markNoteDirty();
+        flushSaveActiveNote();
+        renderBothSides();
+        updateTotals();
+        const boxEl = document.getElementById("suggestionsBoxBackdrop");
+        if (boxEl && !boxEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+      }
+    }
+
     function renderSuggestionsBoxGrid() {
       const grid = document.getElementById("suggestionsBoxGrid");
       const searchEl = document.getElementById("suggestionsSearchInput");
@@ -13796,6 +14308,7 @@
       const countBadge = document.getElementById("suggestionsVisibleCountBadge");
       if (!grid) return;
 
+      const savedScrollTop = grid.scrollTop || 0;
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
       grid.classList.toggle("is-list-view", suggestionsViewMode === "list");
@@ -13805,6 +14318,7 @@
       if (countBadge) countBadge.textContent = String(entries.length);
 
       updateSuggestionsManageBarUi(entries);
+      updateSuggestionsSheetFooter();
 
       if (freqBar) {
         const activeNote = getActiveNote();
@@ -13819,6 +14333,7 @@
       }
 
       const exactExists = Boolean(rawQuery) && getSavedItemsNormSet().has(normalizeArabic(rawQuery));
+      const activeMap = getActiveNoteItemQtyMap();
 
       grid.innerHTML = "";
       const innerGrid = document.createElement("div");
@@ -13837,11 +14352,11 @@
           quickCard.onclick = () => openSuggestionEditModal(null, rawQuery);
         } else {
           quickCard.innerHTML = `
-            <span>＋ إضافة وحفظ الصنف الجديد: «${escapeHtml(rawQuery)}»</span>
+            <span>＋ إضافة «${escapeHtml(rawQuery)}» وحفظه</span>
             <span class="pill-badge">${suggestionsQuickQty}×</span>
           `;
           quickCard.onclick = () => {
-            applyNameToRow(rawQuery, suggestionsQuickQty);
+            adjustNoteItemQty(rawQuery, suggestionsQuickQty);
             if (searchEl) searchEl.value = "";
             if (suggestionsMultiAdd) {
               renderSuggestionsBoxGrid();
@@ -13870,6 +14385,7 @@
         frag.appendChild(msg);
         innerGrid.appendChild(frag);
         grid.appendChild(innerGrid);
+        grid.scrollTop = 0;
         return;
       }
 
@@ -13914,70 +14430,112 @@
         titleGroup.appendChild(titleEl);
         topRow.appendChild(titleGroup);
 
-        const catBadge = document.createElement("span");
-        catBadge.className = "sugg-mini-badge is-cat";
-        catBadge.textContent = catLabel;
-        topRow.appendChild(catBadge);
+        if (manageMode || hasMultiple) {
+          const badge = document.createElement("span");
+          badge.className = hasMultiple && !manageMode ? "sugg-mini-badge is-variants-cnt" : "sugg-mini-badge is-cat";
+          badge.textContent = hasMultiple && !manageMode ? `${group.variants.length} أنواع` : catLabel;
+          topRow.appendChild(badge);
+        } else if (meta.inNoteQty > 0 && !isList) {
+          const nBadge = document.createElement("span");
+          nBadge.className = "sugg-mini-badge is-note";
+          nBadge.textContent = `✓ ${meta.inNoteQty}`;
+          topRow.appendChild(nBadge);
+        }
 
         contentWrap.appendChild(topRow);
 
-        if (hasMultiple) {
+        // سطر معلومات هادئ ومختصر بدون زحمة تواريخ
+        const subParts = [];
+        if (meta.pinned) subParts.push("★ مثبت");
+        if (isList && !manageMode && catLabel !== "أخرى") subParts.push(catLabel);
+        if (!manageMode && meta.totalUses >= 2 && meta.inNoteQty === 0) subParts.push(`تكرر ${meta.totalUses}×`);
+        if (!manageMode && meta.preferredQty > 1 && meta.inNoteQty === 0) subParts.push(`المعتاد ${meta.preferredQty}`);
+        if (subParts.length > 0 && (isList || manageMode || meta.pinned)) {
+          const subEl = document.createElement("div");
+          subEl.className = "sugg-card-sub";
+          subEl.textContent = subParts.join(" • ");
+          contentWrap.appendChild(subEl);
+        }
+
+        // عرض الأنواع كأزرار اختيار مباشرة بضغطة واحدة (بدون نافذة ثانية!)
+        if (hasMultiple && !manageMode && activeNote) {
           const variantsWrap = document.createElement("div");
           variantsWrap.className = "suggestion-variant-pills";
-          const maxShow = isList ? 6 : 3;
-          group.variants.slice(0, maxShow).forEach(v => {
+          const sortedVars = [...group.variants].sort((a, b) => {
+            const stA = getItemStatsEntry(a);
+            const stB = getItemStatsEntry(b);
+            if (stB.count !== stA.count) return stB.count - stA.count;
+            return stB.lastUsedAt - stA.lastUsedAt;
+          });
+          const isExpanded = expandedSuggestionGroupKeys.has(selKey);
+          const maxShow = isExpanded ? sortedVars.length : (isList ? 6 : 3);
+          sortedVars.slice(0, maxShow).forEach(fullVariant => {
+            const lbl = getVariantLabel(group.baseTitle, fullVariant);
+            const vQty = activeMap.get(normalizeArabic(fullVariant)) || 0;
+            const chipGroup = document.createElement("div");
+            chipGroup.className = "sugg-variant-chip-group" + (vQty > 0 ? " is-selected" : "");
+
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "sugg-variant-add-btn";
+            const lblHtml = rawQuery ? highlightSmartMatches(lbl, rawQuery) : escapeHtml(lbl);
+            addBtn.innerHTML = vQty > 0
+              ? `<span>${lblHtml}</span><span class="sugg-variant-qty-pill">${vQty}</span>`
+              : `<span>${lblHtml}</span><span style="color:var(--brand);font-weight:900;">+</span>`;
+            addBtn.onclick = (e) => {
+              e.stopPropagation();
+              adjustNoteItemQty(fullVariant, suggestionsQuickQty);
+              if (!suggestionsMultiAdd) hideSuggestionsBox();
+            };
+            chipGroup.appendChild(addBtn);
+
+            if (vQty > 0) {
+              const minusBtn = document.createElement("button");
+              minusBtn.type = "button";
+              minusBtn.className = "sugg-variant-minus-btn";
+              minusBtn.textContent = "−";
+              minusBtn.setAttribute("aria-label", `إنقاص ${lbl}`);
+              minusBtn.onclick = (e) => {
+                e.stopPropagation();
+                adjustNoteItemQty(fullVariant, -1);
+              };
+              chipGroup.appendChild(minusBtn);
+            }
+
+            variantsWrap.appendChild(chipGroup);
+          });
+          if (!isExpanded && sortedVars.length > maxShow) {
+            const moreBtn = document.createElement("button");
+            moreBtn.type = "button";
+            moreBtn.className = "sugg-variant-more-btn";
+            moreBtn.textContent = `+${sortedVars.length - maxShow} أخرى ▾`;
+            moreBtn.onclick = (e) => {
+              e.stopPropagation();
+              expandedSuggestionGroupKeys.add(selKey);
+              renderSuggestionsBoxGrid();
+            };
+            variantsWrap.appendChild(moreBtn);
+          }
+          contentWrap.appendChild(variantsWrap);
+        } else if (hasMultiple) {
+          const variantsWrap = document.createElement("div");
+          variantsWrap.className = "suggestion-variant-pills";
+          group.variants.slice(0, isList ? 6 : 3).forEach(v => {
             const lbl = getVariantLabel(group.baseTitle, v);
             const pill = document.createElement("span");
             pill.className = "suggestion-variant-pill";
             pill.innerHTML = rawQuery ? highlightSmartMatches(lbl, rawQuery) : escapeHtml(lbl);
             variantsWrap.appendChild(pill);
           });
-          if (group.variants.length > maxShow) {
+          if (group.variants.length > (isList ? 6 : 3)) {
             const morePill = document.createElement("span");
             morePill.className = "suggestion-variant-pill";
-            morePill.textContent = `+${group.variants.length - maxShow}`;
+            morePill.textContent = `+${group.variants.length - (isList ? 6 : 3)}`;
             variantsWrap.appendChild(morePill);
           }
           contentWrap.appendChild(variantsWrap);
         }
 
-        const lastDateStr = !manageMode && meta.latestUsedAt > 0 ? formatLastOrderShortDate(meta.latestUsedAt) : "";
-        const hasBottomMeta = meta.pinned || meta.inNoteQty > 0 || (meta.totalUses >= 2 && !manageMode) || meta.preferredQty > 1 || Boolean(lastDateStr);
-        if (hasBottomMeta) {
-          const metaRow = document.createElement("div");
-          metaRow.className = "suggestion-meta-row";
-
-          if (meta.pinned) {
-            const pBadge = document.createElement("span");
-            pBadge.className = "sugg-mini-badge is-pin";
-            pBadge.textContent = "★ مثبت";
-            metaRow.appendChild(pBadge);
-          }
-          if (meta.inNoteQty > 0) {
-            const nBadge = document.createElement("span");
-            nBadge.className = "sugg-mini-badge is-note";
-            nBadge.textContent = `✓ ${meta.inNoteQty}×`;
-            metaRow.appendChild(nBadge);
-          } else if (meta.totalUses >= 2 && !manageMode) {
-            const uBadge = document.createElement("span");
-            uBadge.className = "sugg-mini-badge";
-            uBadge.textContent = `${meta.totalUses}×`;
-            metaRow.appendChild(uBadge);
-          }
-          if (meta.preferredQty > 1) {
-            const qBadge = document.createElement("span");
-            qBadge.className = "sugg-mini-badge";
-            qBadge.textContent = `كمية ${meta.preferredQty}×`;
-            metaRow.appendChild(qBadge);
-          }
-          if (lastDateStr && !manageMode) {
-            const dBadge = document.createElement("span");
-            dBadge.className = "sugg-mini-badge";
-            dBadge.textContent = `آخر: ${lastDateStr}`;
-            metaRow.appendChild(dBadge);
-          }
-          contentWrap.appendChild(metaRow);
-        }
         card.appendChild(contentWrap);
 
         if (manageMode) {
@@ -14018,15 +14576,70 @@
           card.appendChild(actionsWrap);
 
           card.onclick = () => toggleSelectSuggestionGroup(selKey);
+        } else if (!hasMultiple && activeNote) {
+          // أداة تحكم مباشرة بالكمية (− / العدد / +) أو زر (+) للإضافة الفورية
+          const itemName = group.variants[0];
+          const curQty = activeMap.get(normalizeArabic(itemName)) || 0;
+          if (curQty > 0) {
+            const stepper = document.createElement("div");
+            stepper.className = "sugg-inline-stepper";
+
+            const minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.className = "sugg-stepper-btn";
+            minusBtn.textContent = "−";
+            minusBtn.setAttribute("aria-label", `إنقاص كمية ${itemName}`);
+            minusBtn.onclick = (e) => {
+              e.stopPropagation();
+              adjustNoteItemQty(itemName, -1);
+            };
+
+            const valEl = document.createElement("span");
+            valEl.className = "sugg-stepper-val";
+            valEl.textContent = String(curQty);
+
+            const plusBtn = document.createElement("button");
+            plusBtn.type = "button";
+            plusBtn.className = "sugg-stepper-btn";
+            plusBtn.textContent = "+";
+            plusBtn.setAttribute("aria-label", `زيادة كمية ${itemName}`);
+            plusBtn.onclick = (e) => {
+              e.stopPropagation();
+              adjustNoteItemQty(itemName, suggestionsQuickQty);
+            };
+
+            stepper.appendChild(minusBtn);
+            stepper.appendChild(valEl);
+            stepper.appendChild(plusBtn);
+            card.appendChild(stepper);
+          } else {
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "sugg-quick-add-btn" + (suggestionsQuickQty > 1 ? " is-multi-qty" : "");
+            addBtn.textContent = suggestionsQuickQty > 1 ? `+${suggestionsQuickQty}` : "+";
+            addBtn.setAttribute("aria-label", `إضافة ${itemName}`);
+            addBtn.onclick = (e) => {
+              e.stopPropagation();
+              adjustNoteItemQty(itemName, suggestionsQuickQty);
+              if (!suggestionsMultiAdd) hideSuggestionsBox();
+            };
+            card.appendChild(addBtn);
+          }
+
+          card.onclick = () => {
+            adjustNoteItemQty(itemName, suggestionsQuickQty);
+            if (!suggestionsMultiAdd) hideSuggestionsBox();
+          };
         } else {
           card.onclick = () => {
             if (!activeNote) {
               openSuggestionEditModal(group);
               return;
             }
-            const boxEl = document.getElementById("suggestionsBoxBackdrop");
-            const boxOpen = Boolean(boxEl && !boxEl.classList.contains("hidden"));
-            handleGroupSelection(group, boxOpen ? suggestionsQuickQty : null);
+            if (hasMultiple && !isExpandedCard(selKey)) {
+              expandedSuggestionGroupKeys.add(selKey);
+              renderSuggestionsBoxGrid();
+            }
           };
         }
 
@@ -14035,6 +14648,13 @@
 
       innerGrid.appendChild(frag);
       grid.appendChild(innerGrid);
+      if (savedScrollTop > 0 && grid.scrollHeight > grid.clientHeight) {
+        grid.scrollTop = Math.min(savedScrollTop, grid.scrollHeight - grid.clientHeight);
+      }
+    }
+
+    function isExpandedCard(selKey) {
+      return expandedSuggestionGroupKeys.has(selKey);
     }
 
     function openCreateSuggestionFromBox() {
@@ -14471,9 +15091,9 @@
       const overrideNum = qtyOverride !== null && qtyOverride !== undefined
         ? (parseInt(normalizeDigits(qtyOverride), 10) || 1)
         : null;
-      const addedQty = (typedQty > 0)
-        ? typedQty
-        : (overrideNum !== null ? overrideNum : 1);
+      const addedQty = overrideNum !== null
+        ? overrideNum
+        : (typedQty > 0 ? typedQty : 1);
 
       rememberItem(chosenName, addedQty);
 

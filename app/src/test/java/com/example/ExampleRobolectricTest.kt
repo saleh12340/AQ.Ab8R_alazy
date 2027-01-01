@@ -868,7 +868,10 @@ class ExampleRobolectricTest {
     val suppliersJs = context.assets.open("suppliers.js").bufferedReader().use { it.readText() }
     val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
 
-    assertTrue(swJs.contains("smart-notes-80mm-v1.0.28"))
+    assertTrue(
+      "Expected sw.js CACHE_VERSION >= 1.0.28",
+      Regex("smart-notes-80mm-v1\\.0\\.(2[89]|[3-9]\\d)").containsMatchIn(swJs),
+    )
 
     // Home Dashboard supplier balance bug fixed (currentBalance + formatSupplierMoney)
     assertTrue(html.contains("ledger.currentBalance"))
@@ -897,6 +900,49 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("vpHeight"))
     assertTrue(html.contains("edScroll.addEventListener(\"scroll\""))
     assertTrue(html.contains("max-height: 36%"))
+    assertFalse(html.contains("roundRect("))
+  }
+
+  @Test
+  fun `v1_0_29 suggestions bottom sheet, inline variants, quantity steppers, and multi-add default are wired`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
+    assertTrue(
+      "Expected versionCode >= 1119, got ${BuildConfig.VERSION_CODE}",
+      BuildConfig.VERSION_CODE >= 1119,
+    )
+
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
+    assertTrue(swJs.contains("smart-notes-80mm-v1.0.29"))
+
+    // Bottom sheet layout & sticky Done footer
+    assertTrue(html.contains("suggestions-sheet-backdrop"))
+    assertTrue(html.contains("suggestions-sheet"))
+    assertTrue(html.contains("suggestions-sheet-handle"))
+    assertTrue(html.contains("id=\"suggestionsSheetFooter\""))
+    assertTrue(html.contains("id=\"suggestionsDoneBtn\""))
+    assertTrue(html.contains("updateSuggestionsSheetFooter"))
+
+    // Clean list view & multi-add enabled by default
+    assertTrue(html.contains("let suggestionsViewMode = \"list\";"))
+    assertTrue(html.contains("let suggestionsMultiAdd = true;"))
+    assertTrue(html.contains("smart_notes_sugg_view_mode_v2"))
+
+    // Direct one-tap inline variant chips & inline +/- steppers
+    assertTrue(html.contains("function adjustNoteItemQty("))
+    assertTrue(html.contains("sugg-inline-stepper"))
+    assertTrue(html.contains("sugg-quick-add-btn"))
+    assertTrue(html.contains("sugg-variant-chip-group"))
+    assertTrue(html.contains("sugg-variant-add-btn"))
+    assertTrue(html.contains("sugg-variant-minus-btn"))
+    assertTrue(html.contains("savedScrollTop"))
+
+    // Inline word bar variant expansion & dismiss chip
+    assertTrue(html.contains("expandInlineWordBarVariants"))
+    assertTrue(html.contains("appendInlineWordDismissChip"))
+    assertTrue(html.contains("is-back-chip"))
+    assertTrue(html.contains("is-dismiss-chip"))
     assertFalse(html.contains("roundRect("))
   }
 }
