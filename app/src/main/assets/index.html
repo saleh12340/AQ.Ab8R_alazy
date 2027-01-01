@@ -3213,7 +3213,7 @@
     }
 
     body.keyboard-editing .view-top-pane {
-      max-height: 54%;
+      max-height: 36%;
     }
 
     .cell-nav-quick-tools {
@@ -7741,6 +7741,10 @@
     let savedItems = [];
     let itemUsageStats = {};
     let cachedSmartGroups = null;
+    let cachedSavedItemsNormSet = null;
+    let cachedMissingDefaultsCount = null;
+    let activeInlineWordInputEl = null;
+    let homeDashboardDirty = true;
     let suggestionsFilterMode = "all";
     let suggestionsViewMode = "grid";
     let suggestionsSortMode = "smart";
@@ -7748,6 +7752,7 @@
     let suggestionsMultiAdd = false;
     let suggestionsSearchDebounceTimer = null;
     let itemStatsSaveTimer = null;
+    let itemStatsLocalSaveTimer = null;
     const selectedSuggestionGroupKeys = new Set();
     let activeSuggestionEditDraft = null;
     let rightRows = [{ name: "", qty: "", checked: false }];
@@ -7803,6 +7808,20 @@
 
     function invalidateSmartGroupsCache() {
       cachedSmartGroups = null;
+      cachedSavedItemsNormSet = null;
+      cachedMissingDefaultsCount = null;
+    }
+
+    function getSavedItemsNormSet() {
+      if (!cachedSavedItemsNormSet) {
+        const set = new Set();
+        for (let i = 0; i < savedItems.length; i++) {
+          const n = normalizeArabic(savedItems[i]);
+          if (n) set.add(n);
+        }
+        cachedSavedItemsNormSet = set;
+      }
+      return cachedSavedItemsNormSet;
     }
 
     function getSmartGroupsCached() {
@@ -8572,7 +8591,7 @@
           if (warmNavInv && warmSnap.suppliersCount !== undefined) {
             warmNavInv.textContent = String(Number(warmSnap.suppliersCount) || 0);
           }
-          if (typeof renderHomeDashboard === "function") renderHomeDashboard();
+          if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
           const warmSupCount = String(Number(warmSnap.suppliersCount) || 0);
           const warmFiCount = String(Number(warmSnap.freeInvoicesCount) || 0);
           const warmInvCount = String(Number(warmSnap.invoicesCount) || 0);
@@ -8629,7 +8648,7 @@
       updateNotesCountBadges();
       updateSavedCountBadge();
       updateTrashCountBadge();
-      if (typeof renderHomeDashboard === "function") renderHomeDashboard();
+      if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
       historyRenderDirty = true;
       invoicesRenderDirty = true;
       saveWarmBootSnapshot();
@@ -8646,7 +8665,7 @@
               await ensureFreeInvoicesLoaded().catch(() => {});
             }
             if (typeof renderNotePhotosSection === "function") renderNotePhotosSection();
-            if (typeof renderHomeDashboard === "function") renderHomeDashboard();
+            if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
             if (currentView === "history") renderHistoryList();
             if (currentView === "invoices") {
               if (typeof renderInvoicesSectionView === "function") renderInvoicesSectionView();
@@ -8750,24 +8769,36 @@
     }
 
     function saveItemUsageStats(immediate = false) {
-      try {
-        localStorage.setItem(ITEM_STATS_STORAGE_KEY, JSON.stringify(itemUsageStats));
-      } catch (_) {}
+      const commitLocal = () => {
+        try {
+          localStorage.setItem(ITEM_STATS_STORAGE_KEY, JSON.stringify(itemUsageStats));
+        } catch (_) {}
+      };
       const commitIdb = () => {
         idbSetMeta("itemStats", itemUsageStats).catch(() => {});
       };
       if (immediate) {
+        if (itemStatsLocalSaveTimer) {
+          clearTimeout(itemStatsLocalSaveTimer);
+          itemStatsLocalSaveTimer = null;
+        }
         if (itemStatsSaveTimer) {
           clearTimeout(itemStatsSaveTimer);
           itemStatsSaveTimer = null;
         }
+        commitLocal();
         commitIdb();
       } else {
+        if (itemStatsLocalSaveTimer) clearTimeout(itemStatsLocalSaveTimer);
+        itemStatsLocalSaveTimer = setTimeout(() => {
+          itemStatsLocalSaveTimer = null;
+          commitLocal();
+        }, 200);
         if (itemStatsSaveTimer) clearTimeout(itemStatsSaveTimer);
         itemStatsSaveTimer = setTimeout(() => {
           itemStatsSaveTimer = null;
           commitIdb();
-        }, 400);
+        }, 450);
       }
     }
 
@@ -9818,7 +9849,15 @@
       el.classList.add("view-fade-in");
     }
 
+    function markHomeDashboardDirty() {
+      homeDashboardDirty = true;
+      if (currentView === "home") {
+        renderHomeDashboard();
+      }
+    }
+
     function renderHomeDashboard() {
+      homeDashboardDirty = false;
       const heroTitleEl = document.getElementById("homeHeroStoreTitle");
       if (heroTitleEl && typeof getEffectiveStoreName === "function") {
         const sName = getEffectiveStoreName();
@@ -9863,7 +9902,9 @@
       if (typeof computeSupplierLedgerData === "function") {
         supArr.forEach((s) => {
           try {
-            supNet += Number(computeSupplierLedgerData(s).balance) || 0;
+            const ledger = computeSupplierLedgerData(s);
+            const rawBal = ledger && ledger.currentBalance !== undefined ? ledger.currentBalance : 0;
+            supNet += Number(rawBal) || 0;
           } catch (_) {}
         });
       }
@@ -9872,11 +9913,11 @@
         supNetEl.classList.remove("is-credit", "is-debit");
         if (supNet > 0.001) {
           supNetEl.classList.add("is-credit");
-          const fmt = typeof formatSupplierAmount === "function" ? formatSupplierAmount(Math.abs(supNet)) : String(Math.round(Math.abs(supNet) * 100) / 100);
+          const fmt = typeof formatSupplierMoney === "function" ? formatSupplierMoney(Math.abs(supNet)) : String(Math.round(Math.abs(supNet) * 100) / 100);
           supNetEl.textContent = `له ${fmt}`;
         } else if (supNet < -0.001) {
           supNetEl.classList.add("is-debit");
-          const fmt = typeof formatSupplierAmount === "function" ? formatSupplierAmount(Math.abs(supNet)) : String(Math.round(Math.abs(supNet) * 100) / 100);
+          const fmt = typeof formatSupplierMoney === "function" ? formatSupplierMoney(Math.abs(supNet)) : String(Math.round(Math.abs(supNet) * 100) / 100);
           supNetEl.textContent = `عليه ${fmt}`;
         } else {
           supNetEl.textContent = "متزن (0)";
@@ -10022,6 +10063,10 @@
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
       }
+      const bar = document.getElementById("inlineWordBar");
+      if (bar && !bar.classList.contains("hidden") && activeInlineWordInputEl && typeof activeInlineWordInputEl.isConnected !== "undefined" && activeInlineWordInputEl.isConnected) {
+        positionInlineWordBar(activeInlineWordInputEl, bar);
+      }
       if (!appViewportStabilityBound) {
         appViewportStabilityBound = true;
         if (vv && typeof vv.addEventListener === "function") {
@@ -10034,6 +10079,18 @@
             window.scrollTo(0, 0);
           }
         }, { passive: true });
+        const edScroll = document.getElementById("editorMainScrollPane");
+        if (edScroll) {
+          edScroll.addEventListener("scroll", () => {
+            const wordBar = document.getElementById("inlineWordBar");
+            if (!wordBar || wordBar.classList.contains("hidden")) return;
+            if (activeInlineWordInputEl && activeInlineWordInputEl.isConnected) {
+              positionInlineWordBar(activeInlineWordInputEl, wordBar);
+            } else {
+              hideInlineWordBar();
+            }
+          }, { passive: true });
+        }
       }
     }
 
@@ -10290,19 +10347,13 @@
       return 0;
     }
 
-    function scoreTextSmartMatch(text, rawQuery) {
-      const normQuery = normalizeArabic(rawQuery);
-      if (!normQuery) return { matched: true, score: 1 };
-      const qTokens = tokenizeSmartArabic(rawQuery);
-      if (qTokens.length === 0) return { matched: true, score: 1 };
-
-      const fieldNorm = normalizeArabic(text);
-      const fieldTokens = tokenizeSmartArabic(text);
+    function scorePrecomputedSmartMatch(fieldNorm, fieldTokens, normQuery, qTokens) {
+      if (!normQuery || !qTokens || qTokens.length === 0) return { matched: true, score: 1 };
       if (!fieldNorm) return { matched: false, score: 0 };
 
       let totalScore = 0;
-      for (const qt of qTokens) {
-        const s = scoreSingleTokenMatch(qt, fieldNorm, fieldTokens);
+      for (let i = 0; i < qTokens.length; i++) {
+        const s = scoreSingleTokenMatch(qTokens[i], fieldNorm, fieldTokens);
         if (s <= 0) return { matched: false, score: 0 };
         totalScore += s;
       }
@@ -10312,6 +10363,16 @@
       else if (fieldNorm.includes(normQuery)) totalScore += 20;
 
       return { matched: true, score: totalScore };
+    }
+
+    function scoreTextSmartMatch(text, rawQuery) {
+      const normQuery = normalizeArabic(rawQuery);
+      if (!normQuery) return { matched: true, score: 1 };
+      const qTokens = tokenizeSmartArabic(rawQuery);
+      if (qTokens.length === 0) return { matched: true, score: 1 };
+      const fieldNorm = normalizeArabic(text);
+      const fieldTokens = tokenizeSmartArabic(text);
+      return scorePrecomputedSmartMatch(fieldNorm, fieldTokens, normQuery, qTokens);
     }
 
     function buildNoteSearchText(note) {
@@ -12745,9 +12806,31 @@
           }
         }
 
+        const baseTitle = extractCommonBaseTitle(combinedVariants);
+        const variantNorms = [];
+        const variantTokens = [];
+        const variantCats = new Set();
+        const normKeyList = [];
+        for (let vi = 0; vi < combinedVariants.length; vi++) {
+          const v = combinedVariants[vi];
+          const vn = normalizeArabic(v);
+          variantNorms.push(vn);
+          variantTokens.push(tokenizeSmartArabic(v));
+          if (vn) normKeyList.push(vn);
+          variantCats.add(classifyGroceryItemCategory(v));
+        }
+        const sortedKeys = normKeyList.slice().sort();
         mergedGroups.push({
-          baseTitle: extractCommonBaseTitle(combinedVariants),
-          variants: combinedVariants
+          baseTitle,
+          variants: combinedVariants,
+          _baseNorm: normalizeArabic(baseTitle),
+          _baseTokens: tokenizeSmartArabic(baseTitle),
+          _variantNorms: variantNorms,
+          _variantTokens: variantTokens,
+          _normKeys: normKeyList,
+          _cat: classifyGroceryItemCategory(combinedVariants[0]),
+          _variantCats: variantCats,
+          _selKey: sortedKeys.join("|")
         });
       }
 
@@ -12841,7 +12924,7 @@
       return map;
     }
 
-    function getGroupDynamicMeta(group, activeMap) {
+    function getGroupDynamicMeta(group, activeMap, nowTs = Date.now()) {
       let totalUses = 0;
       let latestUsedAt = 0;
       let pinned = false;
@@ -12849,16 +12932,22 @@
       let preferredQty = 1;
       let latestQtyTime = -1;
 
-      group.variants.forEach(v => {
-        const norm = normalizeArabic(v);
+      const normKeys = group && Array.isArray(group._normKeys)
+        ? group._normKeys
+        : (group && Array.isArray(group.variants) ? group.variants.map(normalizeArabic) : []);
+
+      for (let i = 0; i < normKeys.length; i++) {
+        const norm = normKeys[i];
+        if (!norm) continue;
         const st = itemUsageStats[norm];
         if (st) {
           totalUses += Number(st.count) || 0;
-          if ((Number(st.lastUsedAt) || 0) > latestUsedAt) {
-            latestUsedAt = Number(st.lastUsedAt) || 0;
+          const lastUsed = Number(st.lastUsedAt) || 0;
+          if (lastUsed > latestUsedAt) {
+            latestUsedAt = lastUsed;
           }
-          if ((Number(st.lastUsedAt) || 0) >= latestQtyTime) {
-            latestQtyTime = Number(st.lastUsedAt) || 0;
+          if (lastUsed >= latestQtyTime) {
+            latestQtyTime = lastUsed;
             preferredQty = Math.max(1, Number(st.lastQty) || 1);
           }
           if (st.pinned) pinned = true;
@@ -12866,9 +12955,9 @@
         if (activeMap && activeMap.has(norm)) {
           inNoteQty += activeMap.get(norm);
         }
-      });
+      }
 
-      const ageHours = latestUsedAt > 0 ? Math.max(0, (Date.now() - latestUsedAt) / 3600000) : 9999;
+      const ageHours = latestUsedAt > 0 ? Math.max(0, (nowTs - latestUsedAt) / 3600000) : 9999;
       const recencyBonus = latestUsedAt > 0 ? Math.max(0, 60 - Math.min(60, ageHours * 0.6)) : 0;
       const rankScore = (pinned ? 500 : 0) + Math.min(260, totalUses * 16) + recencyBonus;
       return { totalUses, latestUsedAt, pinned, inNoteQty, preferredQty, rankScore };
@@ -12914,6 +13003,7 @@
     }
 
     function getGroupSelectionKey(group) {
+      if (group && typeof group._selKey === "string") return group._selKey;
       return (group && Array.isArray(group.variants) ? group.variants : [])
         .map(v => normalizeArabic(v))
         .filter(Boolean)
@@ -12999,32 +13089,14 @@
       } else {
         appSettings.customCategoryRules = sanitizeCustomCategoryRules(cleaned);
       }
+      invalidateSmartGroupsCache();
       saveAppSettingsStorage();
     }
 
-    function getDynamicSuggestionEntries(rawQuery = "", filterMode = "all", sortMode = suggestionsSortMode) {
-      const cleanQuery = String(rawQuery || "").trim();
-      const activeMap = getActiveNoteItemQtyMap();
-      const allGroups = getSmartGroupsCached();
-
-      const enriched = allGroups.map((group, idx) => {
-        const meta = getGroupDynamicMeta(group, activeMap);
-        let matchScore = 1;
-        if (cleanQuery) {
-          const baseRes = scoreTextSmartMatch(group.baseTitle, cleanQuery);
-          let best = baseRes.matched ? baseRes.score : 0;
-          group.variants.forEach(v => {
-            const vr = scoreTextSmartMatch(v, cleanQuery);
-            if (vr.matched) best = Math.max(best, vr.score);
-          });
-          matchScore = best;
-        }
-        return { group, meta, matchScore, originalIdx: idx };
-      });
-
+    function filterAndSortSuggestionEntries(enriched, cleanQuery, filterMode = "all", sortMode = suggestionsSortMode) {
       let filtered = cleanQuery
         ? enriched.filter(e => e.matchScore > 0)
-        : enriched;
+        : enriched.slice();
 
       if (filterMode === "pinned") {
         filtered = filtered.filter(e => e.meta.pinned);
@@ -13036,7 +13108,9 @@
         const onlyUsed = filtered.filter(e => e.meta.totalUses > 0);
         if (onlyUsed.length > 0) filtered = onlyUsed;
       } else if (filterMode.startsWith("cat_")) {
-        filtered = filtered.filter(e => e.group.variants.some(v => classifyGroceryItemCategory(v) === filterMode));
+        filtered = filtered.filter(e => e.group._variantCats
+          ? e.group._variantCats.has(filterMode)
+          : e.group.variants.some(v => classifyGroceryItemCategory(v) === filterMode));
       }
 
       const activeSort = sortMode || "smart";
@@ -13064,6 +13138,45 @@
       return filtered;
     }
 
+    function buildEnrichedSuggestionEntries(rawQuery = "") {
+      const cleanQuery = String(rawQuery || "").trim();
+      const normQuery = cleanQuery ? normalizeArabic(cleanQuery) : "";
+      const qTokens = cleanQuery ? tokenizeSmartArabic(cleanQuery) : [];
+      const activeMap = getActiveNoteItemQtyMap();
+      const allGroups = getSmartGroupsCached();
+      const nowTs = Date.now();
+
+      const enriched = new Array(allGroups.length);
+      for (let idx = 0; idx < allGroups.length; idx++) {
+        const group = allGroups[idx];
+        const meta = getGroupDynamicMeta(group, activeMap, nowTs);
+        let matchScore = 1;
+        if (cleanQuery) {
+          const baseRes = group._baseNorm !== undefined
+            ? scorePrecomputedSmartMatch(group._baseNorm, group._baseTokens, normQuery, qTokens)
+            : scoreTextSmartMatch(group.baseTitle, cleanQuery);
+          let best = baseRes.matched ? baseRes.score : 0;
+          const vNorms = group._variantNorms;
+          const vTokens = group._variantTokens;
+          for (let vi = 0; vi < group.variants.length; vi++) {
+            const vr = (vNorms && vTokens)
+              ? scorePrecomputedSmartMatch(vNorms[vi], vTokens[vi], normQuery, qTokens)
+              : scoreTextSmartMatch(group.variants[vi], cleanQuery);
+            if (vr.matched && vr.score > best) best = vr.score;
+          }
+          matchScore = best;
+        }
+        enriched[idx] = { group, meta, matchScore, originalIdx: idx };
+      }
+      return enriched;
+    }
+
+    function getDynamicSuggestionEntries(rawQuery = "", filterMode = "all", sortMode = suggestionsSortMode) {
+      const cleanQuery = String(rawQuery || "").trim();
+      const enriched = buildEnrichedSuggestionEntries(cleanQuery);
+      return filterAndSortSuggestionEntries(enriched, cleanQuery, filterMode, sortMode);
+    }
+
     function toggleGroupPinned(group) {
       if (!group || !Array.isArray(group.variants) || group.variants.length === 0) return;
       const activeMap = getActiveNoteItemQtyMap();
@@ -13080,6 +13193,7 @@
     }
 
     function hideInlineWordBar() {
+      activeInlineWordInputEl = null;
       const bar = document.getElementById("inlineWordBar");
       if (!bar) return;
       bar.classList.add("hidden");
@@ -13194,7 +13308,7 @@
       }
 
       const entries = getDynamicSuggestionEntries(cleanText, "all", "smart");
-      const exactExists = savedItems.some(it => normalizeArabic(it) === normalizeArabic(cleanText));
+      const exactExists = getSavedItemsNormSet().has(normalizeArabic(cleanText));
       const canOfferQuickSave = cleanText.length >= 2 && !exactExists;
 
       if (entries.length === 0 && !canOfferQuickSave) {
@@ -13227,13 +13341,37 @@
     }
 
     function positionInlineWordBar(inputEl, bar) {
+      if (!inputEl || !bar) return;
+      activeInlineWordInputEl = inputEl;
+      const vv = window.visualViewport;
+      const vpTop = vv && Number(vv.offsetTop) > 0 ? vv.offsetTop : 0;
+      const vpHeight = vv && Number(vv.height) > 0
+        ? vv.height
+        : (window.innerHeight || document.documentElement.clientHeight || 640);
+      const vpWidth = vv && Number(vv.width) > 0
+        ? vv.width
+        : (window.innerWidth || document.documentElement.clientWidth || 360);
+      const headerEl = document.querySelector(".app-header");
+      const navEl = document.querySelector(".bottom-nav");
+      const cellBarEl = document.getElementById("cellNavBar");
+      const topLimit = vpTop + (headerEl ? headerEl.getBoundingClientRect().height : 46) + 2;
+      const navH = navEl && navEl.offsetParent !== null ? navEl.getBoundingClientRect().height : 0;
+      const cellBarH = cellBarEl && !cellBarEl.classList.contains("hidden") ? cellBarEl.getBoundingClientRect().height : 0;
+      const bottomLimit = vpTop + vpHeight - Math.max(8, navH + cellBarH + 6);
+
       const rect = inputEl.getBoundingClientRect();
+      if (rect.bottom < topLimit || rect.top > bottomLimit) {
+        bar.style.visibility = "hidden";
+        return;
+      }
+      bar.style.visibility = "visible";
       const barRect = bar.getBoundingClientRect();
       let top = rect.bottom + 5;
-      if (top + barRect.height > window.innerHeight - 54) {
-        top = Math.max(52, rect.top - barRect.height - 5);
+      if (top + barRect.height > bottomLimit) {
+        top = Math.max(topLimit, rect.top - barRect.height - 5);
       }
-      const left = Math.max(6, Math.min(rect.left, window.innerWidth - barRect.width - 6));
+      top = Math.max(topLimit, Math.min(top, Math.max(topLimit, bottomLimit - barRect.height)));
+      const left = Math.max(6, Math.min(rect.left, vpWidth - barRect.width - 6));
       bar.style.top = `${Math.round(top)}px`;
       bar.style.left = `${Math.round(left)}px`;
     }
@@ -13257,7 +13395,7 @@
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (!rawQuery) return;
       const entries = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
-      const exactExists = savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
+      const exactExists = getSavedItemsNormSet().has(normalizeArabic(rawQuery));
 
       if (manageMode) {
         if (!exactExists) {
@@ -13468,8 +13606,14 @@
     }
 
     function getMissingDefaultSuggestionsCount() {
-      const existingNorms = new Set(savedItems.map(normalizeArabic).filter(Boolean));
-      return DEFAULT_SAVED_ITEMS.filter(d => !existingNorms.has(normalizeArabic(d))).length;
+      if (cachedMissingDefaultsCount !== null) return cachedMissingDefaultsCount;
+      const existingNorms = getSavedItemsNormSet();
+      let missing = 0;
+      for (let i = 0; i < DEFAULT_SAVED_ITEMS.length; i++) {
+        if (!existingNorms.has(normalizeArabic(DEFAULT_SAVED_ITEMS[i]))) missing++;
+      }
+      cachedMissingDefaultsCount = missing;
+      return missing;
     }
 
     function restoreMissingDefaultSuggestions() {
@@ -13656,20 +13800,25 @@
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
       grid.classList.toggle("is-list-view", suggestionsViewMode === "list");
 
-      const entries = getDynamicSuggestionEntries(rawQuery, suggestionsFilterMode);
+      const enrichedAll = buildEnrichedSuggestionEntries(rawQuery);
+      const entries = filterAndSortSuggestionEntries(enrichedAll, rawQuery, suggestionsFilterMode, suggestionsSortMode);
       if (countBadge) countBadge.textContent = String(entries.length);
 
       updateSuggestionsManageBarUi(entries);
 
       if (freqBar) {
         const activeNote = getActiveNote();
-        const missingFreqCount = (!manageMode && activeNote)
-          ? getDynamicSuggestionEntries("", "frequent", "frequent").filter(e => e.meta.totalUses >= 2 && e.meta.inNoteQty === 0).length
-          : 0;
+        let missingFreqCount = 0;
+        if (!manageMode && activeNote) {
+          for (let i = 0; i < enrichedAll.length; i++) {
+            const m = enrichedAll[i].meta;
+            if (m.totalUses >= 2 && m.inNoteQty === 0) missingFreqCount++;
+          }
+        }
         freqBar.classList.toggle("hidden", missingFreqCount === 0);
       }
 
-      const exactExists = rawQuery && savedItems.some(it => normalizeArabic(it) === normalizeArabic(rawQuery));
+      const exactExists = Boolean(rawQuery) && getSavedItemsNormSet().has(normalizeArabic(rawQuery));
 
       grid.innerHTML = "";
       const innerGrid = document.createElement("div");
@@ -13740,7 +13889,7 @@
         if (isSelected) cardClasses.push("is-selected-card");
         card.className = cardClasses.join(" ");
 
-        const cat = classifyGroceryItemCategory(group.variants[0]);
+        const cat = group._cat || classifyGroceryItemCategory(group.variants[0]);
         const catLabel = getCategoryShortLabel(cat);
         const displayTitle = hasMultiple ? group.baseTitle : group.variants[0];
         const titleHtml = rawQuery ? highlightSmartMatches(displayTitle, rawQuery) : escapeHtml(displayTitle);
@@ -13875,7 +14024,8 @@
               openSuggestionEditModal(group);
               return;
             }
-            const boxOpen = !document.getElementById("suggestionsBoxBackdrop").classList.contains("hidden");
+            const boxEl = document.getElementById("suggestionsBoxBackdrop");
+            const boxOpen = Boolean(boxEl && !boxEl.classList.contains("hidden"));
             handleGroupSelection(group, boxOpen ? suggestionsQuickQty : null);
           };
         }
@@ -16240,8 +16390,8 @@
           else if (typeof renderInvoicesGallery === "function") renderInvoicesGallery();
           invoicesRenderDirty = false;
         }
-        if (typeof renderHomeDashboard === "function") {
-          renderHomeDashboard();
+        if (typeof markHomeDashboardDirty === "function") {
+          markHomeDashboardDirty();
         }
         closeBackupModal();
         showToast(`تمت استعادة ${finalNotes.length} ملاحظة و${finalInvoices.length} فاتورة و${finalSuppliers.length} مورد و${finalFreeInvoices.length} فاتورة حرة بنجاح`);

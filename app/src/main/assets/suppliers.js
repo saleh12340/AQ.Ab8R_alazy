@@ -425,7 +425,9 @@ function updateSuppliersCountBadges() {
   if (galTabBadge && typeof allInvoices !== "undefined") {
     galTabBadge.textContent = String(allInvoices.length);
   }
-  if (typeof renderHomeDashboard === "function") {
+  if (typeof markHomeDashboardDirty === "function") {
+    markHomeDashboardDirty();
+  } else if (typeof renderHomeDashboard === "function") {
     renderHomeDashboard();
   }
 }
@@ -1657,7 +1659,12 @@ async function saveSupplierInlineEntry() {
     const savedScrollTop = scrollPane ? scrollPane.scrollTop : 0;
     resetSupplierInlineForm(false);
     await saveSupplierAccountsToStorage(true);
-    renderInvoicesSectionView();
+    if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
+    if (typeof invoicesSectionTab !== "undefined" && invoicesSectionTab === "accounts" && supplierSubView === "ledger") {
+      renderSupplierLedger();
+    } else {
+      renderInvoicesSectionView();
+    }
     if (scrollPane && savedScrollTop > 0) {
       scrollPane.scrollTop = savedScrollTop;
     }
@@ -1696,14 +1703,24 @@ function deleteActiveEditingSupplierTx() {
       sup.updatedAt = Date.now();
       resetSupplierInlineForm(false);
       await saveSupplierAccountsToStorage(true);
-      renderInvoicesSectionView();
+      if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
+      if (typeof invoicesSectionTab !== "undefined" && invoicesSectionTab === "accounts" && supplierSubView === "ledger") {
+        renderSupplierLedger();
+      } else {
+        renderInvoicesSectionView();
+      }
       showToast("تم حذف العملية", "تراجع", async () => {
         const targetSup = supplierAccounts.find((s) => s.id === sup.id);
         if (!targetSup) return;
         targetSup.transactions.push(normalizeSupplierTransaction(snapshot));
         targetSup.updatedAt = Date.now();
         await saveSupplierAccountsToStorage(true);
-        renderInvoicesSectionView();
+        if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
+        if (typeof invoicesSectionTab !== "undefined" && invoicesSectionTab === "accounts" && supplierSubView === "ledger") {
+          renderSupplierLedger();
+        } else {
+          renderInvoicesSectionView();
+        }
       });
     }
   });

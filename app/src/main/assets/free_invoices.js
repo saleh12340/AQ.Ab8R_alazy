@@ -267,7 +267,9 @@ function updateFreeInvoicesCountBadges() {
   if (tabBadge) {
     tabBadge.textContent = String(freeInvoices.length);
   }
-  if (typeof renderHomeDashboard === "function") {
+  if (typeof markHomeDashboardDirty === "function") {
+    markHomeDashboardDirty();
+  } else if (typeof renderHomeDashboard === "function") {
     renderHomeDashboard();
   }
 }

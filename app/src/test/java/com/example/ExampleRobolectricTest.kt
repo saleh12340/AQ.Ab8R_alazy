@@ -799,7 +799,10 @@ class ExampleRobolectricTest {
     val invoicesJs = context.assets.open("invoices.js").bufferedReader().use { it.readText() }
     val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
 
-    assertTrue(swJs.contains("smart-notes-80mm-v1.0.27"))
+    assertTrue(
+      "Expected sw.js CACHE_VERSION >= 1.0.27",
+      Regex("smart-notes-80mm-v1\\.0\\.(2[7-9]|[3-9]\\d)").containsMatchIn(swJs),
+    )
 
     // 4-region independent scroll shell & visual viewport stability
     assertTrue(html.contains("app-view-shell"))
@@ -849,6 +852,52 @@ class ExampleRobolectricTest {
 
     assertTrue(invoicesJs.contains("getViewScrollContainer"))
     assertFalse(invoicesJs.contains("roundRect("))
+  }
+
+  @Test
+  fun `v1_0_28 home balance fix, suggestions caching, keyboard-safe bar, and dirty-guarded renders are wired`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
+    assertTrue(
+      "Expected versionCode >= 1118, got ${BuildConfig.VERSION_CODE}",
+      BuildConfig.VERSION_CODE >= 1118,
+    )
+
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val freeInvJs = context.assets.open("free_invoices.js").bufferedReader().use { it.readText() }
+    val suppliersJs = context.assets.open("suppliers.js").bufferedReader().use { it.readText() }
+    val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
+
+    assertTrue(swJs.contains("smart-notes-80mm-v1.0.28"))
+
+    // Home Dashboard supplier balance bug fixed (currentBalance + formatSupplierMoney)
+    assertTrue(html.contains("ledger.currentBalance"))
+    assertTrue(html.contains("formatSupplierMoney(Math.abs(supNet))"))
+    assertFalse("Old undefined computeSupplierLedgerData(s).balance must be gone", html.contains("computeSupplierLedgerData(s).balance"))
+    assertFalse("Old undefined formatSupplierAmount must be gone", html.contains("formatSupplierAmount("))
+
+    // Dirty-guarded Home Dashboard refresh
+    assertTrue(html.contains("function markHomeDashboardDirty()"))
+    assertTrue(html.contains("homeDashboardDirty"))
+    assertTrue(freeInvJs.contains("markHomeDashboardDirty"))
+    assertTrue(suppliersJs.contains("markHomeDashboardDirty"))
+
+    // Suggestions engine precomputed index & single-pass rendering
+    assertTrue(html.contains("getSavedItemsNormSet"))
+    assertTrue(html.contains("cachedMissingDefaultsCount"))
+    assertTrue(html.contains("scorePrecomputedSmartMatch"))
+    assertTrue(html.contains("buildEnrichedSuggestionEntries"))
+    assertTrue(html.contains("filterAndSortSuggestionEntries"))
+    assertTrue(html.contains("_normKeys"))
+    assertTrue(html.contains("_variantCats"))
+    assertTrue(html.contains("_selKey"))
+
+    // Keyboard-safe inlineWordBar using visualViewport & scroll-sync
+    assertTrue(html.contains("activeInlineWordInputEl"))
+    assertTrue(html.contains("vpHeight"))
+    assertTrue(html.contains("edScroll.addEventListener(\"scroll\""))
+    assertTrue(html.contains("max-height: 36%"))
+    assertFalse(html.contains("roundRect("))
   }
 }
 
