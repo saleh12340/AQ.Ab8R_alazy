@@ -510,6 +510,9 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
                 offscreenPreRaster = true
               }
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+              setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+            }
 
             val bridge =
               AndroidAppBridge(
@@ -780,8 +783,8 @@ fun WrappedNotesAppScreen(onExitRequested: () -> Unit) {
 
     AnimatedVisibility(
       visible = !isPageReady && !hasPageError,
-      enter = fadeIn(animationSpec = tween(80)),
-      exit = fadeOut(animationSpec = tween(120)),
+      enter = fadeIn(animationSpec = tween(50)),
+      exit = fadeOut(animationSpec = tween(80)),
     ) {
       Box(
         modifier =

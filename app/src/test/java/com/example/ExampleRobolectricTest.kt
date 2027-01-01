@@ -914,7 +914,10 @@ class ExampleRobolectricTest {
 
     val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
     val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
-    assertTrue(swJs.contains("smart-notes-80mm-v1.0.29"))
+    assertTrue(
+      "Expected SW cache version >= 1.0.29",
+      Regex("smart-notes-80mm-v1\\.0\\.(29|[3-9]\\d)").containsMatchIn(swJs),
+    )
 
     // Bottom sheet layout & sticky Done footer
     assertTrue(html.contains("suggestions-sheet-backdrop"))
@@ -945,6 +948,56 @@ class ExampleRobolectricTest {
     assertTrue(html.contains("is-dismiss-chip"))
     assertFalse(html.contains("roundRect("))
   }
+
+  @Test
+  fun `v1_0_30 deduplicated vertical steady suggestions and faster startup are wired`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertEquals("com.aistudio.smartnotes80mm.qrxmzk", context.packageName)
+    assertTrue(
+      "Expected versionCode >= 1120, got ${BuildConfig.VERSION_CODE}",
+      BuildConfig.VERSION_CODE >= 1120,
+    )
+
+    val html = context.assets.open("index.html").bufferedReader().use { it.readText() }
+    val swJs = context.assets.open("sw.js").bufferedReader().use { it.readText() }
+    assertTrue(swJs.contains("smart-notes-80mm-v1.0.30"))
+
+    // Strict deduplication & Arabic tatweel/zero-width normalization
+    assertTrue(html.contains("function dedupeSavedItemsList("))
+    assertTrue(html.contains("\\u0640"))
+    assertTrue(html.contains("finalByTitle"))
+    assertTrue(html.contains("seenRenderKeys"))
+
+    // Vertical steady inline word bar without bounce/slide animations
+    val inlineBarCss = Regex("\\.inline-word-bar\\s*\\{[^}]*\\}").find(html)?.value ?: ""
+    assertTrue(
+      "Expected vertical flex-direction: column on .inline-word-bar",
+      inlineBarCss.contains("flex-direction: column"),
+    )
+    assertTrue(inlineBarCss.contains("overflow-anchor: none"))
+    assertFalse(inlineBarCss.contains("inlineBarPopIn"))
+    assertFalse(html.contains("animation: sheetSlideUp"))
+    assertTrue(html.contains("bar.dataset.renderSig"))
+
+    // In-place qty sync without clearing grid DOM
+    assertTrue(html.contains("function syncSuggestionItemQtyInPlace("))
+    assertTrue(html.contains("data-sugg-single-norm") || html.contains("dataset.suggSingleNorm"))
+    assertTrue(html.contains("data-sugg-variant-norm") || html.contains("dataset.suggVariantNorm"))
+    assertTrue(html.contains("overflow-anchor: none;"))
+    assertTrue(html.contains("is-grid-view"))
+
+    // Faster startup: deferred secondary JS scripts & plain inline script tag for CI
+    assertTrue(html.contains("<script defer src=\"./invoices.js\"></script>"))
+    assertTrue(html.contains("<script defer src=\"./suppliers.js\"></script>"))
+    assertTrue(html.contains("<script defer src=\"./free_invoices.js\"></script>"))
+    assertTrue(html.contains("  <script>\n    \"use strict\";"))
+
+    // Keyboard avoidance: suggestions never appear behind the open keyboard
+    assertTrue(html.contains("--app-vv-top"))
+    assertTrue(html.contains("body.keyboard-editing .suggestions-sheet-backdrop .suggestions-sheet"))
+    assertTrue(html.contains("const clampedMaxH = Math.floor(Math.min(220, availSpace));"))
+    assertTrue(html.contains("if (availSpace < 64)"))
+    assertTrue(html.contains("activeEl.id !== \"suggestionsSearchInput\""))
+    assertFalse(html.contains("roundRect("))
+  }
 }
-
-

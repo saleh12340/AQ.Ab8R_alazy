@@ -1020,54 +1020,67 @@
       z-index: 45;
       background: rgba(255, 255, 255, 0.99);
       border: 1.5px solid var(--brand);
-      border-radius: 14px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
-      padding: 6px 7px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+      padding: 5px;
       display: flex;
-      align-items: center;
-      gap: 6px;
-      max-width: min(96vw, 520px);
-      overflow-x: auto;
-      overflow-y: hidden;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      width: min(88vw, 310px);
+      max-width: min(92vw, 340px);
+      max-height: min(220px, 36dvh);
+      overflow-x: hidden;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      white-space: nowrap;
+      overscroll-behavior: contain;
+      overflow-anchor: none;
+      contain: layout style;
       direction: rtl;
-      animation: inlineBarPopIn 0.13s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: none;
     }
 
     .inline-word-bar::-webkit-scrollbar {
-      display: none;
+      width: 4px;
+    }
+
+    .inline-word-bar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
     }
 
     .inline-bar-hint {
-      font-size: 10.5px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       color: var(--brand-dark);
       background: var(--brand-soft);
       border: 1px solid var(--brand-border);
-      border-radius: 999px;
-      padding: 4px 8px;
+      border-radius: 8px;
+      padding: 5px 9px;
       flex-shrink: 0;
+      text-align: right;
     }
 
     .word-chip {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 5px;
-      min-height: 36px;
-      padding: 4px 12px;
-      border-radius: 999px;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 11px;
+      border-radius: 9px;
       font-size: 13.5px;
       font-weight: 700;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #e2e8f0;
       background: #f8fafc;
       color: #0f172a;
       cursor: pointer;
       flex-shrink: 0;
-      scroll-snap-align: start;
-      transition: transform 0.11s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      text-align: right;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      transition: background-color 0.08s ease, border-color 0.08s ease, color 0.08s ease;
     }
 
     .word-chip:hover,
@@ -1075,10 +1088,6 @@
       background: #ecfdf5;
       border-color: #0d7a5f;
       color: #0d7a5f;
-    }
-
-    .word-chip:active {
-      transform: scale(0.95);
     }
 
     .word-chip.has-variants {
@@ -1096,23 +1105,26 @@
       background: #f0fdfa;
       border: 1.5px dashed #0d7a5f;
       color: #0d7a5f;
+      justify-content: center;
     }
 
     .word-chip.is-back-chip {
       background: #eef2ff;
       border-color: #93c5fd;
       color: #1e40af;
+      justify-content: center;
+      min-height: 36px;
       padding: 4px 10px;
     }
 
     .word-chip.is-dismiss-chip {
-      min-width: 34px;
-      min-height: 34px;
-      padding: 0 8px;
+      min-height: 36px;
+      padding: 4px 10px;
       justify-content: center;
       background: #f1f5f9;
       border-color: #cbd5e1;
       color: #475569;
+      font-size: 12.5px;
     }
 
     .word-chip .chip-pin-star {
@@ -1160,7 +1172,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: modalBoxPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: none;
     }
 
     .box-header {
@@ -1209,19 +1221,18 @@
       border: 1px solid var(--brand-border);
       background: var(--brand-soft);
       color: var(--brand-dark);
-      transition: transform 0.12s ease, background-color 0.12s ease;
+      transition: background-color 0.08s ease;
     }
 
     .box-side-toggle:active {
-      transform: scale(0.95);
-    }
-
-    @keyframes sheetSlideUp {
-      from { opacity: 0; transform: translateY(28px); }
-      to { opacity: 1; transform: translateY(0); }
+      background: var(--brand-border);
     }
 
     .suggestions-sheet-backdrop {
+      top: var(--app-vv-top, 0px);
+      bottom: auto;
+      height: var(--app-vvh, 100dvh);
+      max-height: var(--app-vvh, 100dvh);
       align-items: flex-end;
       justify-content: center;
       padding: 0;
@@ -1237,7 +1248,8 @@
       border-top: 2.5px solid var(--brand);
       border-radius: 20px 20px 0 0;
       box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.24);
-      animation: sheetSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: none;
+      contain: layout style;
     }
 
     @media (min-width: 720px) {
@@ -1308,11 +1320,11 @@
       gap: 6px;
       flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(13, 122, 95, 0.28);
-      transition: transform 0.1s ease, background-color 0.14s ease;
+      transition: background-color 0.08s ease;
     }
 
     .suggestions-done-btn:active {
-      transform: scale(0.96);
+      background: var(--brand-dark);
     }
 
     .suggestions-filter-bar,
@@ -1391,11 +1403,12 @@
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.11s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      transition: background-color 0.08s ease, border-color 0.08s ease, color 0.08s ease;
     }
 
     .sugg-pill-btn:active {
-      transform: scale(0.95);
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
     }
 
     .sugg-pill-btn.is-active {
@@ -1416,11 +1429,12 @@
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.11s ease, background-color 0.14s ease, border-color 0.14s ease;
+      transition: background-color 0.08s ease, border-color 0.08s ease;
     }
 
     .qty-quick-btn:active {
-      transform: scale(0.94);
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
     }
 
     .qty-quick-btn.is-active {
@@ -1432,7 +1446,12 @@
     .suggestions-grid {
       padding: 8px 10px 14px;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      overflow-anchor: none;
+      scrollbar-gutter: stable;
+      contain: layout style;
       flex: 1 1 auto;
       min-height: 0;
       display: block;
@@ -1441,28 +1460,33 @@
 
     .suggestions-grid-inner {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
       align-items: stretch;
       width: 100%;
     }
 
+    .suggestions-grid.is-grid-view .suggestions-grid-inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
     @media (min-width: 560px) {
-      .suggestions-grid-inner {
+      .suggestions-grid.is-grid-view .suggestions-grid-inner {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
     .suggestions-grid.is-list-view .suggestions-grid-inner {
       grid-template-columns: minmax(0, 1fr);
-      gap: 7px;
+      gap: 6px;
     }
 
     .suggestion-card {
       position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 10px 11px;
       cursor: pointer;
       display: flex;
@@ -1477,12 +1501,15 @@
       overflow: visible;
       overflow-wrap: anywhere;
       word-break: break-word;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-      transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      overflow-anchor: none;
+      contain: layout style;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.08s ease, background-color 0.08s ease;
     }
 
     .suggestion-card:active {
-      transform: scale(0.985);
+      background: #f8fafc;
+      border-color: var(--brand-border);
     }
 
     .suggestion-card.is-list-row {
@@ -1590,11 +1617,10 @@
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.14s ease, color 0.14s ease;
+      transition: background-color 0.08s ease, color 0.08s ease;
     }
 
     .sugg-quick-add-btn:active {
-      transform: scale(0.92);
       background: var(--brand);
       color: #ffffff;
     }
@@ -1611,7 +1637,7 @@
       padding: 2px;
       gap: 2px;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(13, 122, 95, 0.22);
+      box-shadow: 0 2px 6px rgba(13, 122, 95, 0.2);
     }
 
     .sugg-stepper-btn {
@@ -1628,11 +1654,10 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.12s ease, transform 0.08s ease;
+      transition: background-color 0.08s ease;
     }
 
     .sugg-stepper-btn:active {
-      transform: scale(0.9);
       background: rgba(255, 255, 255, 0.34);
     }
 
@@ -1695,12 +1720,11 @@
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      transition: background-color 0.12s ease, transform 0.08s ease;
+      transition: background-color 0.08s ease;
     }
 
     .sugg-variant-add-btn:active {
-      transform: scale(0.95);
-      background: rgba(13, 122, 95, 0.12);
+      background: rgba(13, 122, 95, 0.14);
     }
 
     .sugg-variant-chip-group.is-selected .sugg-variant-add-btn {
@@ -3506,6 +3530,20 @@
 
     body.keyboard-editing .view-top-pane {
       max-height: 36%;
+    }
+
+    body.keyboard-editing .suggestions-sheet-backdrop .suggestions-sheet {
+      height: 100%;
+      max-height: 100%;
+      border-radius: 12px 12px 0 0;
+    }
+
+    body.keyboard-editing .suggestions-sheet-handle {
+      display: none;
+    }
+
+    body.keyboard-editing .suggestions-sheet-footer {
+      padding: 5px 10px calc(5px + env(safe-area-inset-bottom));
     }
 
     .cell-nav-quick-tools {
@@ -8024,9 +8062,9 @@
     </div>
   </nav>
 
-  <script src="./invoices.js"></script>
-  <script src="./suppliers.js"></script>
-  <script src="./free_invoices.js"></script>
+  <script defer src="./invoices.js"></script>
+  <script defer src="./suppliers.js"></script>
+  <script defer src="./free_invoices.js"></script>
   <script>
     "use strict";
 
@@ -8929,7 +8967,6 @@
           activeNoteId = snapNote.id;
           lastSerialNumber = Math.max(Number(warmSnap.lastSerialNumber) || 0, snapNote.serialNumber);
           hydratedFromWarm = true;
-          renderCurrentNoteIntoEditor();
           updateNotesCountBadges(Number(warmSnap.notesCount) || 1);
           if (typeof updateInvoicesCountBadges === "function") {
             updateInvoicesCountBadges(Number(warmSnap.invoicesCount) || 0);
@@ -8949,6 +8986,9 @@
           wSet("homeCardFreeInvCount", warmFiCount);
           wSet("homeKpiPhotos", warmInvCount);
           wSet("homeCardPhotosCount", warmInvCount);
+          if (currentView === "editor") {
+            renderCurrentNoteIntoEditor();
+          }
           notifyNativeAppReady();
         } catch (_) {}
       }
@@ -8962,8 +9002,7 @@
       }
 
       const prevWarmNote = hydratedFromWarm ? getActiveNote() : null;
-      await Promise.all([loadSavedItems(), loadAndMigrateNotes(), loadTrashedNotes()]);
-      seedItemStatsFromNotes(allNotes);
+      await Promise.all([loadSavedItems(), loadAndMigrateNotes()]);
 
       // إذا كان المستخدم قد بدأ التعديل أثناء تحميل قاعدة البيانات، احتفظ بتعديله الفوري وادفعه للحفظ
       if (hydratedFromWarm && prevWarmNote && isDirty) {
@@ -8981,7 +9020,7 @@
           activeNoteId = matchingLoaded.id;
           flushSaveActiveNote();
         }
-      } else {
+      } else if (currentView === "editor") {
         const activeAfterLoad = getActiveNote();
         const sameRendered = hydratedFromWarm && prevWarmNote && activeAfterLoad &&
           prevWarmNote.id === activeAfterLoad.id &&
@@ -8994,12 +9033,22 @@
 
       updateNotesCountBadges();
       updateSavedCountBadge();
-      updateTrashCountBadge();
       if (typeof markHomeDashboardDirty === "function") markHomeDashboardDirty();
       historyRenderDirty = true;
       invoicesRenderDirty = true;
       saveWarmBootSnapshot();
       notifyNativeAppReady();
+
+      // تأجيل تجهيز المحرر وتحميل السلة وإحصائيات الأصناف لبعد أول إطار عرض لتسريع بدء التطبيق
+      setTimeout(() => {
+        if (currentView !== "editor" && !isDirty && getActiveNote() && lastRenderedNoteId !== activeNoteId) {
+          renderCurrentNoteIntoEditor();
+        }
+        try { seedItemStatsFromNotes(allNotes); } catch (_) {}
+        loadTrashedNotes().then(() => {
+          updateTrashCountBadge();
+        }).catch(() => {});
+      }, 0);
 
       // تحميل الفواتير وحسابات الموردين والفواتير الحرة بالخلفية بعد أول إطار عرض حتى يفتح التطبيق فوراً دون تأخير
       if (typeof ensureInvoicesLoaded === "function") {
@@ -9020,7 +9069,7 @@
               invoicesRenderDirty = false;
             }
           }).catch(() => {});
-        }, 120);
+        }, 60);
       }
     }
 
@@ -9062,15 +9111,24 @@
       loadItemUsageStats(idbStats);
 
       if (hasLocalKey && localList !== null) {
-        savedItems = localList;
+        const deduped = dedupeSavedItemsList(localList);
+        const changed = deduped.length !== localList.length;
+        savedItems = deduped;
         invalidateSmartGroupsCache();
+        if (changed) {
+          try { localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems)); } catch (_) {}
+        }
         idbSetMeta("savedItems", savedItems).catch(() => {});
       } else if (hasIdbKey && idbList !== null) {
-        savedItems = idbList;
+        const deduped = dedupeSavedItemsList(idbList);
+        savedItems = deduped;
         invalidateSmartGroupsCache();
         try { localStorage.setItem(LEGACY_KEY_SAVED_ITEMS, JSON.stringify(savedItems)); } catch (_) {}
+        if (deduped.length !== idbList.length) {
+          idbSetMeta("savedItems", savedItems).catch(() => {});
+        }
       } else {
-        savedItems = [...DEFAULT_SAVED_ITEMS];
+        savedItems = dedupeSavedItemsList(DEFAULT_SAVED_ITEMS);
         invalidateSmartGroupsCache();
         saveItemsToStorage();
       }
@@ -10401,11 +10459,17 @@
 
     function syncAppViewportStability() {
       const vv = window.visualViewport;
-      const heightPx = vv && Number(vv.height) > 0
-        ? Math.round(vv.height)
-        : (window.innerHeight || document.documentElement.clientHeight || 0);
-      if (heightPx > 0 && document.documentElement && document.documentElement.style) {
-        document.documentElement.style.setProperty("--app-vvh", `${heightPx}px`);
+      const topPx = vv && Number(vv.offsetTop) > 0 ? Math.round(vv.offsetTop) : 0;
+      const rawVvHeight = vv && Number(vv.height) > 0 ? vv.height : 0;
+      const winHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+      const heightPx = Math.round(
+        rawVvHeight > 0 && winHeight > 0
+          ? Math.min(rawVvHeight, winHeight)
+          : (rawVvHeight || winHeight || 0)
+      );
+      if (document.documentElement && document.documentElement.style) {
+        if (heightPx > 0) document.documentElement.style.setProperty("--app-vvh", `${heightPx}px`);
+        document.documentElement.style.setProperty("--app-vv-top", `${topPx}px`);
       }
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
@@ -13055,7 +13119,7 @@
 
     function normalizeArabic(str) {
       return normalizeDigits(String(str || ""))
-        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\uFEFF]/g, "")
         .replace(/[إأآا]/g, "ا")
         .replace(/ى/g, "ي")
         .replace(/ة/g, "ه")
@@ -13064,6 +13128,23 @@
         .replace(/\s+/g, " ")
         .trim()
         .toLowerCase();
+    }
+
+    function dedupeSavedItemsList(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = new Set();
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        const raw = list[i];
+        if (typeof raw !== "string") continue;
+        const clean = raw.replace(/[\u200B-\u200F\uFEFF]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+        if (!clean) continue;
+        const norm = normalizeArabic(clean);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        out.push(clean);
+      }
+      return out;
     }
 
     function extractCoreCategoryKey(itemName) {
@@ -13110,17 +13191,7 @@
     }
 
     function buildSmartGroups(items) {
-      const uniqueItems = [];
-      const seenExact = new Set();
-      for (const item of items) {
-        const clean = String(item || "").trim().replace(/\s+/g, " ");
-        if (!clean) continue;
-        const norm = normalizeArabic(clean);
-        if (!seenExact.has(norm)) {
-          seenExact.add(norm);
-          uniqueItems.push(clean);
-        }
-      }
+      const uniqueItems = dedupeSavedItemsList(items);
 
       const groupMap = new Map();
       for (const item of uniqueItems) {
@@ -13135,6 +13206,36 @@
       const rawGroups = Array.from(groupMap.values());
       const mergedGroups = [];
       const used = new Set();
+
+      const makeGroupObj = (variantList) => {
+        const dedupedVariants = dedupeSavedItemsList(variantList);
+        const baseTitle = extractCommonBaseTitle(dedupedVariants);
+        const variantNorms = [];
+        const variantTokens = [];
+        const variantCats = new Set();
+        const normKeyList = [];
+        for (let vi = 0; vi < dedupedVariants.length; vi++) {
+          const v = dedupedVariants[vi];
+          const vn = normalizeArabic(v);
+          variantNorms.push(vn);
+          variantTokens.push(tokenizeSmartArabic(v));
+          if (vn) normKeyList.push(vn);
+          variantCats.add(classifyGroceryItemCategory(v));
+        }
+        const sortedKeys = normKeyList.slice().sort();
+        return {
+          baseTitle,
+          variants: dedupedVariants,
+          _baseNorm: normalizeArabic(baseTitle),
+          _baseTokens: tokenizeSmartArabic(baseTitle),
+          _variantNorms: variantNorms,
+          _variantTokens: variantTokens,
+          _normKeys: normKeyList,
+          _cat: classifyGroceryItemCategory(dedupedVariants[0]),
+          _variantCats: variantCats,
+          _selKey: sortedKeys.join("|")
+        };
+      };
 
       for (let i = 0; i < rawGroups.length; i++) {
         if (used.has(i)) continue;
@@ -13153,35 +13254,24 @@
           }
         }
 
-        const baseTitle = extractCommonBaseTitle(combinedVariants);
-        const variantNorms = [];
-        const variantTokens = [];
-        const variantCats = new Set();
-        const normKeyList = [];
-        for (let vi = 0; vi < combinedVariants.length; vi++) {
-          const v = combinedVariants[vi];
-          const vn = normalizeArabic(v);
-          variantNorms.push(vn);
-          variantTokens.push(tokenizeSmartArabic(v));
-          if (vn) normKeyList.push(vn);
-          variantCats.add(classifyGroceryItemCategory(v));
-        }
-        const sortedKeys = normKeyList.slice().sort();
-        mergedGroups.push({
-          baseTitle,
-          variants: combinedVariants,
-          _baseNorm: normalizeArabic(baseTitle),
-          _baseTokens: tokenizeSmartArabic(baseTitle),
-          _variantNorms: variantNorms,
-          _variantTokens: variantTokens,
-          _normKeys: normKeyList,
-          _cat: classifyGroceryItemCategory(combinedVariants[0]),
-          _variantCats: variantCats,
-          _selKey: sortedKeys.join("|")
-        });
+        const grp = makeGroupObj(combinedVariants);
+        if (grp.variants.length > 0) mergedGroups.push(grp);
       }
 
-      return mergedGroups;
+      // دمج أي مجموعتين انتهتا بنفس العنوان المعياري حتى لا يظهر اقتراح مكرر أبداً
+      const finalByTitle = new Map();
+      for (const grp of mergedGroups) {
+        const titleKey = grp._baseNorm || grp._selKey;
+        if (!titleKey) continue;
+        if (!finalByTitle.has(titleKey)) {
+          finalByTitle.set(titleKey, grp);
+        } else {
+          const prev = finalByTitle.get(titleKey);
+          finalByTitle.set(titleKey, makeGroupObj([...prev.variants, ...grp.variants]));
+        }
+      }
+
+      return Array.from(finalByTitle.values());
     }
 
     function areCoreKeysRelated(tokensA, tokensB) {
@@ -13375,7 +13465,10 @@
       const btn = document.getElementById("suggestionsViewModeBtn");
       const grid = document.getElementById("suggestionsBoxGrid");
       const isList = suggestionsViewMode === "list";
-      if (grid) grid.classList.toggle("is-list-view", isList);
+      if (grid) {
+        grid.classList.toggle("is-list-view", isList);
+        grid.classList.toggle("is-grid-view", !isList);
+      }
       if (btn) {
         btn.textContent = isList ? "شبكة ⊞" : "قائمة ☰";
         btn.classList.toggle("is-toggle-active", isList);
@@ -13539,11 +13632,20 @@
       showToast(nextPinned ? `تم تثبيت ★ ${group.baseTitle}` : `تم إلغاء تثبيت ${group.baseTitle}`);
     }
 
+    let lastInlineBarTop = -9999;
+    let lastInlineBarLeft = -9999;
+    let lastInlineBarMaxH = -1;
+
     function hideInlineWordBar() {
       activeInlineWordInputEl = null;
+      lastInlineBarTop = -9999;
+      lastInlineBarLeft = -9999;
+      lastInlineBarMaxH = -1;
       const bar = document.getElementById("inlineWordBar");
       if (!bar) return;
       bar.classList.add("hidden");
+      bar.style.maxHeight = "";
+      bar.dataset.renderSig = "";
       bar.innerHTML = "";
     }
 
@@ -13551,7 +13653,16 @@
       const bar = document.getElementById("inlineWordBar");
       if (!bar || !inputEl || !group) return;
       const activeMap = getActiveNoteItemQtyMap();
-      const sortedVars = [...group.variants].sort((a, b) => {
+      const seenVarNorms = new Set();
+      const uniqueVars = [];
+      for (let i = 0; i < group.variants.length; i++) {
+        const v = group.variants[i];
+        const vn = normalizeArabic(v);
+        if (!vn || seenVarNorms.has(vn)) continue;
+        seenVarNorms.add(vn);
+        uniqueVars.push(v);
+      }
+      const sortedVars = uniqueVars.sort((a, b) => {
         const stA = getItemStatsEntry(a);
         const stB = getItemStatsEntry(b);
         if (stB.count !== stA.count) return stB.count - stA.count;
@@ -13559,12 +13670,13 @@
       });
 
       bar.innerHTML = "";
+      bar.dataset.renderSig = `var:${group._baseNorm || group.baseTitle}:${side}:${index}`;
       const frag = document.createDocumentFragment();
 
       const backChip = document.createElement("button");
       backChip.type = "button";
       backChip.className = "word-chip is-back-chip";
-      backChip.textContent = "↩";
+      backChip.textContent = "↩ رجوع للاقتراحات";
       backChip.setAttribute("aria-label", "رجوع");
       attachSwipeSafeChipTap(backChip, () => {
         if (typeof backHandler === "function") backHandler();
@@ -13592,6 +13704,7 @@
       });
 
       bar.appendChild(frag);
+      bar.scrollTop = 0;
       bar.classList.remove("hidden");
       positionInlineWordBar(inputEl, bar);
     }
@@ -13600,7 +13713,7 @@
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "word-chip is-dismiss-chip";
-      closeBtn.textContent = "✕";
+      closeBtn.textContent = "✕ إخفاء الاقتراحات";
       closeBtn.setAttribute("aria-label", "إخفاء الاقتراحات");
       attachSwipeSafeChipTap(closeBtn, () => hideInlineWordBar());
       frag.appendChild(closeBtn);
@@ -13612,19 +13725,36 @@
       const activeMap = getActiveNoteItemQtyMap();
       const entries = getDynamicSuggestionEntries("", "all", "smart");
       const missingOrPinned = entries.filter(e => e.meta.pinned || e.meta.inNoteQty === 0);
-      const picks = (missingOrPinned.length >= 4 ? missingOrPinned : entries).slice(0, 8);
+      const source = missingOrPinned.length >= 4 ? missingOrPinned : entries;
+      const picks = [];
+      const seenKeys = new Set();
+      for (let i = 0; i < source.length && picks.length < 8; i++) {
+        const entry = source[i];
+        const key = entry.group._baseNorm || normalizeArabic(entry.group.variants[0]);
+        if (!key || seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        picks.push(entry);
+      }
       if (picks.length === 0) {
         hideInlineWordBar();
         return;
       }
 
+      const sig = `quick:${side}:${index}:` + picks.map(p => `${p.group._baseNorm || p.group.variants[0]}#${p.meta.inNoteQty}`).join("|");
+      if (!bar.classList.contains("hidden") && bar.dataset.renderSig === sig) {
+        positionInlineWordBar(inputEl, bar);
+        return;
+      }
+
       bar.innerHTML = "";
+      bar.dataset.renderSig = sig;
       const frag = document.createDocumentFragment();
       picks.forEach(({ group, meta }) => {
         frag.appendChild(buildInlineWordChip(group, meta, "", side, index, activeMap, inputEl, () => showQuickPicksInlineBar(inputEl, side, index)));
       });
       appendInlineWordDismissChip(frag);
       bar.appendChild(frag);
+      bar.scrollTop = 0;
       bar.classList.remove("hidden");
       positionInlineWordBar(inputEl, bar);
     }
@@ -13709,7 +13839,16 @@
         return;
       }
 
-      const entries = getDynamicSuggestionEntries(cleanText, "all", "smart");
+      const rawEntries = getDynamicSuggestionEntries(cleanText, "all", "smart");
+      const entries = [];
+      const seenKeys = new Set();
+      for (let i = 0; i < rawEntries.length && entries.length < 10; i++) {
+        const entry = rawEntries[i];
+        const key = entry.group._baseNorm || normalizeArabic(entry.group.variants[0]);
+        if (!key || seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        entries.push(entry);
+      }
       const exactExists = getSavedItemsNormSet().has(normalizeArabic(cleanText));
       const canOfferQuickSave = cleanText.length >= 2 && !exactExists;
 
@@ -13718,10 +13857,17 @@
         return;
       }
 
+      const sig = `q:${cleanText}:${side}:${index}:${canOfferQuickSave ? 1 : 0}:` + entries.map(e => `${e.group._baseNorm || e.group.variants[0]}#${e.meta.inNoteQty}`).join("|");
+      if (!bar.classList.contains("hidden") && bar.dataset.renderSig === sig) {
+        positionInlineWordBar(inputEl, bar);
+        return;
+      }
+
       const activeMap = getActiveNoteItemQtyMap();
       bar.innerHTML = "";
+      bar.dataset.renderSig = sig;
       const frag = document.createDocumentFragment();
-      entries.slice(0, 10).forEach(({ group, meta }) => {
+      entries.forEach(({ group, meta }) => {
         frag.appendChild(buildInlineWordChip(group, meta, cleanText, side, index, activeMap, inputEl, () => showInlineWordBar(inputEl, cleanText, side, index)));
       });
 
@@ -13740,6 +13886,7 @@
 
       appendInlineWordDismissChip(frag);
       bar.appendChild(frag);
+      bar.scrollTop = 0;
       bar.classList.remove("hidden");
       positionInlineWordBar(inputEl, bar);
     }
@@ -13749,35 +13896,66 @@
       activeInlineWordInputEl = inputEl;
       const vv = window.visualViewport;
       const vpTop = vv && Number(vv.offsetTop) > 0 ? vv.offsetTop : 0;
-      const vpHeight = vv && Number(vv.height) > 0
-        ? vv.height
-        : (window.innerHeight || document.documentElement.clientHeight || 640);
+      const rawVvHeight = vv && Number(vv.height) > 0 ? vv.height : 0;
+      const winHeight = window.innerHeight || document.documentElement.clientHeight || 640;
+      const vpHeight = rawVvHeight > 0 ? Math.min(rawVvHeight, winHeight) : winHeight;
       const vpWidth = vv && Number(vv.width) > 0
         ? vv.width
         : (window.innerWidth || document.documentElement.clientWidth || 360);
       const headerEl = document.querySelector(".app-header");
       const navEl = document.querySelector(".bottom-nav");
       const cellBarEl = document.getElementById("cellNavBar");
-      const topLimit = vpTop + (headerEl ? headerEl.getBoundingClientRect().height : 46) + 2;
+      const headerRectBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 46;
+      const topLimit = Math.max(vpTop + 2, headerRectBottom + 2);
       const navH = navEl && navEl.offsetParent !== null ? navEl.getBoundingClientRect().height : 0;
       const cellBarH = cellBarEl && !cellBarEl.classList.contains("hidden") ? cellBarEl.getBoundingClientRect().height : 0;
-      const bottomLimit = vpTop + vpHeight - Math.max(8, navH + cellBarH + 6);
+      // لا نسمح أبداً بتجاوز الحد السفلي فوق الكيبورد أو شريط التنقل
+      const bottomLimit = vpTop + vpHeight - Math.max(8, navH + cellBarH + 8);
 
       const rect = inputEl.getBoundingClientRect();
       if (rect.bottom < topLimit || rect.top > bottomLimit) {
-        bar.style.visibility = "hidden";
+        if (bar.style.visibility !== "hidden") bar.style.visibility = "hidden";
         return;
       }
-      bar.style.visibility = "visible";
-      const barRect = bar.getBoundingClientRect();
-      let top = rect.bottom + 5;
-      if (top + barRect.height > bottomLimit) {
-        top = Math.max(topLimit, rect.top - barRect.height - 5);
+
+      const gap = 4;
+      const spaceBelow = Math.max(0, bottomLimit - (rect.bottom + gap));
+      const spaceAbove = Math.max(0, (rect.top - gap) - topLimit);
+      const placeBelow = spaceBelow >= 112 || spaceBelow >= spaceAbove;
+      const availSpace = placeBelow ? spaceBelow : spaceAbove;
+
+      // إذا لم تتوفر مساحة كافية فوق أو تحت الحقل فوق الكيبورد نخفي القائمة بدلاً من عرضها تحت الكيبورد
+      if (availSpace < 64) {
+        if (bar.style.visibility !== "hidden") bar.style.visibility = "hidden";
+        return;
       }
-      top = Math.max(topLimit, Math.min(top, Math.max(topLimit, bottomLimit - barRect.height)));
-      const left = Math.max(6, Math.min(rect.left, vpWidth - barRect.width - 6));
-      bar.style.top = `${Math.round(top)}px`;
-      bar.style.left = `${Math.round(left)}px`;
+
+      const clampedMaxH = Math.floor(Math.min(220, availSpace));
+      if (Math.abs(clampedMaxH - lastInlineBarMaxH) >= 2) {
+        bar.style.maxHeight = `${clampedMaxH}px`;
+        lastInlineBarMaxH = clampedMaxH;
+      }
+
+      if (bar.style.visibility !== "visible") bar.style.visibility = "visible";
+      const barRect = bar.getBoundingClientRect();
+      const targetBarW = barRect.width || Math.min(vpWidth * 0.88, 310);
+      const actualBarH = Math.min(barRect.height || clampedMaxH, clampedMaxH);
+
+      let top;
+      if (placeBelow) {
+        top = Math.round(Math.max(topLimit, Math.min(rect.bottom + gap, bottomLimit - actualBarH)));
+      } else {
+        top = Math.round(Math.max(topLimit, rect.top - gap - actualBarH));
+      }
+      const left = Math.round(Math.max(6, Math.min(rect.right - targetBarW, vpWidth - targetBarW - 6)));
+      if (Math.abs(top - lastInlineBarTop) >= 2) {
+        bar.style.top = `${top}px`;
+        lastInlineBarTop = top;
+      }
+      if (Math.abs(left - lastInlineBarLeft) >= 2) {
+        bar.style.left = `${left}px`;
+        lastInlineBarLeft = left;
+      }
     }
 
     function handleSuggestionsBoxSearchInput() {
@@ -13884,6 +14062,11 @@
     function openSuggestionsBoxModal(options = {}) {
       const forceManage = Boolean(options.forceManage);
       hideInlineWordBar();
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl !== document.body && activeEl.id !== "suggestionsSearchInput" && typeof activeEl.blur === "function") {
+        activeEl.blur();
+      }
+      syncAppViewportStability();
       const activeNote = getActiveNote();
       if (!activeNote && !forceManage) {
         manageMode = true;
@@ -13999,7 +14182,7 @@
 
     function restoreSuggestionsUndoSnapshot(snap, msg = "تم التراجع واستعادة الاقتراحات") {
       if (!snap || !Array.isArray(snap.savedItems)) return;
-      savedItems = [...snap.savedItems];
+      savedItems = dedupeSavedItemsList(snap.savedItems);
       itemUsageStats = snap.itemUsageStats && typeof snap.itemUsageStats === "object"
         ? JSON.parse(JSON.stringify(snap.itemUsageStats))
         : {};
@@ -14033,7 +14216,7 @@
         return;
       }
       const undoSnap = captureSuggestionsUndoSnapshot();
-      savedItems = [...savedItems, ...missing];
+      savedItems = dedupeSavedItemsList([...savedItems, ...missing]);
       saveItemsToStorage();
       renderSuggestionsBoxGrid();
       showToast(`تمت استعادة ${missing.length} صنف افتراضي`, "تراجع", () => {
@@ -14230,6 +14413,137 @@
       if (subEl) subEl.textContent = `الإضافة في الشق ${sideLabel} • اضغط + أو − مباشرة`;
     }
 
+    function createSuggestionSingleActionControl(itemName, curQty) {
+      if (curQty > 0) {
+        const stepper = document.createElement("div");
+        stepper.className = "sugg-inline-stepper";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "sugg-stepper-btn";
+        minusBtn.textContent = "−";
+        minusBtn.setAttribute("aria-label", `إنقاص كمية ${itemName}`);
+        minusBtn.onclick = (e) => {
+          e.stopPropagation();
+          adjustNoteItemQty(itemName, -1);
+        };
+
+        const valEl = document.createElement("span");
+        valEl.className = "sugg-stepper-val";
+        valEl.textContent = String(curQty);
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "sugg-stepper-btn";
+        plusBtn.textContent = "+";
+        plusBtn.setAttribute("aria-label", `زيادة كمية ${itemName}`);
+        plusBtn.onclick = (e) => {
+          e.stopPropagation();
+          adjustNoteItemQty(itemName, suggestionsQuickQty);
+        };
+
+        stepper.appendChild(minusBtn);
+        stepper.appendChild(valEl);
+        stepper.appendChild(plusBtn);
+        return stepper;
+      }
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "sugg-quick-add-btn" + (suggestionsQuickQty > 1 ? " is-multi-qty" : "");
+      addBtn.textContent = suggestionsQuickQty > 1 ? `+${suggestionsQuickQty}` : "+";
+      addBtn.setAttribute("aria-label", `إضافة ${itemName}`);
+      addBtn.onclick = (e) => {
+        e.stopPropagation();
+        adjustNoteItemQty(itemName, suggestionsQuickQty);
+        if (!suggestionsMultiAdd) hideSuggestionsBox();
+      };
+      return addBtn;
+    }
+
+    function syncSuggestionItemQtyInPlace(itemName, newQty) {
+      const boxEl = document.getElementById("suggestionsBoxBackdrop");
+      if (!boxEl || boxEl.classList.contains("hidden")) return;
+      const grid = document.getElementById("suggestionsBoxGrid");
+      if (!grid) return;
+      const norm = normalizeArabic(itemName);
+      if (!norm) return;
+      const safeQty = Math.max(0, parseInt(newQty, 10) || 0);
+      const isList = suggestionsViewMode === "list";
+
+      // تحديث البطاقة المفردة في مكانها دون مسح القائمة أو القفز بالتمرير
+      const singleCards = grid.querySelectorAll(".suggestion-card[data-sugg-single-norm]");
+      for (let i = 0; i < singleCards.length; i++) {
+        const card = singleCards[i];
+        if (card.dataset.suggSingleNorm !== norm) continue;
+        card.classList.toggle("is-in-note", safeQty > 0);
+        const existingStepper = card.querySelector(".sugg-inline-stepper");
+        const existingAddBtn = card.querySelector(".sugg-quick-add-btn");
+        if (safeQty > 0 && existingStepper) {
+          const valEl = existingStepper.querySelector(".sugg-stepper-val");
+          if (valEl) valEl.textContent = String(safeQty);
+        } else if (safeQty > 0 && existingAddBtn) {
+          existingAddBtn.replaceWith(createSuggestionSingleActionControl(card.dataset.suggItemName || itemName, safeQty));
+        } else if (safeQty === 0 && existingStepper) {
+          existingStepper.replaceWith(createSuggestionSingleActionControl(card.dataset.suggItemName || itemName, 0));
+        }
+        const topRow = card.querySelector(".sugg-card-top-row");
+        if (topRow && !isList && !manageMode) {
+          let nBadge = topRow.querySelector(".sugg-mini-badge.is-note");
+          if (safeQty > 0) {
+            if (!nBadge) {
+              nBadge = document.createElement("span");
+              nBadge.className = "sugg-mini-badge is-note";
+              topRow.appendChild(nBadge);
+            }
+            nBadge.textContent = `✓ ${safeQty}`;
+          } else if (nBadge) {
+            nBadge.remove();
+          }
+        }
+      }
+
+      // تحديث شرائح الأنواع في مكانها دون إعادة بناء الشجرة
+      const variantGroups = grid.querySelectorAll(".sugg-variant-chip-group[data-sugg-variant-norm]");
+      for (let i = 0; i < variantGroups.length; i++) {
+        const chipGroup = variantGroups[i];
+        if (chipGroup.dataset.suggVariantNorm !== norm) continue;
+        chipGroup.classList.toggle("is-selected", safeQty > 0);
+        const addBtn = chipGroup.querySelector(".sugg-variant-add-btn");
+        const lbl = chipGroup.dataset.suggVariantLabel || itemName;
+        const fullVarName = chipGroup.dataset.suggItemName || itemName;
+        if (addBtn) {
+          const searchEl = document.getElementById("suggestionsSearchInput");
+          const rawQuery = searchEl ? searchEl.value.trim() : "";
+          const lblHtml = rawQuery ? highlightSmartMatches(lbl, rawQuery) : escapeHtml(lbl);
+          addBtn.innerHTML = safeQty > 0
+            ? `<span>${lblHtml}</span><span class="sugg-variant-qty-pill">${safeQty}</span>`
+            : `<span>${lblHtml}</span><span style="color:var(--brand);font-weight:900;">+</span>`;
+        }
+        let minusBtn = chipGroup.querySelector(".sugg-variant-minus-btn");
+        if (safeQty > 0 && !minusBtn) {
+          minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "sugg-variant-minus-btn";
+          minusBtn.textContent = "−";
+          minusBtn.setAttribute("aria-label", `إنقاص ${lbl}`);
+          minusBtn.onclick = (e) => {
+            e.stopPropagation();
+            adjustNoteItemQty(fullVarName, -1);
+          };
+          chipGroup.appendChild(minusBtn);
+        } else if (safeQty === 0 && minusBtn) {
+          minusBtn.remove();
+        }
+        const parentCard = chipGroup.closest(".suggestion-card");
+        if (parentCard) {
+          const hasAnySelected = Boolean(parentCard.querySelector(".sugg-variant-chip-group.is-selected"));
+          parentCard.classList.toggle("is-in-note", hasAnySelected);
+        }
+      }
+
+      updateSuggestionsSheetFooter();
+    }
+
     function adjustNoteItemQty(itemName, delta, preferredSide = null) {
       if (!getActiveNote()) return;
       const cleanName = String(itemName || "").trim().replace(/\s+/g, " ");
@@ -14261,8 +14575,7 @@
           flushSaveActiveNote();
           renderBothSides();
           updateTotals();
-          const boxEl = document.getElementById("suggestionsBoxBackdrop");
-          if (boxEl && !boxEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+          syncSuggestionItemQtyInPlace(cleanName, 0);
           showToast(`تم حذف «${cleanName}»`, "تراجع", () => {
             const targetArr = removedSnap.side === "right" ? rightRows : leftRows;
             targetArr.splice(Math.min(removedSnap.index, Math.max(0, targetArr.length - 1)), 0, removedSnap.row);
@@ -14271,8 +14584,7 @@
             flushSaveActiveNote();
             renderBothSides();
             updateTotals();
-            const bEl = document.getElementById("suggestionsBoxBackdrop");
-            if (bEl && !bEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+            syncSuggestionItemQtyInPlace(cleanName, parseInt(normalizeDigits(removedSnap.row.qty || "1"), 10) || 1);
           });
           return;
         }
@@ -14283,8 +14595,7 @@
         flushSaveActiveNote();
         renderBothSides();
         updateTotals();
-        const boxEl = document.getElementById("suggestionsBoxBackdrop");
-        if (boxEl && !boxEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+        syncSuggestionItemQtyInPlace(cleanName, nextQty);
         return;
       }
 
@@ -14295,8 +14606,7 @@
         flushSaveActiveNote();
         renderBothSides();
         updateTotals();
-        const boxEl = document.getElementById("suggestionsBoxBackdrop");
-        if (boxEl && !boxEl.classList.contains("hidden")) renderSuggestionsBoxGrid();
+        syncSuggestionItemQtyInPlace(cleanName, step);
       }
     }
 
@@ -14312,9 +14622,19 @@
       const rawQuery = searchEl ? searchEl.value.trim() : "";
       if (clearEl) clearEl.classList.toggle("hidden", rawQuery === "");
       grid.classList.toggle("is-list-view", suggestionsViewMode === "list");
+      grid.classList.toggle("is-grid-view", suggestionsViewMode !== "list");
 
       const enrichedAll = buildEnrichedSuggestionEntries(rawQuery);
-      const entries = filterAndSortSuggestionEntries(enrichedAll, rawQuery, suggestionsFilterMode, suggestionsSortMode);
+      const rawEntries = filterAndSortSuggestionEntries(enrichedAll, rawQuery, suggestionsFilterMode, suggestionsSortMode);
+      const entries = [];
+      const seenRenderKeys = new Set();
+      for (let i = 0; i < rawEntries.length; i++) {
+        const entry = rawEntries[i];
+        const rKey = entry.group._baseNorm || getGroupSelectionKey(entry.group);
+        if (!rKey || seenRenderKeys.has(rKey)) continue;
+        seenRenderKeys.add(rKey);
+        entries.push(entry);
+      }
       if (countBadge) countBadge.textContent = String(entries.length);
 
       updateSuggestionsManageBarUi(entries);
@@ -14467,13 +14787,26 @@
             if (stB.count !== stA.count) return stB.count - stA.count;
             return stB.lastUsedAt - stA.lastUsedAt;
           });
+          const seenVarNorms = new Set();
+          const uniqueSortedVars = [];
+          for (let vi = 0; vi < sortedVars.length; vi++) {
+            const fv = sortedVars[vi];
+            const vn = normalizeArabic(fv);
+            if (!vn || seenVarNorms.has(vn)) continue;
+            seenVarNorms.add(vn);
+            uniqueSortedVars.push(fv);
+          }
           const isExpanded = expandedSuggestionGroupKeys.has(selKey);
-          const maxShow = isExpanded ? sortedVars.length : (isList ? 6 : 3);
-          sortedVars.slice(0, maxShow).forEach(fullVariant => {
+          const maxShow = isExpanded ? uniqueSortedVars.length : (isList ? 6 : 3);
+          uniqueSortedVars.slice(0, maxShow).forEach(fullVariant => {
             const lbl = getVariantLabel(group.baseTitle, fullVariant);
-            const vQty = activeMap.get(normalizeArabic(fullVariant)) || 0;
+            const vNorm = normalizeArabic(fullVariant);
+            const vQty = activeMap.get(vNorm) || 0;
             const chipGroup = document.createElement("div");
             chipGroup.className = "sugg-variant-chip-group" + (vQty > 0 ? " is-selected" : "");
+            chipGroup.dataset.suggVariantNorm = vNorm;
+            chipGroup.dataset.suggItemName = fullVariant;
+            chipGroup.dataset.suggVariantLabel = lbl;
 
             const addBtn = document.createElement("button");
             addBtn.type = "button";
@@ -14579,52 +14912,11 @@
         } else if (!hasMultiple && activeNote) {
           // أداة تحكم مباشرة بالكمية (− / العدد / +) أو زر (+) للإضافة الفورية
           const itemName = group.variants[0];
-          const curQty = activeMap.get(normalizeArabic(itemName)) || 0;
-          if (curQty > 0) {
-            const stepper = document.createElement("div");
-            stepper.className = "sugg-inline-stepper";
-
-            const minusBtn = document.createElement("button");
-            minusBtn.type = "button";
-            minusBtn.className = "sugg-stepper-btn";
-            minusBtn.textContent = "−";
-            minusBtn.setAttribute("aria-label", `إنقاص كمية ${itemName}`);
-            minusBtn.onclick = (e) => {
-              e.stopPropagation();
-              adjustNoteItemQty(itemName, -1);
-            };
-
-            const valEl = document.createElement("span");
-            valEl.className = "sugg-stepper-val";
-            valEl.textContent = String(curQty);
-
-            const plusBtn = document.createElement("button");
-            plusBtn.type = "button";
-            plusBtn.className = "sugg-stepper-btn";
-            plusBtn.textContent = "+";
-            plusBtn.setAttribute("aria-label", `زيادة كمية ${itemName}`);
-            plusBtn.onclick = (e) => {
-              e.stopPropagation();
-              adjustNoteItemQty(itemName, suggestionsQuickQty);
-            };
-
-            stepper.appendChild(minusBtn);
-            stepper.appendChild(valEl);
-            stepper.appendChild(plusBtn);
-            card.appendChild(stepper);
-          } else {
-            const addBtn = document.createElement("button");
-            addBtn.type = "button";
-            addBtn.className = "sugg-quick-add-btn" + (suggestionsQuickQty > 1 ? " is-multi-qty" : "");
-            addBtn.textContent = suggestionsQuickQty > 1 ? `+${suggestionsQuickQty}` : "+";
-            addBtn.setAttribute("aria-label", `إضافة ${itemName}`);
-            addBtn.onclick = (e) => {
-              e.stopPropagation();
-              adjustNoteItemQty(itemName, suggestionsQuickQty);
-              if (!suggestionsMultiAdd) hideSuggestionsBox();
-            };
-            card.appendChild(addBtn);
-          }
+          const itemNorm = normalizeArabic(itemName);
+          card.dataset.suggSingleNorm = itemNorm;
+          card.dataset.suggItemName = itemName;
+          const curQty = activeMap.get(itemNorm) || 0;
+          card.appendChild(createSuggestionSingleActionControl(itemName, curQty));
 
           card.onclick = () => {
             adjustNoteItemQty(itemName, suggestionsQuickQty);
@@ -14910,7 +15202,7 @@
           showToast("هذا الصنف محفوظ بالفعل في الاقتراحات");
           return;
         }
-        savedItems = [...toInsert, ...savedItems];
+        savedItems = dedupeSavedItemsList([...toInsert, ...savedItems]);
       } else {
         let insertIdx = savedItems.findIndex(it => origNorms.has(normalizeArabic(it)));
         if (insertIdx < 0) insertIdx = 0;
@@ -14931,7 +15223,7 @@
           remaining.push(it);
         });
         remaining.splice(adjustedIdx, 0, ...finalNames);
-        savedItems = remaining;
+        savedItems = dedupeSavedItemsList(remaining);
       }
 
       origNorms.forEach(n => {
@@ -15117,11 +15409,9 @@
     }
 
     function rememberItem(itemName, qtyUsed = null) {
-      const clean = String(itemName || "").trim().replace(/\s+/g, " ");
+      const clean = String(itemName || "").replace(/[\u200B-\u200F\uFEFF]/g, "").trim().replace(/\s+/g, " ");
       if (!clean) return;
-      const norm = normalizeArabic(clean);
-      savedItems = savedItems.filter(existing => normalizeArabic(existing) !== norm);
-      savedItems.unshift(clean);
+      savedItems = dedupeSavedItemsList([clean, ...savedItems]);
       recordItemUsage(clean, qtyUsed || 1, 1);
       saveItemsToStorage();
     }
@@ -16899,20 +17189,12 @@
           }
         }
 
-        // دمج الاقتراحات المحفوظة
-        const seenNorm = new Set();
-        const mergedSaved = [];
+        // دمج الاقتراحات المحفوظة بدون أي تكرار
         const candidates = mode === "replace" && incomingItems.length > 0
           ? incomingItems
           : [...incomingItems, ...savedItems];
-        for (const item of candidates) {
-          const n = normalizeArabic(item);
-          if (n && !seenNorm.has(n)) {
-            seenNorm.add(n);
-            mergedSaved.push(item);
-          }
-        }
-        savedItems = mergedSaved.length > 0 ? mergedSaved : [...DEFAULT_SAVED_ITEMS];
+        const mergedSaved = dedupeSavedItemsList(candidates);
+        savedItems = mergedSaved.length > 0 ? mergedSaved : dedupeSavedItemsList(DEFAULT_SAVED_ITEMS);
         if (parsed.itemStats && typeof parsed.itemStats === "object") {
           loadItemUsageStats(parsed.itemStats);
           saveItemUsageStats(true);
